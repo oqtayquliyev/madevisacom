@@ -27,23 +27,44 @@ export function placeOf(j: { city: string | null; country: string | null; remote
 /** Badges after a job title. */
 export const NEW_HOURS = 6;
 
+export function companyMonogram(name: string): string {
+  const words = name.trim().split(/[\s&/.-]+/).filter(Boolean);
+  if (!words.length) return 'MV';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+export function isNewJob(postedAt?: string, now = Date.now()): boolean {
+  return Boolean(postedAt && now - Date.parse(postedAt) < NEW_HOURS * 3600_000);
+}
+
 export function badges(j: { visa: string | null; remote: number; arrangement?: string | null; posted_at?: string }, now = Date.now()): string {
   const b: string[] = [];
-  if (j.posted_at && now - Date.parse(j.posted_at) < NEW_HOURS * 3600_000) b.push('<span class="tag tag-new" title="Posted in the last 6 hours">NEW</span>');
+  if (isNewJob(j.posted_at, now)) b.push('<span class="tag tag-new" title="Posted in the last 6 hours">NEW</span>');
   if (j.visa === 'offered') b.push('<span class="tag tag-visa" title="The ad says the company sponsors visas">VISA</span>');
   if (j.remote || j.arrangement === 'remote') b.push('<span class="tag tag-remote">REMOTE</span>');
   else if (j.arrangement === 'hybrid') b.push('<span class="tag">HYBRID</span>');
   return b.join('');
 }
 
-/** Classic list of jobs: underlined blue title, then company · place · when. The board script renders the same markup. */
-export function jobList(rows: ListRow[], start = 0, now = Date.now()): string {
+/** Unnumbered boxed job cards inspired by modern job boards. New jobs (< 6h) carry a red outline. */
+export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
   if (!rows.length) return '<p class="empty">No jobs here yet. The list refreshes every day.</p>';
-  return `<ol class="joblist" start="${start + 1}" style="counter-reset: job ${start}">${rows
-    .map(
-      (j) => `<li><a class="jl-t" href="${esc(jobPath(j))}">${esc(j.title)}</a>${badges(j, now)}<br><span class="jl-m"><b>${esc(j.company)}</b> · ${esc(placeOf(j))} · ${esc(ago(j.posted_at, now))}</span></li>`
-    )
-    .join('')}</ol>`;
+  return `<ul class="joblist">${rows
+    .map((j) => {
+      const fresh = isNewJob(j.posted_at, now);
+      const tags = badges(j, now);
+      return `<li class="job-card${fresh ? ' is-new' : ''}">
+  <div class="jc-top">
+    <span class="jc-mono" aria-hidden="true">${esc(companyMonogram(j.company))}</span>
+    <div class="jc-co-wrap"><span class="jc-co">${esc(j.company)}</span><span class="jc-when">${esc(ago(j.posted_at, now))}</span></div>
+    ${tags ? `<div class="jc-tags">${tags}</div>` : ''}
+  </div>
+  <h3 class="jc-title"><a class="jl-t" href="${esc(jobPath(j))}">${esc(j.title)}</a></h3>
+  <div class="jc-foot"><span class="jc-place">${esc(placeOf(j))}</span><span class="jc-go" aria-hidden="true">View role →</span></div>
+</li>`;
+    })
+    .join('')}</ul>`;
 }
 
 export function countryOptions(byCountry: [string, number, number][], selected = ''): string {

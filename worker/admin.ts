@@ -181,8 +181,8 @@ function page(title: string, body: string, status = 200): Response {
 <link rel="icon" href="/favicon.png?v=${BUILD}" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${BUILD}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
-<script>try{const t=localStorage.getItem('mv:theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';}catch{}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@800&display=swap">
+<script>try{if(localStorage.getItem('mv:theme')==='dark')document.documentElement.dataset.theme='dark';}catch{}</script>
 <link rel="stylesheet" href="/admin.css?v=${BUILD}"></head><body>${body}<script src="/js/ui.js?v=${BUILD}" defer></script></body></html>`,
     { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } }
   );

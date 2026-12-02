@@ -1,7 +1,7 @@
 import { ago, arrowCircle, button, dialog, esc, icon, layout, SITE, win } from '../html';
 import { job, sameCompany, type Env, type JobRow } from '../db';
 import { jobPath, JOB_ID_RE } from '../../shared/jobs';
-import { countryName, guideByCode, placeOf, jobList, visaWord } from '../parts';
+import { badges, companyMonogram, countryName, countrySlug, guideByCode, isNewJob, placeOf, jobList, visaWord } from '../parts';
 
 /** /jobs/<company>/<title>-<id> and the old one-part form /jobs/<slug>-<id>. */
 export async function jobPage(env: Env, url: URL, lastSegment: string): Promise<Response> {
@@ -13,47 +13,99 @@ export async function jobPage(env: Env, url: URL, lastSegment: string): Promise<
 
   const place = placeOf(j);
   const guide = j.country ? guideByCode.get(j.country) : undefined;
+  const cLabel = j.country ? countryName.get(j.country) ?? j.country : '';
+  const fresh = isNewJob(j.posted_at);
   const fact = (label: string, value: string | null | undefined) =>
     value ? `<div class="fact"><dt>${label}</dt><dd>${value}</dd></div>` : '';
-  const arrangement = j.arrangement ? j.arrangement.replace('onsite', 'On-site').replace(/^./, (c) => c.toUpperCase()) : j.remote ? 'Remote' : null;
-
-  const apply = (where: string) =>
-    `<a class="btn-apply" href="${esc(j.url)}" target="_blank" rel="noopener nofollow" data-apply="${where}"><span class="btn-apply-text"><span>Apply now</span><small>on ${esc(j.company)}’s careers page</small></span>${arrowCircle()}</a>`;
-  const toolbar = `${apply('top')}
-<a class="btn" href="/">← All jobs</a><a class="btn" href="/?company=${encodeURIComponent(j.company)}">More at ${esc(j.company)}</a>
-<button class="btn" type="button" data-copy="${esc(SITE + canonical)}">Copy link</button>`;
+  const arrangement = j.arrangement ? j.arrangement.replace('onsite', 'On-site').replace(/^./, (c) => c.toUpperCase()) : j.remote ? 'Remote' : 'On-site';
+  const visaShort = j.visa === 'offered' ? 'Visa sponsorship stated' : j.visa === 'not_offered' ? 'No visa sponsorship' : 'Not stated — ask employer';
+  const visaTone = j.visa === 'offered' ? 'good' : j.visa === 'not_offered' ? 'bad' : 'neutral';
 
   const host = (() => {
     try {
-      return new URL(j.url).hostname;
+      return new URL(j.url).hostname.replace(/^www\./, '');
     } catch {
       return 'company site';
     }
   })();
+
+  const apply = (where: string, full = false) =>
+    `<a class="btn-apply${full ? ' btn-apply-full' : ''}" href="${esc(j.url)}" target="_blank" rel="noopener nofollow" data-apply="${where}"><span class="btn-apply-text"><span>Apply directly</span><small>on ${esc(host)}</small></span>${arrowCircle()}</a>`;
+
+  const crumbs = `<nav class="job-crumbs" aria-label="Breadcrumb">
+    <a href="/">← All jobs</a>
+    ${cLabel && j.country ? `<span aria-hidden="true">/</span><a href="/jobs/in/${countrySlug(j.country)}">${esc(cLabel)}</a>` : ''}
+    <span aria-hidden="true">/</span>
+    <a href="/?company=${encodeURIComponent(j.company)}">${esc(j.company)}</a>
+  </nav>`;
+
+  const tagMarkup = badges(j);
+  const highlights = [
+    { k: 'Location', v: j.location || place },
+    { k: 'Work mode', v: arrangement },
+    { k: 'Visa sponsorship', v: visaShort, cls: `hl-${visaTone}` },
+    j.salary ? { k: 'Compensation', v: j.salary, cls: 'hl-accent' } : j.employment ? { k: 'Employment', v: j.employment } : { k: 'Source', v: host },
+    { k: 'Posted', v: `${ago(j.posted_at)} (${j.posted_at.slice(0, 10)})` },
+  ];
+
+  const hero = `<section class="box job-hero-card${fresh ? ' is-new' : ''}">
+    <div class="job-hero-top">
+      <div class="job-hero-id">
+        <span class="job-hero-logo" aria-hidden="true">${esc(companyMonogram(j.company))}</span>
+        <div class="job-hero-head">
+          <div class="job-hero-meta-row">
+            <a class="job-hero-co" href="/?company=${encodeURIComponent(j.company)}">${esc(j.company)}</a>
+            ${tagMarkup ? `<span class="job-hero-tags">${tagMarkup}</span>` : ''}
+          </div>
+          <h1 class="job-h1">${esc(j.title)}</h1>
+          <p class="job-hero-sub">${esc(place)} · Direct listing on <b>${esc(host)}</b></p>
+        </div>
+      </div>
+      <div class="job-hero-actions">
+        ${apply('top')}
+        <div class="job-hero-sec-actions">
+          <button class="btn" type="button" data-copy="${esc(SITE + canonical)}">Copy link</button>
+          <a class="btn" href="/?company=${encodeURIComponent(j.company)}">More at ${esc(j.company)}</a>
+        </div>
+      </div>
+    </div>
+    <div class="job-highlights">${highlights
+      .map((h) => `<div class="hl-item ${h.cls ?? ''}"><span class="hl-k">${esc(h.k)}</span><b class="hl-v">${esc(h.v)}</b></div>`)
+      .join('')}</div>
+  </section>`;
+
   const description = j.description
     ? `<div class="notepad" id="job-desc">${j.description.replace(/<a /g, '<a rel="nofollow noopener" target="_blank" ')}</div>`
     : `<div class="notepad" id="job-desc"><p>The full text of this ad is on the company’s page.</p></div>`;
 
-  const main = win(
-    `${esc(j.title)} — ${esc(j.company)}`,
-    `<h1 class="job-h1">${esc(j.title)}</h1><p class="job-sub">${Date.now() - Date.parse(j.posted_at) < 6 * 3600_000 ? '<span class="tag tag-new">NEW</span> ' : ''}<b>${esc(j.company)}</b> · ${esc(place)} · posted ${esc(ago(j.posted_at))}</p>${description}
-<div class="apply-bottom">${apply('bottom')}<p class="small">You apply directly with ${esc(j.company)} — on their own job page (${esc(host)}). MadeVisa doesn’t edit ads; check the details there before applying.</p></div>`,
-    { icon: 'doc', cls: 'white w-job', toolbar, status: [`Posted ${esc(j.posted_at.slice(0, 10))}`, j.salary ? 'Salary stated' : 'Salary not stated', j.visa === 'offered' ? 'Visa: offered' : 'Visa: see ad'] }
+  const descCard = win(
+    'About the role',
+    `${description}
+<div class="apply-bottom">
+  <div class="apply-bottom-copy">
+    <h3>Ready to apply at ${esc(j.company)}?</h3>
+    <p class="small">You apply directly on ${esc(j.company)}’s own careers page (<b>${esc(host)}</b>). MadeVisa never alters employer listings — review the details there before submitting.</p>
+  </div>
+  ${apply('bottom')}
+</div>`,
+    { icon: 'doc', cls: 'white job-desc-card', status: [`Posted ${esc(j.posted_at.slice(0, 10))}`, j.salary ? 'Salary stated' : 'Salary not stated', j.visa === 'offered' ? 'Visa: offered' : 'Visa: see ad'] }
   );
 
-  const props = win(
-    'Properties',
-    `<fieldset><legend>Visa sponsorship</legend><p class="visa-line">${visaWord(j.visa)}</p></fieldset>
-<fieldset><legend>The job</legend><dl class="facts">
+  const quickCard = win(
+    'Role overview',
+    `<div class="visa-banner visa-${visaTone}"><p class="visa-line">${visaWord(j.visa)}</p></div>
+<dl class="facts job-side-facts">
+${fact('Company', `<a href="/?company=${encodeURIComponent(j.company)}">${esc(j.company)}</a>`)}
 ${fact('Location', esc(j.location || place))}
-${fact('Country', j.country ? esc(countryName.get(j.country) ?? j.country) : null)}
-${fact('Work', arrangement ? esc(arrangement) : null)}
+${fact('Country', cLabel ? esc(cLabel) : null)}
+${fact('Work mode', esc(arrangement))}
 ${fact('Type', j.employment ? esc(j.employment) : null)}
 ${fact('Experience', j.experience ? esc(j.experience) : null)}
 ${fact('Salary', j.salary ? esc(j.salary) : null)}
 ${fact('Team', j.department ? esc(j.department) : null)}
 ${fact('Posted', esc(ago(j.posted_at)))}
-</dl></fieldset>`,
+</dl>
+<div class="side-apply-wrap">${apply('sidebar', true)}</div>`,
     { icon: 'info', cls: 'w-props' }
   );
 
@@ -69,7 +121,7 @@ ${fact('Posted', esc(ago(j.posted_at)))}
 
   const others = await sameCompany(env, j.company, j.id, 6);
   const similar = others.length
-    ? win(`More jobs at ${esc(j.company)}`, jobList(others), { cls: 'white' })
+    ? win(`More open roles at ${esc(j.company)}`, jobList(others), { icon: 'jobs', cls: 'white results similar-jobs' })
     : '';
 
   const ld = jobPostingLd(j, canonical);
@@ -78,7 +130,7 @@ ${fact('Posted', esc(ago(j.posted_at)))}
     description: `${j.title} at ${j.company}, ${place}.${j.visa === 'offered' ? ' Visa sponsorship stated.' : ''} Posted ${ago(j.posted_at)}. Read the ad, check your CV match and apply on the company’s site.`,
     path: canonical,
     active: '/',
-    body: `<div class="job-wrap"><div class="job-main">${main}${similar}</div><aside class="job-side xp-side">${props}${cv}${more}${dialog('Before you apply', 'warn', '<p>MadeVisa doesn’t issue visas, act as an immigration adviser or guarantee a job or a visa. You apply on the company’s own site. Never pay anyone to apply for a job.</p>')}</aside></div>`,
+    body: `${crumbs}${hero}<div class="job-wrap"><div class="job-main">${descCard}${similar}</div><aside class="job-side xp-side sticky-side">${quickCard}${cv}${more}${dialog('Before you apply', 'warn', '<p>MadeVisa doesn’t issue visas, act as an immigration adviser or guarantee a job or a visa. You apply on the company’s own site. Never pay anyone to apply for a job.</p>')}</aside></div>`,
     jsonLd: [ld],
     scripts: ['/js/cv.js'],
   });

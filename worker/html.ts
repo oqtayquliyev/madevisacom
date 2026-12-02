@@ -220,7 +220,7 @@ export const BRAND_EMBLEM = '/assets/aistudio/Multicolored_Twisted_Loop_Emblem_1
 export const BOOK_URL = 'https://madevisa.gumroad.com/l/book?wanted=true';
 export const BOOK_TITLE = 'How to Survive in the 2026–2027 Job Market';
 
-const THEME_INIT = `<script>try{const t=localStorage.getItem('mv:theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';}catch{}</script>`;
+const THEME_INIT = `<script>try{if(localStorage.getItem('mv:theme')==='dark')document.documentElement.dataset.theme='dark';}catch{}</script>`;
 
 export function layout(p: Page): Response {
   const canonical = `${SITE}${p.path}`;
@@ -253,7 +253,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ''}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${BUILD}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@800&display=swap">
 ${THEME_INIT}
 <link rel="stylesheet" href="/retro.css?v=${BUILD}">
 ${ld}

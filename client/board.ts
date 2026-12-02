@@ -93,9 +93,20 @@ function apply(f: Filters): BoardRow[] {
   });
 }
 
+function monogram(name: string): string {
+  const words = name.trim().split(/[\s&/.-]+/).filter(Boolean);
+  if (!words.length) return 'MV';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+function isNew(sec: number): boolean {
+  return Date.now() / 1000 - sec < 6 * 3600;
+}
+
 function badges(r: BoardRow): string {
   let b = '';
-  if (Date.now() / 1000 - r[7] < 6 * 3600) b += '<span class="tag tag-new" title="Posted in the last 6 hours">NEW</span>';
+  if (isNew(r[7])) b += '<span class="tag tag-new" title="Posted in the last 6 hours">NEW</span>';
   if (r[6] === 1) b += '<span class="tag tag-visa" title="The ad says the company sponsors visas">VISA</span>';
   if (r[5] === 1 || r[8] === 'remote') b += '<span class="tag tag-remote">REMOTE</span>';
   else if (r[8] === 'hybrid') b += '<span class="tag">HYBRID</span>';
@@ -116,12 +127,22 @@ function render() {
   if (countWrap) countWrap.hidden = !filtered;
 
   list.innerHTML = slice.length
-    ? `<ol class="joblist" start="${start + 1}" style="counter-reset: job ${start}">${slice
+    ? `<ul class="joblist">${slice
         .map((r) => {
           const href = jobPath({ id: r[0], title: r[1], company: r[2] });
-          return `<li><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a>${badges(r)}<br><span class="jl-m"><b>${esc(r[2])}</b> · ${esc(place(r))} · ${ago(r[7])}</span></li>`;
+          const fresh = isNew(r[7]);
+          const tags = badges(r);
+          return `<li class="job-card${fresh ? ' is-new' : ''}">
+  <div class="jc-top">
+    <span class="jc-mono" aria-hidden="true">${esc(monogram(r[2]))}</span>
+    <div class="jc-co-wrap"><span class="jc-co">${esc(r[2])}</span><span class="jc-when">${ago(r[7])}</span></div>
+    ${tags ? `<div class="jc-tags">${tags}</div>` : ''}
+  </div>
+  <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>
+  <div class="jc-foot"><span class="jc-place">${esc(place(r))}</span><span class="jc-go" aria-hidden="true">View role →</span></div>
+</li>`;
         })
-        .join('')}</ol>`
+        .join('')}</ul>`
     : `<p class="empty">No jobs match. Try fewer words, another country, or untick a filter.</p>`;
 
   const btn = (label: string, to: number, off: boolean) =>
