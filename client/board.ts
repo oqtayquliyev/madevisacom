@@ -6,9 +6,12 @@ import { jobPath, type BoardList, type BoardRow } from '../shared/jobs';
 const PAGE = 50;
 const CACHE_KEY = 'mv:jobs';
 const CACHE_MS = 10 * 60_000;
+const BRAND_EMBLEM = '/assets/aistudio/Multicolored_Twisted_Loop_Emblem_1_ce7a51d1.png';
 
 const board = document.getElementById('board');
 const form = document.getElementById('filters') as HTMLFormElement | null;
+const searchBtn = form?.querySelector('.btn-search') as HTMLButtonElement | null;
+const searchBtnDefaultHtml = searchBtn?.innerHTML ?? '';
 const list = document.getElementById('board-list');
 const pager = document.getElementById('board-pager');
 const count = document.getElementById('board-count');
@@ -93,13 +96,6 @@ function apply(f: Filters): BoardRow[] {
   });
 }
 
-function monogram(name: string): string {
-  const words = name.trim().split(/[\s&/.-]+/).filter(Boolean);
-  if (!words.length) return 'MV';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
-}
-
 function isNew(sec: number): boolean {
   return Date.now() / 1000 - sec < 6 * 3600;
 }
@@ -134,8 +130,7 @@ function render() {
           const tags = badges(r);
           return `<li class="job-card${fresh ? ' is-new' : ''}">
   <div class="jc-top">
-    <span class="jc-mono" aria-hidden="true">${esc(monogram(r[2]))}</span>
-    <div class="jc-co-wrap"><span class="jc-co">${esc(r[2])}</span><span class="jc-when">${ago(r[7])}</span></div>
+    <div class="jc-co-row"><span class="jc-co">${esc(r[2])}</span><span class="jc-dot" aria-hidden="true">·</span><span class="jc-when">${ago(r[7])}</span></div>
     ${tags ? `<div class="jc-tags">${tags}</div>` : ''}
   </div>
   <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>
@@ -184,6 +179,17 @@ if (board && form && list && pager) {
     render();
     board.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
+  const setLoading = (busy: boolean) => {
+    if (!searchBtn) return;
+    if (busy) {
+      searchBtn.setAttribute('aria-busy', 'true');
+      searchBtn.innerHTML = `<span>Syncing…</span><span class="btn-arrow btn-arrow-load" aria-hidden="true"><img class="mv-loader" src="${BRAND_EMBLEM}" width="20" height="20" alt="" referrerpolicy="no-referrer"></span>`;
+    } else {
+      searchBtn.removeAttribute('aria-busy');
+      searchBtn.innerHTML = searchBtnDefaultHtml;
+    }
+  };
+  setLoading(true);
   load()
     .then((r) => {
       rows = r;
@@ -191,5 +197,6 @@ if (board && form && list && pager) {
     })
     .catch(() => {
       /* the server-rendered list stays */
-    });
+    })
+    .finally(() => setLoading(false));
 }

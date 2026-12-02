@@ -27,13 +27,6 @@ export function placeOf(j: { city: string | null; country: string | null; remote
 /** Badges after a job title. */
 export const NEW_HOURS = 6;
 
-export function companyMonogram(name: string): string {
-  const words = name.trim().split(/[\s&/.-]+/).filter(Boolean);
-  if (!words.length) return 'MV';
-  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
-  return (words[0][0] + words[1][0]).toUpperCase();
-}
-
 export function isNewJob(postedAt?: string, now = Date.now()): boolean {
   return Boolean(postedAt && now - Date.parse(postedAt) < NEW_HOURS * 3600_000);
 }
@@ -47,7 +40,7 @@ export function badges(j: { visa: string | null; remote: number; arrangement?: s
   return b.join('');
 }
 
-/** Unnumbered boxed job cards inspired by modern job boards. New jobs (< 6h) carry a red outline. */
+/** Unnumbered 2-column job cards without monogram boxes. New jobs (< 6h) carry a soft red gradient outline. */
 export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
   if (!rows.length) return '<p class="empty">No jobs here yet. The list refreshes every day.</p>';
   return `<ul class="joblist">${rows
@@ -56,8 +49,7 @@ export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
       const tags = badges(j, now);
       return `<li class="job-card${fresh ? ' is-new' : ''}">
   <div class="jc-top">
-    <span class="jc-mono" aria-hidden="true">${esc(companyMonogram(j.company))}</span>
-    <div class="jc-co-wrap"><span class="jc-co">${esc(j.company)}</span><span class="jc-when">${esc(ago(j.posted_at, now))}</span></div>
+    <div class="jc-co-row"><span class="jc-co">${esc(j.company)}</span><span class="jc-dot" aria-hidden="true">·</span><span class="jc-when">${esc(ago(j.posted_at, now))}</span></div>
     ${tags ? `<div class="jc-tags">${tags}</div>` : ''}
   </div>
   <h3 class="jc-title"><a class="jl-t" href="${esc(jobPath(j))}">${esc(j.title)}</a></h3>

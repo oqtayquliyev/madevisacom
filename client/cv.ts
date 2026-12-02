@@ -147,8 +147,10 @@ function pickerHtml(id: string, label: string): string {
   return `<div class="field-row-stacked"><label for="${id}">${label}</label><input type="file" id="${id}" accept=".pdf,.docx,.odt,.rtf,.txt,.md"></div><p class="small">Stays in your browser — never uploaded.</p>`;
 }
 
+const BRAND_EMBLEM = '/assets/aistudio/Multicolored_Twisted_Loop_Emblem_1_ce7a51d1.png';
+
 async function addFromFile(file: File, status: HTMLElement): Promise<Stored | null> {
-  status.innerHTML = '<p><b>Reading your CV…</b> please wait.</p>';
+  status.innerHTML = `<p class="mv-loading-inline"><img class="mv-loader" src="${BRAND_EMBLEM}" width="22" height="22" alt="" referrerpolicy="no-referrer"><span><b>Reading your CV…</b> please wait.</span></p>`;
   try {
     const text = tidy(await fileText(file));
     if (text.length < 200) throw new Error('Not much text could be read from this file. If it’s a scanned PDF, use the paste option instead.');

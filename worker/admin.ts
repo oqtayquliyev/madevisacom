@@ -128,7 +128,7 @@ export async function admin(req: Request, env: Env): Promise<Response> {
   const repo = env.GITHUB_REPO ?? 'oqtayquliyev/madevisacom';
 
   const body = `
-<header class="top"><div class="top-l"><a href="/" class="brand"><img src="${BRAND_EMBLEM}" alt="" width="30" height="30" referrerpolicy="no-referrer"><span class="brand-word">madevisa</span></a><span class="pill">Admin</span></div>
+<header class="top"><div class="top-l"><a href="/" class="brand"><img src="${BRAND_EMBLEM}" alt="" width="36" height="36" referrerpolicy="no-referrer"><span class="brand-word">madevisa</span></a><span class="pill">Admin</span></div>
 <div class="top-r"><span class="who">${esc(who.email)}</span><a class="btn ghost" href="/" target="_blank" rel="noopener">View site ↗</a><a class="btn primary" href="https://github.com/${esc(repo)}/actions/workflows/daily-jobs.yml" target="_blank" rel="noopener">Run job fetch ↗</a><button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle dark mode"><svg class="ico-moon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.35 14.9A8.5 8.5 0 0 1 9.1 3.65a.75.75 0 0 0-.96-.96A9.75 9.75 0 1 0 21.31 15.86a.75.75 0 0 0-.96-.96Z"/></svg><svg class="ico-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/></svg></button></div></header>
 
 <main class="wrap">
@@ -181,7 +181,7 @@ function page(title: string, body: string, status = 200): Response {
 <link rel="icon" href="/favicon.png?v=${BUILD}" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${BUILD}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..800;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap">
 <script>try{if(localStorage.getItem('mv:theme')==='dark')document.documentElement.dataset.theme='dark';}catch{}</script>
 <link rel="stylesheet" href="/admin.css?v=${BUILD}"></head><body>${body}<script src="/js/ui.js?v=${BUILD}" defer></script></body></html>`,
     { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } }

@@ -1,7 +1,7 @@
 import { ago, arrowCircle, button, dialog, esc, icon, layout, SITE, win } from '../html';
 import { job, sameCompany, type Env, type JobRow } from '../db';
 import { jobPath, JOB_ID_RE } from '../../shared/jobs';
-import { badges, companyMonogram, countryName, countrySlug, guideByCode, isNewJob, placeOf, jobList, visaWord } from '../parts';
+import { badges, countryName, countrySlug, guideByCode, isNewJob, placeOf, jobList, visaWord } from '../parts';
 
 /** /jobs/<company>/<title>-<id> and the old one-part form /jobs/<slug>-<id>. */
 export async function jobPage(env: Env, url: URL, lastSegment: string): Promise<Response> {
@@ -51,7 +51,6 @@ export async function jobPage(env: Env, url: URL, lastSegment: string): Promise<
   const hero = `<section class="box job-hero-card${fresh ? ' is-new' : ''}">
     <div class="job-hero-top">
       <div class="job-hero-id">
-        <span class="job-hero-logo" aria-hidden="true">${esc(companyMonogram(j.company))}</span>
         <div class="job-hero-head">
           <div class="job-hero-meta-row">
             <a class="job-hero-co" href="/?company=${encodeURIComponent(j.company)}">${esc(j.company)}</a>
@@ -124,13 +123,21 @@ ${fact('Posted', esc(ago(j.posted_at)))}
     ? win(`More open roles at ${esc(j.company)}`, jobList(others), { icon: 'jobs', cls: 'white results similar-jobs' })
     : '';
 
+  const mobileApplyBar = `<div class="mobile-apply-bar" role="region" aria-label="Apply for this role">
+  <div class="mab-info">
+    <strong class="mab-title">${esc(j.title)}</strong>
+    <span class="mab-co">${esc(j.company)} · ${esc(host)}</span>
+  </div>
+  <a class="btn-apply mab-btn" href="${esc(j.url)}" target="_blank" rel="noopener nofollow" data-apply="mobile-sticky"><span>Apply now</span>${arrowCircle()}</a>
+</div>`;
+
   const ld = jobPostingLd(j, canonical);
   return layout({
     title: `${j.title} at ${j.company} — ${place} | MadeVisa`,
     description: `${j.title} at ${j.company}, ${place}.${j.visa === 'offered' ? ' Visa sponsorship stated.' : ''} Posted ${ago(j.posted_at)}. Read the ad, check your CV match and apply on the company’s site.`,
     path: canonical,
     active: '/',
-    body: `${crumbs}${hero}<div class="job-wrap"><div class="job-main">${descCard}${similar}</div><aside class="job-side xp-side sticky-side">${quickCard}${cv}${more}${dialog('Before you apply', 'warn', '<p>MadeVisa doesn’t issue visas, act as an immigration adviser or guarantee a job or a visa. You apply on the company’s own site. Never pay anyone to apply for a job.</p>')}</aside></div>`,
+    body: `${crumbs}${hero}<div class="job-wrap"><div class="job-main">${descCard}${similar}</div><aside class="job-side xp-side sticky-side">${quickCard}${cv}${more}${dialog('Before you apply', 'warn', '<p>MadeVisa doesn’t issue visas, act as an immigration adviser or guarantee a job or a visa. You apply on the company’s own site. Never pay anyone to apply for a job.</p>')}</aside></div>${mobileApplyBar}`,
     jsonLd: [ld],
     scripts: ['/js/cv.js'],
   });
