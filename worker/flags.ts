@@ -80,9 +80,9 @@ export function flag(code: string, size = 36, label = ''): string {
   const px = FLAGS[code];
   if (!px) return '';
   const h = Math.round((size * H) / W);
-  return `<svg class="flag" width="${size}" height="${h}" viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${px
+  return `<svg class="flag" width="${size}" height="${h}" viewBox="0 0 ${W} ${H}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${px
     .map(([x, y, w, hh, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${c}"/>`)
-    .join('')}<rect x="0.25" y="0.25" width="${W - 0.5}" height="${H - 0.5}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".5"/></svg>`;
+    .join('')}<rect x="0.2" y="0.2" width="${W - 0.4}" height="${H - 0.4}" fill="none" stroke="rgba(15,28,64,.16)" stroke-width=".4"/></svg>`;
 }
 
 export const hasFlag = (code: string) => code in FLAGS;

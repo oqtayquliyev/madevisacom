@@ -1,7 +1,276 @@
-// Small things on every page: "Copy link" buttons.
+// Global UI interactions: theme toggle, mobile hamburger drawer, frosted liquid-glass dropdowns,
+// "Copy link" buttons, and the free-book corner popup.
 
+const THEME_KEY = 'mv:theme';
+
+function syncThemeMeta() {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (meta) meta.content = isDark ? '#08090c' : '#f8f9fa';
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(isDark));
+  });
+}
+
+syncThemeMeta();
+
+// ---------------------------------------------------------------------------
+// Mobile Hamburger Drawer
+// ---------------------------------------------------------------------------
+const navToggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+const drawer = document.getElementById('mobile-drawer');
+const backdrop = document.getElementById('nav-backdrop');
+let navOpen = false;
+
+function setDrawer(open: boolean) {
+  if (!drawer || !backdrop || !navToggle) return;
+  navOpen = open;
+  navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  document.body.classList.toggle('nav-open', open);
+  if (open) {
+    drawer.hidden = false;
+    backdrop.hidden = false;
+    requestAnimationFrame(() => {
+      drawer.classList.add('in');
+      backdrop.classList.add('in');
+    });
+  } else {
+    drawer.classList.remove('in');
+    backdrop.classList.remove('in');
+    setTimeout(() => {
+      if (!navOpen) {
+        drawer.hidden = true;
+        backdrop.hidden = true;
+      }
+    }, 260);
+  }
+}
+
+navToggle?.addEventListener('click', () => setDrawer(!navOpen));
+backdrop?.addEventListener('click', () => setDrawer(false));
+drawer?.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  if (t.closest('[data-nav-close]') || t.closest('a')) setDrawer(false);
+});
+window.addEventListener('resize', () => {
+  if (navOpen && window.innerWidth > 960) setDrawer(false);
+});
+
+// ---------------------------------------------------------------------------
+// Custom Frosted Liquid-Glass Dropdowns (enhances native <select> cleanly)
+// ---------------------------------------------------------------------------
+const openSelects = new Set<() => void>();
+
+function enhanceSelect(sel: HTMLSelectElement) {
+  if (sel.dataset.glassEnhanced) return;
+  sel.dataset.glassEnhanced = '1';
+
+  const wrap = document.createElement('div');
+  wrap.className = 'glass-select';
+  sel.parentNode?.insertBefore(wrap, sel);
+  wrap.appendChild(sel);
+  sel.classList.add('sr-only');
+  sel.tabIndex = -1;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'glass-select-btn';
+  btn.disabled = sel.disabled;
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  const labelSpan = document.createElement('span');
+  labelSpan.className = 'glass-select-label';
+  const chev = document.createElement('span');
+  chev.className = 'glass-select-chev';
+  chev.setAttribute('aria-hidden', 'true');
+  chev.innerHTML =
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  btn.appendChild(labelSpan);
+  btn.appendChild(chev);
+
+  const menu = document.createElement('div');
+  menu.className = 'glass-select-menu';
+  menu.hidden = true;
+
+  const hasSearch = sel.options.length > 8;
+  let searchInput: HTMLInputElement | null = null;
+  if (hasSearch) {
+    searchInput = document.createElement('input');
+    searchInput.type = 'search';
+    searchInput.className = 'glass-select-search';
+    searchInput.placeholder = 'Filter…';
+    searchInput.setAttribute('aria-label', 'Filter options');
+    menu.appendChild(searchInput);
+  }
+
+  const list = document.createElement('ul');
+  list.className = 'glass-select-list';
+  list.setAttribute('role', 'listbox');
+  menu.appendChild(list);
+  wrap.appendChild(btn);
+  wrap.appendChild(menu);
+
+  let isOpen = false;
+  let hiIndex = -1;
+  let visibleItems: HTMLLIElement[] = [];
+
+  function syncLabel() {
+    const chosen = sel.options[sel.selectedIndex];
+    labelSpan.textContent = chosen ? chosen.textContent : '';
+  }
+
+  function buildList(filter = '') {
+    list.innerHTML = '';
+    visibleItems = [];
+    const needle = filter.trim().toLowerCase();
+    for (let i = 0; i < sel.options.length; i++) {
+      const opt = sel.options[i];
+      const text = opt.textContent ?? '';
+      if (needle && !text.toLowerCase().includes(needle)) continue;
+      const li = document.createElement('li');
+      li.className = 'glass-opt';
+      li.setAttribute('role', 'option');
+      li.dataset.index = String(i);
+      const selected = i === sel.selectedIndex;
+      li.setAttribute('aria-selected', String(selected));
+      const txt = document.createElement('span');
+      txt.textContent = text;
+      const chk = document.createElement('span');
+      chk.className = 'glass-opt-chk';
+      chk.setAttribute('aria-hidden', 'true');
+      chk.textContent = '✓';
+      li.appendChild(txt);
+      li.appendChild(chk);
+      li.addEventListener('click', () => choose(i));
+      list.appendChild(li);
+      visibleItems.push(li);
+    }
+    if (!visibleItems.length) {
+      const empty = document.createElement('li');
+      empty.className = 'glass-opt-empty';
+      empty.textContent = 'No matches';
+      list.appendChild(empty);
+    }
+    hiIndex = visibleItems.findIndex((li) => li.getAttribute('aria-selected') === 'true');
+    paintHighlight();
+  }
+
+  function paintHighlight() {
+    visibleItems.forEach((li, idx) => li.classList.toggle('hi', idx === hiIndex));
+    if (hiIndex >= 0 && visibleItems[hiIndex]) {
+      visibleItems[hiIndex].scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function choose(optionIndex: number) {
+    if (sel.selectedIndex !== optionIndex) {
+      sel.selectedIndex = optionIndex;
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    syncLabel();
+    close();
+    btn.focus();
+  }
+
+  function close() {
+    if (!isOpen) return;
+    isOpen = false;
+    wrap.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    menu.classList.remove('in');
+    openSelects.delete(close);
+    setTimeout(() => {
+      if (!isOpen) menu.hidden = true;
+    }, 180);
+  }
+
+  function open() {
+    if (isOpen || sel.disabled) return;
+    for (const fn of [...openSelects]) fn();
+    isOpen = true;
+    if (searchInput) searchInput.value = '';
+    buildList('');
+    wrap.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    menu.hidden = false;
+    openSelects.add(close);
+    requestAnimationFrame(() => {
+      menu.classList.add('in');
+      if (searchInput) searchInput.focus();
+    });
+  }
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (isOpen) close();
+    else open();
+  });
+
+  searchInput?.addEventListener('input', () => buildList(searchInput!.value));
+
+  wrap.addEventListener('keydown', (e) => {
+    if (!isOpen) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === ' ' || e.key === 'Enter') {
+        if (document.activeElement === btn) {
+          e.preventDefault();
+          open();
+        }
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+      btn.focus();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (visibleItems.length) {
+        hiIndex = (hiIndex + 1) % visibleItems.length;
+        paintHighlight();
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (visibleItems.length) {
+        hiIndex = (hiIndex - 1 + visibleItems.length) % visibleItems.length;
+        paintHighlight();
+      }
+    } else if (e.key === 'Enter' && hiIndex >= 0 && visibleItems[hiIndex]) {
+      e.preventDefault();
+      choose(Number(visibleItems[hiIndex].dataset.index));
+    }
+  });
+
+  sel.addEventListener('change', syncLabel);
+  syncLabel();
+}
+
+document.querySelectorAll('select').forEach((el) => enhanceSelect(el as unknown as HTMLSelectElement));
+
+// ---------------------------------------------------------------------------
+// Global Click & Keyboard Handlers
+// ---------------------------------------------------------------------------
 document.addEventListener('click', (e) => {
-  const copy = (e.target as HTMLElement).closest<HTMLElement>('[data-copy]');
+  const target = e.target as HTMLElement;
+
+  if (!target.closest('.glass-select')) {
+    for (const fn of [...openSelects]) fn();
+  }
+
+  const themeBtn = target.closest<HTMLElement>('[data-theme-toggle]');
+  if (themeBtn) {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      /* private mode */
+    }
+    syncThemeMeta();
+    return;
+  }
+
+  const copy = target.closest<HTMLElement>('[data-copy]');
   if (!copy) return;
   const text = copy.dataset.copy ?? location.href;
   navigator.clipboard?.writeText(text).then(() => {
@@ -11,8 +280,13 @@ document.addEventListener('click', (e) => {
   });
 });
 
-// The free-book corner box: appears after a few seconds, never on top of a form the
-// visitor is using, and stays away for a week once closed (a month after a download).
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && navOpen) setDrawer(false);
+});
+
+// ---------------------------------------------------------------------------
+// Free-Book Corner Popup
+// ---------------------------------------------------------------------------
 const pop = document.getElementById('book-pop');
 const POP_KEY = 'mv:book-pop';
 const hiddenUntil = () => {
@@ -33,7 +307,7 @@ if (pop && Date.now() > hiddenUntil()) {
   setTimeout(() => {
     pop.hidden = false;
     requestAnimationFrame(() => pop.classList.add('in'));
-  }, 7000);
+  }, 10000);
   pop.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.closest('[data-pop-close]')) {

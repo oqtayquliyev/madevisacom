@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "dev": "npm run build && wrangler dev",
+    "dev": "wrangler dev --ip 0.0.0.0 --port 3000 --show-interactive-dev-session=false",
     "deploy": "npm run build && wrangler deploy",
+    "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "jobs:run": "tsx fetcher/run.ts",
     "jobs:local": "tsx fetcher/run.ts --local --force",

@@ -68,8 +68,5 @@ export const visaWord = (v: string | null) =>
  * The rising-bars arrow is a decorative icon, not a chart of real numbers.
  */
 export function newToday(n: number, label = 'new jobs in the last 24 hours'): string {
-  return `<div class="new24"><svg class="new24-ico" viewBox="0 0 48 40" width="58" height="48" aria-hidden="true" shape-rendering="crispEdges">
-<rect x="2" y="30" width="7" height="8" fill="#7fd36f"/><rect x="12" y="24" width="7" height="14" fill="#5cc24a"/><rect x="22" y="17" width="7" height="21" fill="#3faa2e"/><rect x="32" y="10" width="7" height="28" fill="#2b8a24"/>
-<path d="M3 26 L15 19 L25 12 L37 5" stroke="#e00000" stroke-width="3" fill="none" shape-rendering="geometricPrecision"/><path d="M33 2 L44 2 L41 12 Z" fill="#e00000" shape-rendering="geometricPrecision"/></svg>
-<div><b class="new24-n">+${fmt(n)}</b><span class="new24-l">${esc(label)}</span></div></div>`;
+  return `<div class="new24"><span class="new24-ico-wrap" aria-hidden="true"><svg class="ico-glass" width="32" height="32" viewBox="0 0 24 24"><path d="M21.4 3.2c.6-.2 1.2.4 1 1l-5.6 16.4c-.3.9-1.5 1-2 .2l-3.4-5.1-5.6-2.4c-.9-.4-.8-1.7.1-2L21.4 3.2Z" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.35" stroke-linejoin="round"/><path d="M21 3.7 11.3 15.6l-1.5 4.4" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.9"/><path d="M19.8 4.9 6.6 11.7l4.3 1.9 8.9-8.7Z" fill="url(#lg-sheen)"/></svg></span><div><b class="new24-n">+${fmt(n)}</b><span class="new24-l">${esc(label)}</span></div></div>`;
 }

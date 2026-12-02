@@ -2,7 +2,7 @@
 // /jobs/visa-sponsorship and /jobs/in/<country>. The browser script (client/board.ts) takes
 // over the search and paging once the full list has loaded.
 
-import { ago, esc, fmt, layout } from '../html';
+import { ago, arrowCircle, esc, fmt, icon, layout } from '../html';
 import { newest, stats, type Env } from '../db';
 import { countryName, countryOptions, countrySlug, guideByCode, jobList, newToday } from '../parts';
 import { flag } from '../flags';
@@ -30,7 +30,7 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
 
   const opt = (v: string, label: string) => `<option value="${v}"${days === v ? ' selected' : ''}>${label}</option>`;
   const chk = (name: string, on: boolean, label: string) =>
-    `<label><input type="checkbox" name="${name}" value="1"${on ? ' checked' : ''}> ${label}</label>`;
+    `<label><input type="checkbox" name="${name}" value="1"${on ? ' checked' : ''}><span>${label}</span></label>`;
 
   const searchBox = `<section class="box search-hero" id="board" data-country="${esc(country)}" data-visa="${visa ? 1 : 0}">
 <h1 class="box-h"><span>${esc(heading)}</span></h1>
@@ -38,14 +38,14 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
 <div class="hero-row"><p class="hero-sub">Straight from companies’ own careers pages, checked every 15 minutes — often before these jobs reach LinkedIn or Indeed.${s.updated ? ` Updated ${esc(ago(s.updated))}.` : ''}</p>${newToday(s.new24h)}</div>
 <form class="search-big" id="filters" action="${esc(url.pathname)}" method="get" role="search">
   <label class="sr-only" for="f-q">Job title, skill, company or city</label>
-  <input id="f-q" type="search" name="q" value="${esc(q)}" placeholder="Job title, skill, company or city" autocomplete="off">
+  <span class="input-wrap"><span class="input-ico">${icon('search', 18)}</span><input id="f-q" type="search" name="q" value="${esc(q)}" placeholder="Job title, skill, company or city" autocomplete="off"></span>
   <label class="sr-only" for="f-country">Country</label><select id="f-country" name="country"${preset.country ? ' disabled' : ''}>${countryOptions(s.byCountry, country)}</select>
   <label class="sr-only" for="f-days">Posted</label><select id="f-days" name="days">${opt('', `Any time (${s.windowDays} days)`)}${opt('1', 'Last 24 hours')}${opt('3', 'Last 3 days')}</select>
-  <button type="submit" class="btn-search"><span>Search jobs</span></button>
+  <button type="submit" class="btn-search"><span>Search jobs</span>${arrowCircle()}</button>
   <span class="search-checks">${chk('visa', visa, 'Visa sponsorship')}${chk('remote', remote, 'Remote')}${chk('salary', salary, 'Salary shown')}</span>
   <input type="hidden" name="company" value="${esc(company)}">
 </form>
-${company ? `<p class="small">Company: <b>${esc(company)}</b> - <a href="${esc(url.pathname)}">[clear]</a></p>` : ''}
+${company ? `<p class="small">Company: <b>${esc(company)}</b> · <a href="${esc(url.pathname)}">Clear filter</a></p>` : ''}
 </div></section>`;
 
   const results = `<section class="box white results"><h2 class="box-h grey"><span>Newest jobs first<span id="board-count-wrap" hidden> · <b id="board-count"></b> match your search</span></span><span class="box-h-right"><span class="tag tag-new">NEW</span> = posted in the last 6 hours</span></h2>
@@ -59,14 +59,16 @@ ${company ? `<p class="small">Company: <b>${esc(company)}</b> - <a href="${esc(u
     .slice(0, 12)
     .map((g) => `<li>${flag(g.code, 21)}<a href="/destinations/${g.slug}">${esc(g.name)}</a></li>`)
     .join('');
+  const paneIco = (ico: Parameters<typeof icon>[0], title: string, body: string) =>
+    `<section class="xp-pane"><h2 class="xp-pane-h">${icon(ico, 19)}<span>${title}</span></h2><div class="xp-pane-b">${body}</div></section>`;
   const side = [
     guide
-      ? pane(`Working in ${esc(guide.name)}`, `<p>${flag(guide.code, 36)}</p><p>${esc(guide.blurb)}</p><p><a href="/destinations/${guide.slug}">Visa routes for ${esc(guide.name)} »</a></p>`)
+      ? paneIco('globe', `Working in ${esc(guide.name)}`, `<p>${flag(guide.code, 36)}</p><p>${esc(guide.blurb)}</p><p><a href="/destinations/${guide.slug}">Visa routes for ${esc(guide.name)} »</a></p>`)
       : '',
-    pane('Visa sponsorship', `<p><span class="tag tag-visa">VISA</span> means the ad itself says the company sponsors or supports a work visa. Most ads say nothing either way — ask the company.</p><p><a href="/jobs/visa-sponsorship">Only visa-sponsored jobs »</a></p>`),
-    pane('Your CV match', `<p>Add your CV once — every job page then shows how well you fit. It stays in your browser.</p><p><a href="/cv-match">Add my CV »</a></p>`),
-    pane('Work visas by country', `<ul class="flag-list">${visaList}</ul><p><a href="/destinations">All ${visaGuides.length} countries »</a></p>`),
-    pane('Busiest countries', `<ul class="flag-list">${s.byCountry
+    paneIco('visa', 'Visa sponsorship', `<p><span class="tag tag-visa">VISA</span> means the ad itself says the company sponsors or supports a work visa. Most ads say nothing either way — ask the company.</p><p><a href="/jobs/visa-sponsorship">Only visa-sponsored jobs »</a></p>`),
+    paneIco('cv', 'Your CV match', `<p>Add your CV once — every job page then shows how well you fit. It stays in your browser.</p><p><a href="/cv-match">Add my CV »</a></p>`),
+    paneIco('globe', 'Work visas by country', `<ul class="flag-list">${visaList}</ul><p><a href="/destinations">All ${visaGuides.length} countries »</a></p>`),
+    paneIco('chart', 'Busiest countries', `<ul class="flag-list">${s.byCountry
       .filter(([c]) => countryName.has(c))
       .slice(0, 8)
       .map(([c, n]) => `<li>${flag(c, 21)}<a href="/jobs/in/${countrySlug(c)}">${esc(countryName.get(c))}</a> <span class="small">${fmt(n)}</span></li>`)

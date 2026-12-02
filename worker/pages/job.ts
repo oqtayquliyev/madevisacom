@@ -1,4 +1,4 @@
-import { ago, button, dialog, esc, icon, layout, SITE, win } from '../html';
+import { ago, arrowCircle, button, dialog, esc, icon, layout, SITE, win } from '../html';
 import { job, sameCompany, type Env, type JobRow } from '../db';
 import { jobPath, JOB_ID_RE } from '../../shared/jobs';
 import { countryName, guideByCode, placeOf, jobList, visaWord } from '../parts';
@@ -18,9 +18,9 @@ export async function jobPage(env: Env, url: URL, lastSegment: string): Promise<
   const arrangement = j.arrangement ? j.arrangement.replace('onsite', 'On-site').replace(/^./, (c) => c.toUpperCase()) : j.remote ? 'Remote' : null;
 
   const apply = (where: string) =>
-    `<a class="btn-apply" href="${esc(j.url)}" target="_blank" rel="noopener nofollow" data-apply="${where}"><span>Apply now</span><small>on ${esc(j.company)}’s careers page ▶</small></a>`;
+    `<a class="btn-apply" href="${esc(j.url)}" target="_blank" rel="noopener nofollow" data-apply="${where}"><span class="btn-apply-text"><span>Apply now</span><small>on ${esc(j.company)}’s careers page</small></span>${arrowCircle()}</a>`;
   const toolbar = `${apply('top')}
-<a class="btn" href="/">◀ All jobs</a><a class="btn" href="/?company=${encodeURIComponent(j.company)}">More at ${esc(j.company)}</a>
+<a class="btn" href="/">← All jobs</a><a class="btn" href="/?company=${encodeURIComponent(j.company)}">More at ${esc(j.company)}</a>
 <button class="btn" type="button" data-copy="${esc(SITE + canonical)}">Copy link</button>`;
 
   const host = (() => {

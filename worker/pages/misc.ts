@@ -1,4 +1,4 @@
-import { BOOK_TITLE, BOOK_URL, button, dialog, esc, icon, layout, win } from '../html';
+import { arrowCircle, BOOK_TITLE, BOOK_URL, button, dialog, esc, icon, layout, win } from '../html';
 import { textPages } from '../../content/pages';
 import { BOOK_INSIDE, DEFAULT_BOOK_PROMO, GENERAL_INSIGHT } from '../../content/bookPromo';
 
@@ -6,14 +6,14 @@ import { BOOK_INSIDE, DEFAULT_BOOK_PROMO, GENERAL_INSIGHT } from '../../content/
 export function cvMatch(): Response {
   const wizard = win(
     'CV Match — see how well your CV fits each job',
-    `<div class="cv-page"><div class="cv-art" aria-hidden="true">${icon('cv', 64)}</div>
+    `<div class="cv-page"><div class="cv-art" aria-hidden="true">${icon('cv', 36)}</div>
 <div id="cv-app">
   <h2 class="wiz-h">Add your CV once</h2>
   <p>Every job page then shows how well it fits: skills, role, experience, languages and education — with the reasons.</p>
   <p><b>Your CV never leaves this computer.</b> It is read and saved in your browser only. MadeVisa never sees it.</p>
   <div class="field-row-stacked"><label for="cv-file">Your CV (PDF, Word .docx, .odt, .rtf or .txt — up to 5 MB)</label><input type="file" id="cv-file" accept=".pdf,.docx,.odt,.rtf,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></div>
   <p class="small">Or <a href="#" id="cv-paste-link">paste the text of your CV</a>.</p>
-  <div id="cv-paste" hidden><label for="cv-text" class="sr-only">CV text</label><textarea id="cv-text" rows="8" placeholder="Paste your CV here…"></textarea><p><button type="button" class="btn" id="cv-paste-go">Use this text</button></p></div>
+  <div id="cv-paste" hidden><label for="cv-text" class="sr-only">CV text</label><textarea id="cv-text" rows="8" placeholder="Paste your CV here…"></textarea><p><button type="button" class="btn btn-primary" id="cv-paste-go">Use this text</button></p></div>
   <noscript><p>CV match needs JavaScript.</p></noscript>
 </div></div>`,
     { heading: 'h1' }
@@ -43,7 +43,7 @@ export function book(): Response {
 <p class="stars" aria-label="Rated ${promo.rating} out of 5">${'★'.repeat(Math.round(promo.rating))}${'☆'.repeat(5 - Math.round(promo.rating))} <span class="small">${promo.rating} · ${promo.ratingCount} reviews</span></p>
 <p>${esc(GENERAL_INSIGHT)}</p>
 <fieldset><legend>What’s inside</legend><ul class="checks">${BOOK_INSIDE.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></fieldset>
-<p><a class="btn-apply" href="${BOOK_URL}" target="_blank" rel="noopener"><span>Download free PDF</span><small>on Gumroad ▶</small></a></p>
+<p><a class="btn-apply" href="${BOOK_URL}" target="_blank" rel="noopener"><span class="btn-apply-text"><span>Download free PDF</span><small>Free on Gumroad</small></span>${arrowCircle()}</a></p>
 <p class="small">The book is free. On Gumroad you can enter $0 — or pay what you want if you’d like to support MadeVisa and keep it free for everyone.</p></div></div>
 <h2 class="sec-h">Preview</h2><div class="book-pages sunken">${pages}</div>
 <h2 class="sec-h">Reviews</h2>${reviews}`,
