@@ -361,7 +361,7 @@ if (pop && Date.now() > hiddenUntil()) {
 // ---------------------------------------------------------------------------
 // Lightweight Scroll-Reveal for Boxes (GPU-only opacity + translateY, fire-once)
 // ---------------------------------------------------------------------------
-const REVEAL_SEL = '.job-card, .explorer a, .market-grid > .box, .job-side > .box, .guide-side > .box, .apply-bottom, .route';
+const REVEAL_SEL = '.job-card, .visa-strip-card, .dest-card, .route-card, .kpi-card, .market-panel, .cv-pillar, .book-chap, .review-card, .spread-frame, .explorer a, .market-grid > .box, .job-side > .box, .guide-side > .box, .apply-bottom, .route';
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 if (!reduceMotion && 'IntersectionObserver' in window) {

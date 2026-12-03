@@ -165,22 +165,38 @@ async function addFromFile(file: File, status: HTMLElement): Promise<Stored | nu
 
 // /cv-match
 function wizard(app: HTMLElement) {
+  const dropzone = document.getElementById('cv-dropzone');
   const show = () => {
     const cv = readStored();
     if (!cv) return;
     const p = parseCv(cv.text);
-    app.innerHTML = `<h2 class="wiz-h">Your CV is ready</h2><p>Open any job: its page now shows your match.</p>${cvSummary(cv, p)}
-<p class="btn-row"><a class="btn btn-primary" href="/">Browse jobs ▶</a><label class="btn" for="cv-file">Replace CV</label><button type="button" class="btn" id="cv-remove">Remove my CV</button></p>
+    app.innerHTML = `<h2 class="wiz-h">Your CV is ready</h2><p>Open any job: its page now shows your full match breakdown.</p>${cvSummary(cv, p)}
+<p class="btn-row"><a class="jc-pill-btn" href="/">Browse jobs →</a><label class="btn" for="cv-file">Replace CV</label><button type="button" class="btn" id="cv-remove">Remove my CV</button></p>
 <input type="file" id="cv-file" class="sr-only" accept=".pdf,.docx,.odt,.rtf,.txt,.md"><div id="cv-status"></div>`;
     bind();
   };
   const bind = () => {
     const input = app.querySelector<HTMLInputElement>('#cv-file');
     const status = app.querySelector<HTMLElement>('#cv-status') ?? app.appendChild(Object.assign(document.createElement('div'), { id: 'cv-status' }));
-    input?.addEventListener('change', async () => {
-      const f = input.files?.[0];
+    const handleFile = async (f: File | undefined) => {
       if (f && (await addFromFile(f, status))) show();
-    });
+    };
+    input?.addEventListener('change', () => handleFile(input.files?.[0]));
+    if (dropzone && !dropzone.dataset.dndWired) {
+      dropzone.dataset.dndWired = '1';
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+        const currentStatus = app.querySelector<HTMLElement>('#cv-status') ?? app.appendChild(Object.assign(document.createElement('div'), { id: 'cv-status' }));
+        const f = e.dataTransfer?.files?.[0];
+        if (f) addFromFile(f, currentStatus).then((ok) => ok && show());
+      });
+    }
     app.querySelector('#cv-remove')?.addEventListener('click', () => {
       save(null);
       location.reload();

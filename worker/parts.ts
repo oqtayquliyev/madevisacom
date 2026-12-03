@@ -1,7 +1,7 @@
-// Pieces several pages share: country names, the Winamp-style job "playlist", job facts.
+// Shared building blocks: country names, standard 2-column job cards, horizontal visa-route strips, and live stat badges.
 
 import { allCountries } from '../fetcher/lib/countries';
-import { visaGuides } from '../content/visa/index';
+import { REQUIREMENT_LABEL, ROUTE_KIND_LABEL, visaGuides } from '../content/visa/index';
 import { jobCircleFlags } from '../shared/flags';
 import { jobPath, slugify } from '../shared/jobs';
 import { ago, esc, fmt, icon } from './html';
@@ -17,6 +17,45 @@ countryBySlug.set('united-states', 'US');
 countryBySlug.set('usa', 'US');
 export const countrySlug = (code: string) => slugify(countryName.get(code) ?? code);
 export const guideByCode = new Map(visaGuides.map((g) => [g.code, g]));
+
+export type VisaRouteBrief = {
+  slug: string;
+  country: string;
+  visaName: string;
+  kind: string;
+  validity: string;
+  prText: string;
+  reqs: string[];
+  leadsToPR: boolean;
+  routeCount: number;
+};
+
+/** Compact route summary per country code for Visa Jobs horizontal route strips (server & client). */
+export const visaRouteBriefs: Record<string, VisaRouteBrief> = Object.fromEntries(
+  visaGuides.map((g) => {
+    const primary = g.routes.find((r) => r.kind === 'work' && r.leadsToPR) ?? g.routes[0];
+    const prText =
+      g.prYears === null
+        ? 'Varies by route'
+        : g.prYears === 0
+          ? 'PR on arrival (select routes)'
+          : `PR in ~${g.prYears} yrs`;
+    return [
+      g.code,
+      {
+        slug: g.slug,
+        country: g.name,
+        visaName: primary?.name ?? 'Work permit',
+        kind: primary ? (ROUTE_KIND_LABEL[primary.kind] ?? primary.kind) : 'Work permit',
+        validity: primary?.validity ?? 'Employer-tied',
+        prText,
+        reqs: (primary?.requires ?? []).slice(0, 2).map((k) => REQUIREMENT_LABEL[k] ?? k),
+        leadsToPR: Boolean(primary?.leadsToPR),
+        routeCount: g.routes.length,
+      },
+    ];
+  })
+);
 
 export function placeOf(j: { city: string | null; country: string | null; remote: number }): string {
   const c = j.country ? countryName.get(j.country) ?? j.country : '';
@@ -42,9 +81,9 @@ export function badges(j: { visa: string | null; remote: number; arrangement?: s
 }
 
 const COPY_ICON =
-  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 
-/** Unnumbered 2-column job cards with varied dreamy gradient tones, prominent position title at top, company below, inline flag/remote icon, and single strong View role CTA. */
+/** Unnumbered 2-column job cards with varied dreamy gradient tones, prominent position title at top, company below, inline flag/remote icon, and bold View role CTA. */
 export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
   if (!rows.length) return '<p class="empty">No jobs here yet. The list refreshes every day.</p>';
   return `<ul class="joblist">${rows
@@ -62,10 +101,61 @@ export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
   </div>
   <div class="jc-meta">
     <p class="jc-company"><b class="jc-co">${esc(j.company)}</b> <span class="jc-dot" aria-hidden="true">·</span> <span class="jc-when">${esc(ago(j.posted_at, now))}</span></p>
-    <p class="jc-loc">${jobCircleFlags(j.country, isRemote, cLabel, 22)}<span class="jc-place">${esc(placeOf(j))}</span></p>
+    <p class="jc-loc">${jobCircleFlags(j.country, isRemote, cLabel, 24)}<span class="jc-place">${esc(placeOf(j))}</span></p>
   </div>
   <div class="jc-actions">
     <a class="jc-pill-btn" href="${esc(href)}">View role</a>
+    <button type="button" class="jc-ico-btn" data-copy="${esc(href)}" title="Copy job link" aria-label="Copy link for ${esc(j.title)}">${COPY_ICON}</button>
+  </div>
+</li>`;
+    })
+    .join('')}</ul>`;
+}
+
+/** Distinct horizontal relocation-corridor strips exclusively for /jobs/visa-sponsorship showing role + needed visa + relocation route. */
+export function visaJobList(rows: ListRow[], now = Date.now()): string {
+  if (!rows.length) return '<p class="empty">No visa-sponsored roles here yet. The list refreshes every 15 minutes.</p>';
+  return `<ul class="visa-list">${rows
+    .map((j, idx) => {
+      const fresh = isNewJob(j.posted_at, now);
+      const isRemote = Boolean(j.remote || j.arrangement === 'remote');
+      const tags = badges(j, now);
+      const href = jobPath(j);
+      const cLabel = j.country ? countryName.get(j.country) ?? j.country : '';
+      const brief = j.country ? visaRouteBriefs[j.country] : undefined;
+      const neededVisa = brief ? brief.visaName : isRemote ? 'Remote / Digital Nomad or EOR' : 'Employer-sponsored work permit';
+      const routeMeta = brief
+        ? `${brief.prText} · ${brief.validity}`
+        : isRemote
+          ? 'Location-flexible sponsorship · Verify tax residency'
+          : 'Confirm national work permit requirements with employer';
+      const reqLine = brief && brief.reqs.length ? brief.reqs.join(' · ') : 'Direct sponsorship stated in listing';
+      const routeHref = brief ? `/destinations/${brief.slug}` : '/destinations';
+      const routeLinkLabel = brief ? `${brief.country} visa guide (${brief.routeCount} routes) →` : 'Explore 21 country visa guides →';
+
+      return `<li class="visa-strip-card tone-${idx % 6}${fresh ? ' is-new' : ''}">
+  <div class="vs-role">
+    <div class="vs-role-top">
+      <h3 class="jc-title vs-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>
+      ${tags ? `<div class="jc-tags vs-tags">${tags}</div>` : ''}
+    </div>
+    <p class="jc-company"><b class="jc-co">${esc(j.company)}</b> <span class="jc-dot" aria-hidden="true">·</span> <span class="jc-when">${esc(ago(j.posted_at, now))}</span></p>
+    <p class="jc-loc">${jobCircleFlags(j.country, isRemote, cLabel, 24)}<span class="jc-place">${esc(placeOf(j))}</span></p>
+  </div>
+  <div class="vs-route-panel">
+    <div class="vs-route-row">
+      <span class="vs-k">Needed visa</span>
+      <strong class="vs-visa-name">${esc(neededVisa)}</strong>
+    </div>
+    <div class="vs-route-row">
+      <span class="vs-k">Relocation route</span>
+      <span class="vs-route-val">${esc(routeMeta)}</span>
+    </div>
+    <p class="vs-route-reqs">${esc(reqLine)}</p>
+    <a class="vs-guide-link" href="${esc(routeHref)}">${esc(routeLinkLabel)}</a>
+  </div>
+  <div class="vs-actions">
+    <a class="jc-pill-btn vs-cta" href="${esc(href)}">View role</a>
     <button type="button" class="jc-ico-btn" data-copy="${esc(href)}" title="Copy job link" aria-label="Copy link for ${esc(j.title)}">${COPY_ICON}</button>
   </div>
 </li>`;
@@ -90,10 +180,7 @@ export const visaWord = (v: string | null) =>
       ? `${icon('error')} <span><b>Not offered</b> — the ad asks for an existing right to work.</span>`
       : `${icon('help')} <span><b>Not stated</b> — the ad doesn’t say. Ask the company before applying.</span>`;
 
-/**
- * The highlighted "new in the last 24 hours" box (the site shows this instead of a total).
- * The rising-bars arrow is a decorative icon, not a chart of real numbers.
- */
+/** The highlighted "new in the last 24 hours" box. */
 export function newToday(n: number, label = 'new jobs in the last 24 hours'): string {
   return `<div class="new24"><span class="new24-ico-wrap" aria-hidden="true"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg></span><div><b class="new24-n">+${fmt(n)}</b><span class="new24-l">${esc(label)}</span></div></div>`;
 }
