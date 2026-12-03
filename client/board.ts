@@ -109,6 +109,16 @@ function badges(r: BoardRow): string {
   return b;
 }
 
+const CARD_ICONS = {
+  new: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z"/></svg>',
+  visa: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>',
+  remote: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>',
+  job: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
+};
+const TONES = ['t-indigo', 't-sky', 't-amber', 't-mint'];
+
 function render() {
   if (!form || !list || !pager) return;
   const f = read();
@@ -124,17 +134,28 @@ function render() {
 
   list.innerHTML = slice.length
     ? `<ul class="joblist">${slice
-        .map((r) => {
+        .map((r, idx) => {
           const href = jobPath({ id: r[0], title: r[1], company: r[2] });
           const fresh = isNew(r[7]);
+          const hasVisa = r[6] === 1;
+          const isRemote = r[5] === 1 || r[8] === 'remote';
           const tags = badges(r);
-          return `<li class="job-card${fresh ? ' is-new' : ''}">
+          const tone = fresh ? 't-rose' : hasVisa ? 't-mint' : isRemote ? 't-sky' : TONES[idx % TONES.length];
+          const ico = fresh ? CARD_ICONS.new : hasVisa ? CARD_ICONS.visa : isRemote ? CARD_ICONS.remote : CARD_ICONS.job;
+          return `<li class="job-card${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
   <div class="jc-top">
-    <div class="jc-co-row"><span class="jc-co">${esc(r[2])}</span><span class="jc-dot" aria-hidden="true">·</span><span class="jc-when">${ago(r[7])}</span></div>
-    ${tags ? `<div class="jc-tags">${tags}</div>` : ''}
+    <span class="jc-badge-ico ${tone}" aria-hidden="true">${ico}</span>
+    <div class="jc-top-r">${tags ? `<div class="jc-tags">${tags}</div>` : ''}<span class="jc-corner" aria-hidden="true">↗</span></div>
   </div>
   <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>
-  <div class="jc-foot"><span class="jc-place">${esc(place(r))}</span><span class="jc-go" aria-hidden="true">View role →</span></div>
+  <p class="jc-desc"><b class="jc-co">${esc(r[2])}</b> · <span class="jc-when">${ago(r[7])}</span><br><span class="jc-place">${esc(place(r))}</span></p>
+  <div class="jc-actions">
+    <a class="jc-pill-btn" href="${esc(href)}">View role</a>
+    <div class="jc-ico-group">
+      <button type="button" class="jc-ico-btn" data-copy="${esc(href)}" title="Copy job link" aria-label="Copy link for ${esc(r[1])}">${CARD_ICONS.copy}</button>
+      <a class="jc-ico-btn" href="${esc(href)}" title="Open role" aria-label="Open ${esc(r[1])}">${CARD_ICONS.arrow}</a>
+    </div>
+  </div>
 </li>`;
         })
         .join('')}</ul>`

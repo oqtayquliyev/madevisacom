@@ -272,11 +272,22 @@ document.addEventListener('click', (e) => {
 
   const copy = target.closest<HTMLElement>('[data-copy]');
   if (!copy) return;
-  const text = copy.dataset.copy ?? location.href;
+  const raw = copy.dataset.copy ?? location.href;
+  const text = raw.startsWith('/') ? `${location.origin}${raw}` : raw;
   navigator.clipboard?.writeText(text).then(() => {
-    const before = copy.textContent;
-    copy.textContent = 'Copied!';
-    setTimeout(() => (copy.textContent = before), 1500);
+    if (copy.classList.contains('jc-ico-btn')) {
+      const prev = copy.innerHTML;
+      copy.classList.add('copied');
+      copy.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+      setTimeout(() => {
+        copy.classList.remove('copied');
+        copy.innerHTML = prev;
+      }, 1500);
+    } else {
+      const before = copy.textContent;
+      copy.textContent = 'Copied!';
+      setTimeout(() => (copy.textContent = before), 1500);
+    }
   });
 });
 

@@ -40,20 +40,43 @@ export function badges(j: { visa: string | null; remote: number; arrangement?: s
   return b.join('');
 }
 
-/** Unnumbered 2-column job cards without monogram boxes. New jobs (< 6h) carry a soft red gradient outline. */
+const CARD_ICONS = {
+  new: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z"/></svg>',
+  visa: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>',
+  remote: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>',
+  job: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
+};
+
+const TONES = ['t-indigo', 't-sky', 't-amber', 't-mint'] as const;
+
+/** Unnumbered 2-column job cards modeled after clean SaaS tool cards: pastel icon, Space Mono title, 2-line meta, outlined pill CTA & dual circular icon buttons. */
 export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
   if (!rows.length) return '<p class="empty">No jobs here yet. The list refreshes every day.</p>';
   return `<ul class="joblist">${rows
-    .map((j) => {
+    .map((j, idx) => {
       const fresh = isNewJob(j.posted_at, now);
+      const hasVisa = j.visa === 'offered';
+      const isRemote = Boolean(j.remote || j.arrangement === 'remote');
       const tags = badges(j, now);
-      return `<li class="job-card${fresh ? ' is-new' : ''}">
+      const href = jobPath(j);
+      const tone = fresh ? 't-rose' : hasVisa ? 't-mint' : isRemote ? 't-sky' : TONES[idx % TONES.length];
+      const ico = fresh ? CARD_ICONS.new : hasVisa ? CARD_ICONS.visa : isRemote ? CARD_ICONS.remote : CARD_ICONS.job;
+      return `<li class="job-card${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
   <div class="jc-top">
-    <div class="jc-co-row"><span class="jc-co">${esc(j.company)}</span><span class="jc-dot" aria-hidden="true">·</span><span class="jc-when">${esc(ago(j.posted_at, now))}</span></div>
-    ${tags ? `<div class="jc-tags">${tags}</div>` : ''}
+    <span class="jc-badge-ico ${tone}" aria-hidden="true">${ico}</span>
+    <div class="jc-top-r">${tags ? `<div class="jc-tags">${tags}</div>` : ''}<span class="jc-corner" aria-hidden="true">↗</span></div>
   </div>
-  <h3 class="jc-title"><a class="jl-t" href="${esc(jobPath(j))}">${esc(j.title)}</a></h3>
-  <div class="jc-foot"><span class="jc-place">${esc(placeOf(j))}</span><span class="jc-go" aria-hidden="true">View role →</span></div>
+  <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>
+  <p class="jc-desc"><b class="jc-co">${esc(j.company)}</b> · <span class="jc-when">${esc(ago(j.posted_at, now))}</span><br><span class="jc-place">${esc(placeOf(j))}</span></p>
+  <div class="jc-actions">
+    <a class="jc-pill-btn" href="${esc(href)}">View role</a>
+    <div class="jc-ico-group">
+      <button type="button" class="jc-ico-btn" data-copy="${esc(href)}" title="Copy job link" aria-label="Copy link for ${esc(j.title)}">${CARD_ICONS.copy}</button>
+      <a class="jc-ico-btn" href="${esc(href)}" title="Open role" aria-label="Open ${esc(j.title)}">${CARD_ICONS.arrow}</a>
+    </div>
+  </div>
 </li>`;
     })
     .join('')}</ul>`;
