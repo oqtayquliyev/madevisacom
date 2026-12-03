@@ -128,20 +128,22 @@ function render() {
 
   list.innerHTML = slice.length
     ? `<ul class="joblist">${slice
-        .map((r) => {
+        .map((r, idx) => {
           const href = jobPath({ id: r[0], title: r[1], company: r[2] });
           const fresh = isNew(r[7]);
           const hasVisa = r[6] === 1;
           const isRemote = r[5] === 1 || r[8] === 'remote';
           const tags = badges(r);
           const cLabel = r[3] ? names[r[3]] ?? r[3] : '';
-          return `<li class="job-card${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
-  <div class="jc-top">
-    ${jobCircleFlags(r[3], isRemote, cLabel, 40)}
+          return `<li class="job-card tone-${idx % 6}${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
+  <div class="jc-head">
+    <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>
     <div class="jc-top-r">${tags ? `<div class="jc-tags">${tags}</div>` : ''}<span class="jc-corner" aria-hidden="true">↗</span></div>
   </div>
-  <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>
-  <p class="jc-desc"><b class="jc-co">${esc(r[2])}</b> · <span class="jc-when">${ago(r[7])}</span><br><span class="jc-place">${esc(place(r))}</span></p>
+  <div class="jc-meta">
+    <p class="jc-company"><b class="jc-co">${esc(r[2])}</b> <span class="jc-dot" aria-hidden="true">·</span> <span class="jc-when">${ago(r[7])}</span></p>
+    <p class="jc-loc">${jobCircleFlags(r[3], isRemote, cLabel, 19)}<span class="jc-place">${esc(place(r))}</span></p>
+  </div>
   <div class="jc-actions">
     <a class="jc-pill-btn" href="${esc(href)}">View role</a>
     <div class="jc-ico-group">

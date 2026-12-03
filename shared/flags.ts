@@ -123,22 +123,21 @@ export function circleRemote(size = 40): string {
 }
 
 /** Neutral circular globe badge for multi-location roles without a single country or remote flag. */
-function circleGlobal(size = 40): string {
-  const icoSize = Math.round(size * 0.54);
-  return `<span class="cflag cflag-global" style="width:${size}px;height:${size}px" title="International role" aria-hidden="true"><svg width="${icoSize}" height="${icoSize}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg></span>`;
+export function circleWorld(size = 22, label = 'All countries'): string {
+  return `<svg class="cflag cflag-world" width="${size}" height="${size}" viewBox="0 0 24 24" ${label ? `role="img" aria-label="${escAttr(label)}" title="${escAttr(label)}"` : 'aria-hidden="true"'}><circle cx="12" cy="12" r="11.2" fill="#e8f1ff"/><path d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Z" fill="none" stroke="#1951fc" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="4.9" ry="10.6" fill="none" stroke="#1951fc" stroke-width="1.35"/><path d="M1.8 8.5h20.4M1.8 15.5h20.4M12 1.4v21.2" fill="none" stroke="#1951fc" stroke-width="1.25"/></svg>`;
 }
 
 /**
- * Top-left circular media for a job card:
+ * Compact circular media next to a job's city/country line:
  * - Country job -> circular country flag
  * - Remote-only job -> circular Remote badge
  * - Country + Remote -> circular country flag paired with circular Remote badge
- * - Multi-location without country -> clean neutral circular globe badge
+ * - Multi-location without country -> clean circular world badge
  */
-export function jobCircleFlags(country: string | null | undefined, remote: boolean, countryLabel = '', size = 40): string {
+export function jobCircleFlags(country: string | null | undefined, remote: boolean, countryLabel = '', size = 20): string {
   const cf = country ? circleFlag(country, size, countryLabel) : '';
-  if (cf && remote) return `<div class="jc-flags">${cf}${circleRemote(size)}</div>`;
-  if (cf) return `<div class="jc-flags">${cf}</div>`;
-  if (remote) return `<div class="jc-flags">${circleRemote(size)}</div>`;
-  return `<div class="jc-flags">${circleGlobal(size)}</div>`;
+  if (cf && remote) return `<span class="jc-flags">${cf}${circleRemote(size)}</span>`;
+  if (cf) return `<span class="jc-flags">${cf}</span>`;
+  if (remote) return `<span class="jc-flags">${circleRemote(size)}</span>`;
+  return `<span class="jc-flags">${circleWorld(size, 'International role')}</span>`;
 }

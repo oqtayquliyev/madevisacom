@@ -317,8 +317,8 @@ html[data-theme='dark'] .site-head {
   padding: 10px 16px;
   border-radius: var(--r-pill);
   font-size: 15.5px;
-  font-weight: 700;
-  color: var(--ink);
+  font-weight: 600;
+  color: var(--ink-2);
   text-decoration: none !important;
   white-space: nowrap;
   flex-shrink: 0;
@@ -329,6 +329,18 @@ html[data-theme='dark'] .site-head {
     border-color 180ms var(--ease),
     transform 180ms var(--ease);
 }
+.nav-link:not(.on) .ico-glass {
+  opacity: 0.52;
+  transition: transform 220ms var(--spring), opacity 180ms var(--ease);
+}
+.nav-link:not(.on) .ico-glass path,
+.nav-link:not(.on) .ico-glass rect,
+.nav-link:not(.on) .ico-glass circle,
+.nav-link:not(.on) .ico-glass ellipse {
+  stroke-width: 1.25;
+  fill-opacity: 0;
+  transition: stroke-width 180ms var(--ease), fill-opacity 180ms var(--ease);
+}
 .nav-link:hover {
   color: var(--ink);
   background: var(--surface-subtle);
@@ -336,13 +348,23 @@ html[data-theme='dark'] .site-head {
   transform: translateY(-2px);
 }
 .nav-link:hover .ico-glass {
+  opacity: 0.94;
   transform: translateY(-1px) scale(1.14) rotate(-6deg);
+}
+.nav-link:not(.on):hover .ico-glass path,
+.nav-link:not(.on):hover .ico-glass rect,
+.nav-link:not(.on):hover .ico-glass circle,
+.nav-link:not(.on):hover .ico-glass ellipse {
+  stroke-width: 1.75;
 }
 .nav-link.on {
   color: var(--ink);
   font-weight: 700;
   background: var(--surface-subtle);
   border-color: var(--ink);
+}
+.nav-link.on .ico-glass {
+  opacity: 1;
 }
 html[data-theme='dark'] .nav-link.on {
   border-color: rgba(255, 255, 255, 0.36);
@@ -489,6 +511,16 @@ html[data-theme='dark'] .theme-btn .ico-sun { display: block; color: #fbbf24; }
   background: var(--accent-soft);
   border-color: var(--accent-border);
   box-shadow: var(--shadow-control);
+}
+.drawer-link:not(.on) .ico-glass {
+  opacity: 0.56;
+}
+.drawer-link:not(.on) .ico-glass path,
+.drawer-link:not(.on) .ico-glass rect,
+.drawer-link:not(.on) .ico-glass circle,
+.drawer-link:not(.on) .ico-glass ellipse {
+  stroke-width: 1.3;
+  fill-opacity: 0;
 }
 .drawer-ico {
   width: 40px;
@@ -686,17 +718,87 @@ html[data-theme='dark'] .new24-ico-wrap {
 }
 .market .new24 { margin: 4px 0 12px; }
 
-/* Instant Search Bar Grid (3 balanced columns — filters live on type/select) */
+/* Instant Search Bar Grid — dominant wave-highlighted search + compact flag & date selectors */
+@keyframes mv-search-wave {
+  0% { background-position: 0% 50%, 0% 50%; }
+  50% { background-position: 0% 50%, 100% 50%; }
+  100% { background-position: 0% 50%, 0% 50%; }
+}
+@keyframes mv-search-aura {
+  0% { background-position: 0% 50%; opacity: 0.22; }
+  50% { background-position: 100% 50%; opacity: 0.34; }
+  100% { background-position: 0% 50%; opacity: 0.22; }
+}
 .search-big {
   display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(200px, 0.85fr) minmax(195px, 0.78fr);
-  gap: 12px;
-  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: center;
 }
 .input-wrap {
   position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
+}
+.input-wrap.search-wave {
+  border-radius: var(--r-pill);
+  border: 2.25px solid transparent;
+  background:
+    linear-gradient(var(--surface-input), var(--surface-input)) padding-box,
+    linear-gradient(
+      105deg,
+      #00c8ff 0%,
+      #2563eb 18%,
+      #7c3aed 36%,
+      #ec4899 54%,
+      #ff4757 72%,
+      #00d6a3 88%,
+      #00c8ff 100%
+    ) border-box;
+  background-size: 100% 100%, 320% 320%;
+  animation: mv-search-wave 5.4s linear infinite;
+  transition: transform 180ms var(--ease);
+}
+.input-wrap.search-wave::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  background: linear-gradient(
+    105deg,
+    #00c8ff 0%,
+    #2563eb 20%,
+    #7c3aed 40%,
+    #ec4899 60%,
+    #ff4757 80%,
+    #00d6a3 100%
+  );
+  background-size: 320% 320%;
+  filter: blur(11px);
+  z-index: -1;
+  pointer-events: none;
+  animation: mv-search-aura 5.4s linear infinite;
+  transition: opacity 200ms var(--ease), filter 200ms var(--ease);
+}
+.input-wrap.search-wave:focus-within::before {
+  opacity: 0.48 !important;
+  filter: blur(13px);
+}
+.input-wrap.search-wave input[type='search'] {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  min-height: 50px;
+  font-size: 15.5px;
+  font-weight: 500;
+  padding: 10px 20px 10px 48px;
+}
+.input-wrap.search-wave input[type='search']:hover,
+.input-wrap.search-wave input[type='search']:focus {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 .input-wrap .input-ico {
   position: absolute;
@@ -705,6 +807,7 @@ html[data-theme='dark'] .new24-ico-wrap {
   display: inline-flex;
   align-items: center;
   color: var(--ink);
+  z-index: 1;
 }
 .input-wrap input[type='search'] {
   width: 100%;
@@ -713,7 +816,7 @@ html[data-theme='dark'] .new24-ico-wrap {
 .search-big input[type='search'],
 .search-big select:not(.sr-only),
 .search-big .glass-select-btn {
-  min-height: 52px;
+  min-height: 50px;
   font-size: 15px;
   border-radius: var(--r-pill);
 }
@@ -887,14 +990,63 @@ textarea { width: 100%; border-radius: 18px; resize: vertical; }
   display: grid;
   gap: 3px;
 }
+.glass-select-compact .glass-select-btn {
+  min-height: 44px !important;
+  padding: 6px 10px 6px 14px !important;
+  font-size: 13.5px !important;
+  gap: 7px;
+  width: auto;
+  white-space: nowrap;
+}
+.glass-select-compact .glass-select-chev {
+  width: 22px;
+  height: 22px;
+}
+.glass-select-compact .glass-select-menu {
+  left: auto;
+  right: 0;
+}
+.glass-select-flag .glass-select-btn {
+  padding: 6px 8px 6px 10px !important;
+  gap: 6px;
+}
+.glass-select-flag .glass-select-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.glass-select-flag .glass-select-menu {
+  min-width: 250px;
+}
+.gs-code {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.glass-opt-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+.glass-opt-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
 .glass-opt {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 13px;
+  padding: 9px 12px;
   border-radius: 13px;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--ink-2);
   cursor: pointer;
@@ -1148,9 +1300,9 @@ button:disabled, .btn[aria-disabled='true'] {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  padding: 26px 28px 24px;
-  border-radius: 24px;
+  gap: 14px;
+  padding: 28px 30px 24px;
+  border-radius: 26px;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
@@ -1159,29 +1311,106 @@ button:disabled, .btn[aria-disabled='true'] {
     var(--border-grad) border-box;
   border: 1.5px solid transparent;
   box-shadow: none;
-  transition: background 180ms var(--ease), transform 160ms var(--ease);
+  transition: background 180ms var(--ease), transform 180ms var(--ease);
 }
-/* Soft ambient radial pastel glow inside highlighted cards (mint for VISA, rose for NEW) */
-.job-card.has-visa:not(.is-new)::before,
-.job-card.is-new::before {
+/* Varied dreamy grainy-aura mesh gradients inspired by sunset, orchid, sky, mint, coral & iris palettes */
+.job-card::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
+  opacity: 0.96;
 }
-.job-card.has-visa:not(.is-new)::before {
-  background: radial-gradient(circle at 52% 46%, rgba(34, 197, 94, 0.20) 0%, rgba(16, 185, 129, 0.08) 42%, transparent 72%);
+.job-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
 }
-html[data-theme='dark'] .job-card.has-visa:not(.is-new)::before {
-  background: radial-gradient(circle at 52% 46%, rgba(52, 211, 153, 0.16) 0%, rgba(16, 185, 129, 0.05) 45%, transparent 72%);
+html[data-theme='dark'] .job-card::after {
+  opacity: 0.05;
+  mix-blend-mode: screen;
 }
-.job-card.is-new::before {
-  background: radial-gradient(circle at 52% 46%, rgba(239, 68, 68, 0.20) 0%, rgba(248, 113, 113, 0.08) 42%, transparent 72%);
+
+/* Tone 0: Warm Sunset (Amber Gold + Coral Orange + Soft Rose) */
+.job-card.tone-0::before {
+  background:
+    radial-gradient(ellipse 68% 82% at 62% 28%, rgba(251, 146, 60, 0.28) 0%, rgba(253, 186, 116, 0.14) 42%, transparent 74%),
+    radial-gradient(ellipse 56% 70% at 24% 80%, rgba(244, 63, 94, 0.18) 0%, rgba(236, 72, 153, 0.08) 46%, transparent 74%),
+    radial-gradient(circle at 82% 76%, rgba(250, 204, 21, 0.16) 0%, transparent 62%);
 }
-html[data-theme='dark'] .job-card.is-new::before {
-  background: radial-gradient(circle at 52% 46%, rgba(239, 68, 68, 0.18) 0%, rgba(248, 113, 113, 0.06) 45%, transparent 72%);
+/* Tone 1: Orchid Dream (Soft Lavender + Blossom Pink + Warm Peach) */
+.job-card.tone-1::before {
+  background:
+    radial-gradient(ellipse 66% 80% at 58% 36%, rgba(168, 85, 247, 0.22) 0%, rgba(192, 132, 252, 0.10) 45%, transparent 74%),
+    radial-gradient(ellipse 58% 72% at 26% 78%, rgba(244, 114, 182, 0.22) 0%, rgba(251, 146, 60, 0.10) 48%, transparent 74%),
+    radial-gradient(circle at 84% 24%, rgba(253, 186, 116, 0.18) 0%, transparent 60%);
 }
+/* Tone 2: Azure Mist (Airy Sky Blue + Soft Cyan + Lilac) */
+.job-card.tone-2::before {
+  background:
+    radial-gradient(ellipse 68% 82% at 64% 34%, rgba(56, 189, 248, 0.26) 0%, rgba(96, 165, 250, 0.12) 44%, transparent 74%),
+    radial-gradient(ellipse 54% 70% at 26% 76%, rgba(129, 140, 248, 0.20) 0%, rgba(192, 132, 252, 0.09) 46%, transparent 74%),
+    radial-gradient(circle at 86% 78%, rgba(45, 212, 191, 0.16) 0%, transparent 60%);
+}
+/* Tone 3: Sunlit Mint (Fresh Mint + Soft Aqua + Golden Sun) */
+.job-card.tone-3::before {
+  background:
+    radial-gradient(ellipse 66% 82% at 56% 36%, rgba(52, 211, 153, 0.24) 0%, rgba(45, 212, 191, 0.11) 44%, transparent 74%),
+    radial-gradient(ellipse 56% 70% at 80% 74%, rgba(250, 204, 21, 0.18) 0%, rgba(163, 230, 53, 0.09) 46%, transparent 72%),
+    radial-gradient(circle at 22% 72%, rgba(56, 189, 248, 0.16) 0%, transparent 62%);
+}
+/* Tone 4: Coral Iris (Warm Peach + Magenta Rose + Cool Violet) */
+.job-card.tone-4::before {
+  background:
+    radial-gradient(ellipse 66% 80% at 48% 42%, rgba(251, 113, 133, 0.24) 0%, rgba(253, 164, 175, 0.11) 44%, transparent 74%),
+    radial-gradient(ellipse 56% 70% at 78% 26%, rgba(251, 191, 36, 0.22) 0%, rgba(251, 146, 60, 0.09) 46%, transparent 72%),
+    radial-gradient(circle at 20% 78%, rgba(139, 92, 246, 0.18) 0%, transparent 62%);
+}
+/* Tone 5: Periwinkle Glow (Cobalt Sky + Mint Breeze + Soft Pink) */
+.job-card.tone-5::before {
+  background:
+    radial-gradient(ellipse 66% 80% at 62% 40%, rgba(99, 102, 241, 0.22) 0%, rgba(59, 130, 246, 0.11) 44%, transparent 74%),
+    radial-gradient(ellipse 56% 70% at 24% 26%, rgba(45, 212, 191, 0.20) 0%, rgba(56, 189, 248, 0.09) 46%, transparent 72%),
+    radial-gradient(circle at 80% 80%, rgba(244, 114, 182, 0.18) 0%, transparent 62%);
+}
+
+html[data-theme='dark'] .job-card.tone-0::before {
+  background:
+    radial-gradient(ellipse 68% 82% at 62% 28%, rgba(251, 146, 60, 0.20) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 70% at 24% 80%, rgba(244, 63, 94, 0.16) 0%, transparent 72%);
+}
+html[data-theme='dark'] .job-card.tone-1::before {
+  background:
+    radial-gradient(ellipse 66% 80% at 58% 36%, rgba(168, 85, 247, 0.20) 0%, transparent 72%),
+    radial-gradient(ellipse 58% 72% at 26% 78%, rgba(244, 114, 182, 0.16) 0%, transparent 72%);
+}
+html[data-theme='dark'] .job-card.tone-2::before {
+  background:
+    radial-gradient(ellipse 68% 82% at 64% 34%, rgba(56, 189, 248, 0.20) 0%, transparent 72%),
+    radial-gradient(ellipse 54% 70% at 26% 76%, rgba(129, 140, 248, 0.18) 0%, transparent 72%);
+}
+html[data-theme='dark'] .job-card.tone-3::before {
+  background:
+    radial-gradient(ellipse 66% 82% at 56% 36%, rgba(52, 211, 153, 0.19) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 70% at 80% 74%, rgba(250, 204, 21, 0.13) 0%, transparent 70%);
+}
+html[data-theme='dark'] .job-card.tone-4::before {
+  background:
+    radial-gradient(ellipse 66% 80% at 48% 42%, rgba(251, 113, 133, 0.19) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 70% at 78% 26%, rgba(251, 191, 36, 0.14) 0%, transparent 70%);
+}
+html[data-theme='dark'] .job-card.tone-5::before {
+  background:
+    radial-gradient(ellipse 66% 80% at 62% 40%, rgba(99, 102, 241, 0.20) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 70% at 24% 26%, rgba(45, 212, 191, 0.15) 0%, transparent 70%);
+}
+
 .job-card:hover {
   background:
     linear-gradient(var(--surface), var(--surface)) padding-box,
@@ -1189,29 +1418,14 @@ html[data-theme='dark'] .job-card.is-new::before {
   box-shadow: none;
   transform: translateY(-2px);
 }
-/* Smooth translucent red gradient outline on NEW jobs (< 6 hours) — zero drop shadow */
-.job-card.is-new {
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    var(--border-grad-new) border-box;
-  border: 1.5px solid transparent;
-  box-shadow: none;
-}
-.job-card.is-new:hover {
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    var(--border-grad-new-hover) border-box;
-  box-shadow: none;
-}
 
-.jc-top {
+.jc-head {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 14px;
   min-width: 0;
 }
 .jc-flags {
@@ -1229,30 +1443,35 @@ html[data-theme='dark'] .job-card.is-new::before {
   vertical-align: middle;
 }
 .jc-flags .cflag + .cflag {
-  margin-left: -10px;
-  box-shadow: 0 0 0 2.5px var(--surface);
+  margin-left: -5px;
+  box-shadow: 0 0 0 2px var(--surface);
 }
 .cflag-remote {
   background: #dbeafe;
   color: #1951fc;
-  border: 1.5px solid rgba(25, 81, 252, 0.24);
+  border: 1px solid rgba(25, 81, 252, 0.28);
 }
 html[data-theme='dark'] .cflag-remote {
-  background: rgba(55, 129, 252, 0.24);
+  background: rgba(55, 129, 252, 0.26);
   color: #93c5fd;
-  border-color: rgba(147, 197, 253, 0.30);
+  border-color: rgba(147, 197, 253, 0.34);
 }
-.cflag-global {
-  background: var(--surface-subtle);
-  color: var(--ink-2);
-  border: 1.5px solid var(--border-subtle);
+.cflag-world {
+  box-shadow: 0 0 0 1px rgba(25, 81, 252, 0.16);
+}
+html[data-theme='dark'] .cflag-world circle {
+  fill: rgba(55, 129, 252, 0.22);
+}
+html[data-theme='dark'] .cflag-world path,
+html[data-theme='dark'] .cflag-world ellipse {
+  stroke: #93c5fd;
 }
 .cflag-code {
   background: var(--surface-subtle);
   color: var(--ink);
-  border: 1.5px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
   font-family: var(--font-display);
-  font-size: 12px;
+  font-size: 9px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -1263,8 +1482,9 @@ html[data-theme='dark'] .cflag-remote {
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
+  gap: 7px;
+  flex-shrink: 0;
+  padding-top: 4px;
 }
 .jc-tags {
   display: flex;
@@ -1275,7 +1495,7 @@ html[data-theme='dark'] .cflag-remote {
   max-width: 100%;
 }
 .jc-corner {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ink-faint);
   line-height: 1;
@@ -1286,57 +1506,118 @@ html[data-theme='dark'] .cflag-remote {
   transform: translate(2px, -2px);
 }
 
+/* Even larger position title at top of card with subtle infinite light-sweep animation */
+@keyframes title-light-sweep {
+  0%, 16% { background-position: 120% 0; }
+  54%, 100% { background-position: -40% 0; }
+}
 .jc-title {
-  margin: 4px 0 0;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-display);
-  font-size: clamp(22px, 1.75vw, 26px);
+  font-size: clamp(25px, 2.05vw, 31px);
   font-weight: 700;
-  line-height: 1.26;
+  line-height: 1.2;
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 .jl-t {
   position: static;
+  display: inline;
   color: var(--ink);
   text-decoration: none;
-  display: block;
+  background-image: linear-gradient(
+    108deg,
+    var(--ink) 0%,
+    var(--ink) 39%,
+    #4b6188 47%,
+    #2563eb 50%,
+    #4b6188 53%,
+    var(--ink) 61%,
+    var(--ink) 100%
+  );
+  background-size: 260% 100%;
+  background-position: 120% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: title-light-sweep 5.6s ease-in-out infinite;
+}
+.job-card.tone-1 .jl-t { animation-delay: -0.9s; }
+.job-card.tone-2 .jl-t { animation-delay: -1.8s; }
+.job-card.tone-3 .jl-t { animation-delay: -2.7s; }
+.job-card.tone-4 .jl-t { animation-delay: -3.6s; }
+.job-card.tone-5 .jl-t { animation-delay: -4.5s; }
+html[data-theme='dark'] .jl-t {
+  background-image: linear-gradient(
+    108deg,
+    #e8ecf5 0%,
+    #e8ecf5 39%,
+    #93c5fd 47%,
+    #ffffff 50%,
+    #93c5fd 53%,
+    #e8ecf5 61%,
+    #e8ecf5 100%
+  );
 }
 .jl-t::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 1;
-  border-radius: 24px;
+  border-radius: 26px;
 }
 .job-card:hover .jl-t {
+  -webkit-text-fill-color: var(--accent);
   color: var(--accent);
   text-decoration: none;
 }
 
-.jc-desc {
+.jc-meta {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.jc-company {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 14.5px;
-  line-height: 1.55;
+  font-size: 15.5px;
+  line-height: 1.4;
   color: var(--ink-muted);
-  min-width: 0;
   overflow-wrap: anywhere;
 }
 .jc-co {
   font-weight: 700;
-  color: var(--ink-2);
+  color: var(--ink);
+}
+.jc-dot {
+  opacity: 0.55;
+  margin: 0 2px;
 }
 .jc-when {
   font-size: 13.5px;
   font-weight: 500;
   color: var(--ink-muted);
 }
+.jc-loc {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  font-weight: 500;
+  min-width: 0;
+}
 .jc-place {
-  display: inline-block;
-  margin-top: 2px;
-  color: var(--ink-muted);
+  color: var(--ink-2);
   font-weight: 500;
 }
 
@@ -1415,7 +1696,15 @@ html[data-theme='dark'] .jc-pill-btn:hover {
   color: var(--ok);
 }
 
-/* Tags — NEW tag is vivid high-contrast RED */
+/* Tags — NEW tag chip with infinite animated multi-stop gradient & gloss sweep */
+@keyframes new-chip-flow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 260% 50%; }
+}
+@keyframes new-chip-glint {
+  0%, 35% { transform: translateX(-140%) skewX(-18deg); }
+  75%, 100% { transform: translateX(220%) skewX(-18deg); }
+}
 .tag {
   display: inline-flex;
   align-items: center;
@@ -1424,14 +1713,35 @@ html[data-theme='dark'] .jc-pill-btn:hover {
   font: 700 11px/1.2 var(--font-sans);
   letter-spacing: 0.04em;
   border: 1px solid var(--border-subtle);
-  background: var(--surface-subtle);
-  color: var(--ink-muted);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-2);
   white-space: nowrap;
 }
+html[data-theme='dark'] .tag {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-2);
+}
 .tag-new {
-  background: var(--new-red);
-  border-color: var(--new-red-dark);
+  position: relative;
+  overflow: hidden;
+  padding: 4.5px 11px;
+  border: 0;
   color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: linear-gradient(110deg, #ef233c 0%, #ff5e1a 26%, #ff1e7a 52%, #e11d48 76%, #ef233c 100%);
+  background-size: 260% 100%;
+  animation: new-chip-flow 3.4s linear infinite;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+.tag-new::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  animation: new-chip-glint 3.4s ease-in-out infinite;
+  pointer-events: none;
 }
 .tag-visa { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
 .tag-remote { background: var(--remote-soft); border-color: var(--remote-border); color: var(--remote); }
@@ -2100,9 +2410,10 @@ html[data-theme='dark'] .foot-signoff {
 
 /* ------------------------------------------------------------------ Responsive & Mobile Hamburger Switch */
 @media (max-width: 1080px) {
-  .search-big { grid-template-columns: 1fr 1fr; }
+  .search-big { grid-template-columns: auto 1fr; }
   .search-big .input-wrap { grid-column: 1 / -1; }
   .btn-search { grid-column: 1 / -1; justify-content: space-between; padding-left: 24px; }
+  .glass-select-compact .glass-select-menu { left: 0; right: auto; }
 }
 @media (max-width: 960px) {
   .site-nav { display: none; }
@@ -2200,15 +2511,18 @@ html[data-theme='dark'] .foot-signoff {
   .hero-row { flex-direction: column; align-items: stretch; gap: 12px; }
   .hero-row .hero-sub { flex: none; }
   .new24 { justify-content: flex-start; }
-  .search-big { grid-template-columns: 1fr; }
-  .glass-select-menu { width: 100%; max-width: 100%; }
+  .search-big { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+  .search-big .input-wrap { grid-column: 1 / -1; }
+  .glass-select-menu { width: min(290px, calc(100vw - 36px)); max-width: calc(100vw - 36px); }
   .results .box-b { padding: 14px; }
   .joblist { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .job-card { padding: 20px 20px 18px; gap: 12px; border-radius: 20px; }
-  .jc-top { gap: 6px 10px; }
-  .jc-tags { justify-content: flex-end; }
-  .jc-title { font-size: 20px; }
-  .jc-desc { font-size: 14px; }
+  .job-card { padding: 22px 20px 18px; gap: 12px; border-radius: 22px; }
+  .jc-head { flex-direction: column; gap: 8px; }
+  .jc-top-r { padding-top: 0; align-self: flex-start; }
+  .jc-tags { justify-content: flex-start; }
+  .jc-title { font-size: 22px; }
+  .jc-company { font-size: 14.5px; }
+  .jc-loc { font-size: 13px; }
   .jc-pill-btn { min-height: 38px; padding: 0 18px; font-size: 13px; }
   .job-hero-card { padding: 20px 18px; }
   .job-desc-card .box-b { padding: 20px 18px; }

@@ -46,24 +46,26 @@ const CARD_ICONS = {
   arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
 };
 
-/** Unnumbered 2-column job cards with circular country & remote badges, large Space Mono titles, 2-line meta, outlined pill CTA & dual circular icon buttons. */
+/** Unnumbered 2-column job cards with varied dreamy gradient tones, prominent position title at top, company below, and inline circular flag next to city/country. */
 export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
   if (!rows.length) return '<p class="empty">No jobs here yet. The list refreshes every day.</p>';
   return `<ul class="joblist">${rows
-    .map((j) => {
+    .map((j, idx) => {
       const fresh = isNewJob(j.posted_at, now);
       const hasVisa = j.visa === 'offered';
       const isRemote = Boolean(j.remote || j.arrangement === 'remote');
       const tags = badges(j, now);
       const href = jobPath(j);
       const cLabel = j.country ? countryName.get(j.country) ?? j.country : '';
-      return `<li class="job-card${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
-  <div class="jc-top">
-    ${jobCircleFlags(j.country, isRemote, cLabel, 40)}
+      return `<li class="job-card tone-${idx % 6}${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
+  <div class="jc-head">
+    <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>
     <div class="jc-top-r">${tags ? `<div class="jc-tags">${tags}</div>` : ''}<span class="jc-corner" aria-hidden="true">↗</span></div>
   </div>
-  <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>
-  <p class="jc-desc"><b class="jc-co">${esc(j.company)}</b> · <span class="jc-when">${esc(ago(j.posted_at, now))}</span><br><span class="jc-place">${esc(placeOf(j))}</span></p>
+  <div class="jc-meta">
+    <p class="jc-company"><b class="jc-co">${esc(j.company)}</b> <span class="jc-dot" aria-hidden="true">·</span> <span class="jc-when">${esc(ago(j.posted_at, now))}</span></p>
+    <p class="jc-loc">${jobCircleFlags(j.country, isRemote, cLabel, 19)}<span class="jc-place">${esc(placeOf(j))}</span></p>
+  </div>
   <div class="jc-actions">
     <a class="jc-pill-btn" href="${esc(href)}">View role</a>
     <div class="jc-ico-group">

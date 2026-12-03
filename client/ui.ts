@@ -1,6 +1,8 @@
 // Global UI interactions: theme toggle, mobile hamburger drawer, frosted liquid-glass dropdowns,
 // "Copy link" buttons, and the free-book corner popup.
 
+import { circleFlag, circleWorld } from '../shared/flags';
+
 const THEME_KEY = 'mv:theme';
 
 function syncThemeMeta() {
@@ -66,8 +68,11 @@ function enhanceSelect(sel: HTMLSelectElement) {
   if (sel.dataset.glassEnhanced) return;
   sel.dataset.glassEnhanced = '1';
 
+  const isFlagSelect = sel.dataset.flagSelect === '1';
+  const isCompact = isFlagSelect || sel.dataset.compactSelect === '1';
+
   const wrap = document.createElement('div');
-  wrap.className = 'glass-select';
+  wrap.className = `glass-select${isCompact ? ' glass-select-compact' : ''}${isFlagSelect ? ' glass-select-flag' : ''}`;
   sel.parentNode?.insertBefore(wrap, sel);
   wrap.appendChild(sel);
   sel.classList.add('sr-only');
@@ -85,7 +90,7 @@ function enhanceSelect(sel: HTMLSelectElement) {
   chev.className = 'glass-select-chev';
   chev.setAttribute('aria-hidden', 'true');
   chev.innerHTML =
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
   btn.appendChild(labelSpan);
   btn.appendChild(chev);
 
@@ -99,7 +104,7 @@ function enhanceSelect(sel: HTMLSelectElement) {
     searchInput = document.createElement('input');
     searchInput.type = 'search';
     searchInput.className = 'glass-select-search';
-    searchInput.placeholder = 'Filter…';
+    searchInput.placeholder = 'Search country…';
     searchInput.setAttribute('aria-label', 'Filter options');
     menu.appendChild(searchInput);
   }
@@ -117,6 +122,19 @@ function enhanceSelect(sel: HTMLSelectElement) {
 
   function syncLabel() {
     const chosen = sel.options[sel.selectedIndex];
+    if (isFlagSelect) {
+      const code = chosen?.value ?? '';
+      const fullLabel = chosen?.textContent ?? 'All countries';
+      btn.title = fullLabel;
+      btn.setAttribute('aria-label', `Country: ${fullLabel}`);
+      if (code) {
+        const flagHtml = circleFlag(code, 24, fullLabel) || circleWorld(24, fullLabel);
+        labelSpan.innerHTML = `${flagHtml}<span class="gs-code">${code}</span>`;
+      } else {
+        labelSpan.innerHTML = circleWorld(24, 'All countries');
+      }
+      return;
+    }
     labelSpan.textContent = chosen ? chosen.textContent : '';
   }
 
@@ -134,13 +152,22 @@ function enhanceSelect(sel: HTMLSelectElement) {
       li.dataset.index = String(i);
       const selected = i === sel.selectedIndex;
       li.setAttribute('aria-selected', String(selected));
+      const main = document.createElement('span');
+      main.className = 'glass-opt-main';
+      if (isFlagSelect) {
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'glass-opt-flag';
+        iconSpan.innerHTML = opt.value ? circleFlag(opt.value, 20, text) || circleWorld(20, text) : circleWorld(20, 'All countries');
+        main.appendChild(iconSpan);
+      }
       const txt = document.createElement('span');
       txt.textContent = text;
+      main.appendChild(txt);
       const chk = document.createElement('span');
       chk.className = 'glass-opt-chk';
       chk.setAttribute('aria-hidden', 'true');
       chk.textContent = '✓';
-      li.appendChild(txt);
+      li.appendChild(main);
       li.appendChild(chk);
       li.addEventListener('click', () => choose(i));
       list.appendChild(li);
