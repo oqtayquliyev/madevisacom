@@ -197,13 +197,24 @@ export async function jobPage(env: Env, url: URL, lastSegment: string): Promise<
 </div>`;
 
   const ld = jobPostingLd(j, canonical);
+  const crumbsLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Jobs abroad', item: `${SITE}/` },
+      ...(cLabel && j.country
+        ? [{ '@type': 'ListItem', position: 2, name: `Jobs in ${cLabel}`, item: `${SITE}/jobs/in/${countrySlug(j.country)}` }]
+        : []),
+      { '@type': 'ListItem', position: cLabel && j.country ? 3 : 2, name: `${j.title} at ${j.company}`, item: `${SITE}${canonical}` },
+    ],
+  };
   return layout({
     title: `${j.title} at ${j.company} — ${place} | MadeVisa`,
     description: `${j.title} at ${j.company}, ${place}.${j.visa === 'offered' ? ' Visa sponsorship stated.' : ''} Posted ${ago(j.posted_at)}. Read the role description and apply directly on the company’s site.`,
     path: canonical,
     active: '/',
     body: `<div class="jd-page">${crumbs}${hero}${descSection}${visaStrip}${similar}</div>${mobileApplyBar}`,
-    jsonLd: [ld],
+    jsonLd: [ld, crumbsLd],
   });
 }
 
@@ -214,11 +225,12 @@ function jobPostingLd(j: JobRow, path: string) {
     '@type': 'JobPosting',
     title: j.title,
     description: j.description || plain || j.title,
+    identifier: { '@type': 'PropertyValue', name: j.company, value: j.id },
     datePosted: j.posted_at,
     validThrough: new Date(Date.parse(j.posted_at) + 45 * 86_400_000).toISOString(),
     hiringOrganization: { '@type': 'Organization', name: j.company },
     url: `${SITE}${path}`,
-    directApply: false,
+    directApply: true,
   };
   if (j.country || j.city) {
     ld.jobLocation = { '@type': 'Place', address: { '@type': 'PostalAddress', ...(j.city ? { addressLocality: j.city } : {}), ...(j.country ? { addressCountry: j.country } : {}) } };

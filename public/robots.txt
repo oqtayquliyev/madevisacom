@@ -6,5 +6,9 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /*?*q=
 Disallow: /*?*company=
+Disallow: /*?*days=
+Disallow: /*?*salary=
 
 Sitemap: https://madevisa.com/sitemap.xml
+Sitemap: https://madevisa.com/sitemap-countries.xml
+Sitemap: https://madevisa.com/sitemap-jobs.xml

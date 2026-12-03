@@ -1,9 +1,10 @@
 // The jobs board — MadeVisa's landing page ("/"), country presets (/jobs/in/<country>),
 // and the dedicated Visa Sponsorship Corridor Hub (/jobs/visa-sponsorship).
 
-import { ago, BRAND_EMBLEM, esc, fmt, icon, layout } from '../html';
+import { ago, BRAND_EMBLEM, esc, fmt, icon, layout, SITE } from '../html';
 import { newest, stats, type Env } from '../db';
-import { countryName, countryOptions, jobList, newToday, visaJobList, visaRouteBriefs } from '../parts';
+import { countryName, countryOptions, countrySlug, jobList, newToday, visaJobList, visaRouteBriefs } from '../parts';
+import { countrySeoBlocks, countrySeoMeta, TOP_SEO_COUNTRIES } from '../seo';
 import { artVisaCorridor } from '../illustrations';
 import { circleFlag, circleWorld } from '../../shared/flags';
 
@@ -22,18 +23,22 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
   const company = (p.get('company') ?? '').slice(0, 80);
   const isHome = url.pathname === '/';
   const isVisaHub = Boolean(preset.visa && !preset.country);
+  const isCountrySeoPage = Boolean(preset.country);
 
   const PAGE_SIZE = 30;
   const [s, rows] = await Promise.all([stats(env), newest(env, { country: country || undefined, visa, remote, limit: PAGE_SIZE })]);
   const cName = country ? countryName.get(country) ?? country : '';
+  const cMeta = isCountrySeoPage ? countrySeoMeta(country, Boolean(preset.visa), s) : null;
   const heading =
-    visa && cName
-      ? `Jobs in ${cName} with visa sponsorship`
-      : visa
-        ? 'Sponsored roles paired with your exact visa route'
-        : cName
-          ? `Jobs in ${cName}`
-          : 'Jobs abroad, straight from company careers pages';
+    cMeta
+      ? cMeta.h1
+      : visa && cName
+        ? `Jobs in ${cName} with visa sponsorship`
+        : visa
+          ? 'Sponsored roles paired with your exact visa route'
+          : cName
+            ? `Jobs in ${cName}`
+            : 'Jobs abroad, straight from company careers pages';
   const needsJs = Boolean(q || days || salary || company);
 
   const opt = (v: string, label: string) => `<option value="${v}"${days === v ? ' selected' : ''}>${label}</option>`;
@@ -42,10 +47,10 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
 
   const filterForm = `<form class="search-big" id="filters" action="${esc(url.pathname)}" method="get" role="search">
   <label class="sr-only" for="f-q">Job title, skill, company or city</label>
-  <span class="input-wrap search-wave"><span class="input-ico">${icon('search', 20)}</span><input id="f-q" type="search" name="q" value="${esc(q)}" placeholder="${isVisaHub ? 'Search sponsored role, skill, company or city' : 'Job title, skill, company or city'}" autocomplete="off"></span>
+  <span class="input-wrap search-wave"><span class="input-ico">${icon('search', 20)}</span><input id="f-q" type="search" name="q" value="${esc(q)}" placeholder="${isVisaHub ? 'Search sponsored role, skill, company or city' : cName ? `Search role, skill, company or city in ${cName}` : 'Job title, skill, company or city'}" autocomplete="off"></span>
   <label class="sr-only" for="f-country">Country</label><select id="f-country" name="country" data-flag-select="1"${preset.country ? ' disabled' : ''}>${countryOptions(s.byCountry, country)}</select>
   <label class="sr-only" for="f-days">Posted</label><select id="f-days" name="days" data-compact-select="1">${opt('', `Any time (${s.windowDays}d)`)}${opt('1', 'Last 24h')}${opt('3', 'Last 3 days')}</select>
-  <span class="search-checks">${isVisaHub ? '<input type="hidden" name="visa" value="1">' : chk('visa', visa, 'Visa sponsorship')}${chk('remote', remote, 'Remote')}${chk('salary', salary, 'Salary shown')}<span class="board-sync" id="board-sync" hidden><img class="mv-loader" src="${BRAND_EMBLEM}" width="18" height="18" alt="" decoding="async" referrerpolicy="no-referrer"><span>Syncing…</span></span></span>
+  <span class="search-checks">${isVisaHub || (isCountrySeoPage && preset.visa) ? '<input type="hidden" name="visa" value="1">' : chk('visa', visa, 'Visa sponsorship')}${chk('remote', remote, 'Remote')}${chk('salary', salary, 'Salary shown')}<span class="board-sync" id="board-sync" hidden><img class="mv-loader" src="${BRAND_EMBLEM}" width="18" height="18" alt="" decoding="async" referrerpolicy="no-referrer"><span>Syncing…</span></span></span>
   <input type="hidden" name="company" value="${esc(company)}">
 </form>`;
 
@@ -53,6 +58,8 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
     rows.length >= PAGE_SIZE
       ? `<button type="button" class="btn" data-page="0" disabled>« Previous</button><span>Page 1</span><button type="button" class="btn" data-page="2">Next »</button>`
       : 'Newest jobs first';
+
+  const cSeo = isCountrySeoPage ? countrySeoBlocks({ code: country, visaOnly: Boolean(preset.visa), stats: s, rows, path: url.pathname }) : null;
 
   let bodyHtml: string;
 
@@ -99,10 +106,9 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
 
     bodyHtml = `${searchBox}<div class="board-wrap"><div class="board-main">${results}</div></div>`;
   } else {
-    // Direct-to-jobs homepage (/ and /jobs/in/<country>):
-    // Title incorporated right above "Newest jobs first", search bar + filters + checkmarks directly below,
-    // so live jobs appear immediately above the fold on open.
+    // Direct-to-jobs homepage (/) and SEO country hubs (/jobs/in/<country> & /jobs/in/<country>/visa-sponsorship):
     bodyHtml = `<section class="board-direct" id="board" data-country="${esc(country)}" data-visa="${visa ? 1 : 0}">
+  ${cSeo ? cSeo.topBanner : ''}
   <div class="board-direct-head">
     <div class="board-direct-copy">
       <h1 class="board-direct-h1">${esc(heading)}</h1>
@@ -122,27 +128,51 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
   <div class="board-direct-list" id="board-list" aria-live="polite">${needsJs ? '<noscript><p class="empty">Search and these filters need JavaScript. Showing the newest jobs instead.</p></noscript>' : ''}${jobList(rows)}</div>
   <script type="application/json" id="country-names">${JSON.stringify(Object.fromEntries(s.byCountry.map(([c]) => [c, countryName.get(c) ?? c]))).replace(/</g, '\\u003c')}</script>
   <div class="pager" id="board-pager">${pagerHtml}</div>
+  ${cSeo ? cSeo.editorialArticle : ''}
 </section>`;
   }
 
   const path = url.pathname;
-  return layout({
-    title: isHome
-      ? 'MadeVisa — Jobs abroad straight from company careers pages, updated every 15 minutes'
+  const pageTitle = cMeta
+    ? cMeta.title
+    : isHome
+      ? 'MadeVisa — Jobs Abroad & Visa Sponsorship Direct from Employers'
       : isVisaHub
-        ? 'Visa Sponsorship Jobs & Relocation Routes — updated every 15 minutes | MadeVisa'
-        : `${heading} — fresh jobs, updated every 15 minutes | MadeVisa`,
-    description: `${isHome ? 'Jobs abroad' : heading} straight from company careers pages, checked every 15 minutes — ${fmt(s.new24h)} new in the last 24 hours, often before they reach LinkedIn or Indeed. Filter by visa sponsorship, country, remote work and salary.`,
+        ? 'Visa Sponsorship Jobs & Relocation Routes (2026) | MadeVisa'
+        : `${heading} — Direct Employer Roles | MadeVisa`;
+
+  const pageDesc = cMeta
+    ? cMeta.description
+    : `${isHome ? 'Jobs abroad' : heading} straight from company careers pages, checked every 15 minutes — ${fmt(s.new24h)} new in the last 24 hours. Filter by visa sponsorship, country, remote work and salary.`;
+
+  const jsonLd = cSeo
+    ? cSeo.jsonLd
+    : isHome
+      ? [
+          { '@context': 'https://schema.org', '@type': 'WebSite', name: 'MadeVisa', url: `${SITE}/`, potentialAction: { '@type': 'SearchAction', target: `${SITE}/?q={q}`, 'query-input': 'required name=q' } },
+          { '@context': 'https://schema.org', '@type': 'Organization', name: 'MadeVisa', url: `${SITE}/`, logo: `${SITE}/og-logo.png` },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            name: 'Jobs abroad by country',
+            itemListElement: TOP_SEO_COUNTRIES.slice(0, 12).map((code, idx) => ({
+              '@type': 'ListItem',
+              position: idx + 1,
+              name: `Jobs in ${countryName.get(code) ?? code}`,
+              url: `${SITE}/jobs/in/${countrySlug(code)}`,
+            })),
+          },
+        ]
+      : [];
+
+  return layout({
+    title: pageTitle,
+    description: pageDesc,
     path: path + (path === '/' && country ? `?country=${country}` : ''),
     active: visa && !country ? '/jobs/visa-sponsorship' : '/',
     body: bodyHtml,
     scripts: ['/js/board.js'],
     noindex: Boolean(q || company || days || salary || remote),
-    jsonLd: isHome
-      ? [
-          { '@context': 'https://schema.org', '@type': 'WebSite', name: 'MadeVisa', url: 'https://madevisa.com/', potentialAction: { '@type': 'SearchAction', target: 'https://madevisa.com/?q={q}', 'query-input': 'required name=q' } },
-          { '@context': 'https://schema.org', '@type': 'Organization', name: 'MadeVisa', url: 'https://madevisa.com/', logo: 'https://madevisa.com/og-logo.png' },
-        ]
-      : [],
+    jsonLd,
   });
 }

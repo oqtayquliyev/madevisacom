@@ -3,13 +3,13 @@
 //   fetch()      serves every page (HTML is built here; CSS/JS/images come from public/)
 //   /api/sync    where the daily job cycle on GitHub writes new jobs (worker/sync.ts)
 
-import { blobText, type Env } from './db';
+import { blobText, stats, type Env } from './db';
 import { board } from './pages/jobs';
 import { jobPage } from './pages/job';
 import { destination, destinations } from './pages/destinations';
 import { market } from './pages/market';
 import { book, cvMatch, notFound, textPage } from './pages/misc';
-import { countryBySlug } from './parts';
+import { countryBySlug, countryName, countrySlug } from './parts';
 import { textPages } from '../content/pages';
 import { visaGuides } from '../content/visa/index';
 import { sync } from './sync';
@@ -77,7 +77,12 @@ async function route(path: string, url: URL, env: Env): Promise<Response> {
   if (path === '/jobs') return Response.redirect(`${url.origin}/${url.search}`, 301);
   if (path === '/jobs/visa-sponsorship') return board(env, url, { visa: true });
 
-  let m = path.match(/^\/jobs\/in\/([a-z-]+)$/);
+  let m = path.match(/^\/jobs\/in\/([a-z-]+)\/visa-sponsorship$/);
+  if (m) {
+    const code = countryBySlug.get(m[1]);
+    return code ? board(env, url, { country: code, visa: true }) : notFound(path);
+  }
+  m = path.match(/^\/jobs\/in\/([a-z-]+)$/);
   if (m) {
     const code = countryBySlug.get(m[1]);
     return code ? board(env, url, { country: code }) : notFound(path);
@@ -98,6 +103,7 @@ async function route(path: string, url: URL, env: Env): Promise<Response> {
   if (path === '/api/stats.json') return blobResponse(env, 'stats', 'application/json');
   if (path === '/sitemap.xml') return sitemapIndex();
   if (path === '/sitemap-pages.xml') return sitemapPages();
+  if (path === '/sitemap-countries.xml') return sitemapCountries(env);
   if (path === '/sitemap-jobs.xml') {
     const b = await blobText(env, 'sitemap-jobs');
     return xml(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${b?.body ?? ''}\n</urlset>`);
@@ -117,17 +123,57 @@ async function blobResponse(env: Env, key: string, type: string): Promise<Respon
 const xml = (body: string) => new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 
 function sitemapIndex(): Response {
+  const today = new Date().toISOString().slice(0, 10);
   return xml(`<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<sitemap><loc>${SITE}/sitemap-pages.xml</loc></sitemap>
-<sitemap><loc>${SITE}/sitemap-jobs.xml</loc></sitemap>
+<sitemap><loc>${SITE}/sitemap-pages.xml</loc><lastmod>${today}</lastmod></sitemap>
+<sitemap><loc>${SITE}/sitemap-countries.xml</loc><lastmod>${today}</lastmod></sitemap>
+<sitemap><loc>${SITE}/sitemap-jobs.xml</loc><lastmod>${today}</lastmod></sitemap>
 </sitemapindex>`);
 }
 
 function sitemapPages(): Response {
-  const paths = ['/', '/jobs/visa-sponsorship', '/destinations', '/job-market', '/cv-match', '/book', ...Object.keys(textPages).map((s) => `/${s}`), ...visaGuides.map((g) => `/destinations/${g.slug}`)];
+  const today = new Date().toISOString().slice(0, 10);
+  const core: [string, string, string][] = [
+    ['/', 'hourly', '1.0'],
+    ['/jobs/visa-sponsorship', 'hourly', '0.95'],
+    ['/destinations', 'weekly', '0.9'],
+    ['/job-market', 'daily', '0.85'],
+    ['/cv-match', 'monthly', '0.7'],
+    ['/book', 'monthly', '0.7'],
+    ...Object.keys(textPages).map((s): [string, string, string] => [`/${s}`, 'monthly', '0.4']),
+  ];
   return xml(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths.map((p) => `<url><loc>${SITE}${p}</loc></url>`).join('\n')}
+${core.map(([p, freq, pri]) => `<url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><changefreq>${freq}</changefreq><priority>${pri}</priority></url>`).join('\n')}
+</urlset>`);
+}
+
+async function sitemapCountries(env: Env): Promise<Response> {
+  const today = new Date().toISOString().slice(0, 10);
+  const s = await stats(env);
+  const seenSlugs = new Set<string>();
+  const urls: string[] = [];
+
+  const pushCountry = (slug: string, priJob: string, priVisa: string) => {
+    if (!slug || seenSlugs.has(slug)) return;
+    seenSlugs.add(slug);
+    urls.push(`<url><loc>${SITE}/jobs/in/${slug}</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>${priJob}</priority></url>`);
+    urls.push(`<url><loc>${SITE}/jobs/in/${slug}/visa-sponsorship</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>${priVisa}</priority></url>`);
+  };
+
+  for (const g of visaGuides) {
+    pushCountry(g.slug, '0.92', '0.90');
+    urls.push(`<url><loc>${SITE}/destinations/${g.slug}</loc><lastmod>${g.reviewed}-01</lastmod><changefreq>monthly</changefreq><priority>0.88</priority></url>`);
+  }
+  for (const [code] of s.byCountry) {
+    if (countryName.has(code)) {
+      pushCountry(countrySlug(code), '0.80', '0.75');
+    }
+  }
+
+  return xml(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join('\n')}
 </urlset>`);
 }

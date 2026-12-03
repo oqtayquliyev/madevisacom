@@ -156,6 +156,20 @@ const LEGAL_LINKS: { href: string; label: string }[] = [
   { href: '/cookies', label: 'Cookies' },
   { href: '/disclaimer', label: 'Disclaimer' },
 ];
+const FOOTER_COUNTRIES: { slug: string; name: string }[] = [
+  { slug: 'germany', name: 'Germany' },
+  { slug: 'united-kingdom', name: 'United Kingdom' },
+  { slug: 'netherlands', name: 'Netherlands' },
+  { slug: 'united-states', name: 'United States' },
+  { slug: 'canada', name: 'Canada' },
+  { slug: 'ireland', name: 'Ireland' },
+  { slug: 'france', name: 'France' },
+  { slug: 'spain', name: 'Spain' },
+  { slug: 'sweden', name: 'Sweden' },
+  { slug: 'australia', name: 'Australia' },
+  { slug: 'singapore', name: 'Singapore' },
+  { slug: 'japan', name: 'Japan' },
+];
 
 export type Page = {
   title: string;
@@ -197,11 +211,11 @@ export function layout(p: Page): Response {
 <title>${esc(p.title)}</title>
 <meta name="description" content="${esc(p.description)}">
 <link rel="canonical" href="${esc(canonical)}">
-${p.noindex ? '<meta name="robots" content="noindex">' : ''}
-<meta property="og:type" content="website"><meta property="og:site_name" content="MadeVisa">
+<meta name="robots" content="${p.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}">
+<meta property="og:type" content="website"><meta property="og:locale" content="en_US"><meta property="og:site_name" content="MadeVisa">
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.description)}">
-<meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(img)}">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(img)}"><meta property="og:image:alt" content="${esc(p.title)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(p.title)}"><meta name="twitter:description" content="${esc(p.description)}"><meta name="twitter:image" content="${esc(img)}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico?v=${BUILD}" sizes="any">
 <link rel="icon" href="/favicon.png?v=${BUILD}" type="image/png">
@@ -270,6 +284,10 @@ ${GLASS_DEFS}
         <h3 class="foot-col-h">Legal</h3>
         <ul class="foot-list">${LEGAL_LINKS.map((m) => `<li><a href="${m.href}">${esc(m.label)}</a></li>`).join('')}</ul>
       </div>
+    </div>
+    <div class="foot-countries" aria-label="Jobs by country">
+      <span class="foot-countries-k">Jobs by country</span>
+      <div class="foot-countries-list">${FOOTER_COUNTRIES.map((c) => `<a href="/jobs/in/${c.slug}">Jobs in ${esc(c.name)}</a>`).join('')}<a href="/destinations">All 21 countries →</a></div>
     </div>
     <div class="foot-bottom">
       <p class="foot-rights">© 2026 MadeVisa · Direct Careers Pages · Refreshed Every 15 min</p>

@@ -1,11 +1,24 @@
 # MadeVisa
 
-> MadeVisa (madevisa.com) is a free job search site for people who want to work in another country. Every day it collects jobs posted in the last 14 days from companies' own career pages and open job boards, marks the jobs whose ads state visa sponsorship, and publishes work-visa guides for 21 countries. It does not issue visas, act as an immigration adviser or guarantee a job or a visa.
+> MadeVisa (madevisa.com) is a free international job search and work visa platform. Every 15 minutes it indexes jobs posted directly on employers' own careers pages, flags roles stating visa sponsorship, and publishes verified work-visa guides and country hiring hubs for 21+ countries. MadeVisa does not issue visas, act as an immigration adviser, or guarantee a job or visa.
 
 ## Main pages
-- [Jobs abroad](https://madevisa.com/jobs): all live jobs, filter by country, visa sponsorship, remote, salary
-- [Jobs that state visa sponsorship](https://madevisa.com/jobs/visa-sponsorship)
-- [Work visas by country](https://madevisa.com/destinations): routes, requirements, time to permanent residence, official links
-- [Job market, live](https://madevisa.com/job-market): jobs by country and company, visa sponsorship share
-- [CV match](https://madevisa.com/cv-match): compares a CV with each job, in the browser only
-- [How MadeVisa works](https://madevisa.com/how-it-works)
+- [Jobs abroad](https://madevisa.com/): all live international jobs, filter by country, visa sponsorship, remote, and salary
+- [Visa sponsorship jobs](https://madevisa.com/jobs/visa-sponsorship): roles explicitly stating visa sponsorship paired with national work visa routes
+- [Work visas by country](https://madevisa.com/destinations): official visa routes, requirements, PR and citizenship timelines across 21 countries
+- [Live job market](https://madevisa.com/job-market): real-time hiring velocity, country sponsorship density, and active employers
+- [CV match](https://madevisa.com/cv-match): private in-browser CV matching against live openings
+
+## Country job hubs (live jobs, visa sponsorship & relocation guides)
+- [Jobs in Germany](https://madevisa.com/jobs/in/germany) · [Visa sponsorship](https://madevisa.com/jobs/in/germany/visa-sponsorship) · [Germany work visa](https://madevisa.com/destinations/germany)
+- [Jobs in United Kingdom](https://madevisa.com/jobs/in/united-kingdom) · [Visa sponsorship](https://madevisa.com/jobs/in/united-kingdom/visa-sponsorship) · [UK work visa](https://madevisa.com/destinations/united-kingdom)
+- [Jobs in Netherlands](https://madevisa.com/jobs/in/netherlands) · [Visa sponsorship](https://madevisa.com/jobs/in/netherlands/visa-sponsorship) · [Netherlands work visa](https://madevisa.com/destinations/netherlands)
+- [Jobs in United States](https://madevisa.com/jobs/in/united-states) · [Visa sponsorship](https://madevisa.com/jobs/in/united-states/visa-sponsorship) · [US work visa](https://madevisa.com/destinations/united-states)
+- [Jobs in Canada](https://madevisa.com/jobs/in/canada) · [Visa sponsorship](https://madevisa.com/jobs/in/canada/visa-sponsorship) · [Canada work visa](https://madevisa.com/destinations/canada)
+- [Jobs in Ireland](https://madevisa.com/jobs/in/ireland) · [Visa sponsorship](https://madevisa.com/jobs/in/ireland/visa-sponsorship) · [Ireland work visa](https://madevisa.com/destinations/ireland)
+- [Jobs in France](https://madevisa.com/jobs/in/france) · [Visa sponsorship](https://madevisa.com/jobs/in/france/visa-sponsorship) · [France work visa](https://madevisa.com/destinations/france)
+- [Jobs in Spain](https://madevisa.com/jobs/in/spain) · [Visa sponsorship](https://madevisa.com/jobs/in/spain/visa-sponsorship) · [Spain work visa](https://madevisa.com/destinations/spain)
+- [Jobs in Sweden](https://madevisa.com/jobs/in/sweden) · [Visa sponsorship](https://madevisa.com/jobs/in/sweden/visa-sponsorship) · [Sweden work visa](https://madevisa.com/destinations/sweden)
+- [Jobs in Australia](https://madevisa.com/jobs/in/australia) · [Visa sponsorship](https://madevisa.com/jobs/in/australia/visa-sponsorship) · [Australia work visa](https://madevisa.com/destinations/australia)
+- [Jobs in Singapore](https://madevisa.com/jobs/in/singapore) · [Visa sponsorship](https://madevisa.com/jobs/in/singapore/visa-sponsorship) · [Singapore work visa](https://madevisa.com/destinations/singapore)
+- [Jobs in Japan](https://madevisa.com/jobs/in/japan) · [Visa sponsorship](https://madevisa.com/jobs/in/japan/visa-sponsorship) · [Japan work visa](https://madevisa.com/destinations/japan)
