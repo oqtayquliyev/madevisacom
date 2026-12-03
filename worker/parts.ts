@@ -104,5 +104,5 @@ export const visaWord = (v: string | null) =>
  * The rising-bars arrow is a decorative icon, not a chart of real numbers.
  */
 export function newToday(n: number, label = 'new jobs in the last 24 hours'): string {
-  return `<div class="new24"><span class="new24-ico-wrap" aria-hidden="true"><svg class="ico-glass" width="32" height="32" viewBox="0 0 24 24"><path d="M21.4 3.2c.6-.2 1.2.4 1 1l-5.6 16.4c-.3.9-1.5 1-2 .2l-3.4-5.1-5.6-2.4c-.9-.4-.8-1.7.1-2L21.4 3.2Z" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.35" stroke-linejoin="round"/><path d="M21 3.7 11.3 15.6l-1.5 4.4" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.9"/><path d="M19.8 4.9 6.6 11.7l4.3 1.9 8.9-8.7Z" fill="url(#lg-sheen)"/></svg></span><div><b class="new24-n">+${fmt(n)}</b><span class="new24-l">${esc(label)}</span></div></div>`;
+  return `<div class="new24"><span class="new24-ico-wrap" aria-hidden="true"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg></span><div><b class="new24-n">+${fmt(n)}</b><span class="new24-l">${esc(label)}</span></div></div>`;
 }

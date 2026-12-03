@@ -6,12 +6,10 @@ import { jobPath, type BoardList, type BoardRow } from '../shared/jobs';
 const PAGE = 50;
 const CACHE_KEY = 'mv:jobs';
 const CACHE_MS = 10 * 60_000;
-const BRAND_EMBLEM = '/assets/aistudio/Multicolored_Twisted_Loop_Emblem_1_ce7a51d1.png';
 
 const board = document.getElementById('board');
 const form = document.getElementById('filters') as HTMLFormElement | null;
-const searchBtn = form?.querySelector('.btn-search') as HTMLButtonElement | null;
-const searchBtnDefaultHtml = searchBtn?.innerHTML ?? '';
+const syncEl = document.getElementById('board-sync');
 const list = document.getElementById('board-list');
 const pager = document.getElementById('board-pager');
 const count = document.getElementById('board-count');
@@ -201,14 +199,7 @@ if (board && form && list && pager) {
     board.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   const setLoading = (busy: boolean) => {
-    if (!searchBtn) return;
-    if (busy) {
-      searchBtn.setAttribute('aria-busy', 'true');
-      searchBtn.innerHTML = `<span>Syncing…</span><span class="btn-arrow btn-arrow-load" aria-hidden="true"><img class="mv-loader" src="${BRAND_EMBLEM}" width="20" height="20" alt="" referrerpolicy="no-referrer"></span>`;
-    } else {
-      searchBtn.removeAttribute('aria-busy');
-      searchBtn.innerHTML = searchBtnDefaultHtml;
-    }
+    if (syncEl) syncEl.hidden = !busy;
   };
   setLoading(true);
   load()

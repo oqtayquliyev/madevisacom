@@ -2,7 +2,7 @@
 // /jobs/visa-sponsorship and /jobs/in/<country>. The browser script (client/board.ts) takes
 // over the search and paging once the full list has loaded.
 
-import { ago, arrowCircle, esc, fmt, icon, layout } from '../html';
+import { ago, BRAND_EMBLEM, esc, fmt, icon, layout } from '../html';
 import { newest, stats, type Env } from '../db';
 import { countryName, countryOptions, countrySlug, guideByCode, jobList, newToday } from '../parts';
 import { flag } from '../flags';
@@ -41,8 +41,7 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
   <span class="input-wrap"><span class="input-ico">${icon('search', 18)}</span><input id="f-q" type="search" name="q" value="${esc(q)}" placeholder="Job title, skill, company or city" autocomplete="off"></span>
   <label class="sr-only" for="f-country">Country</label><select id="f-country" name="country"${preset.country ? ' disabled' : ''}>${countryOptions(s.byCountry, country)}</select>
   <label class="sr-only" for="f-days">Posted</label><select id="f-days" name="days">${opt('', `Any time (${s.windowDays} days)`)}${opt('1', 'Last 24 hours')}${opt('3', 'Last 3 days')}</select>
-  <button type="submit" class="btn-search"><span>Search jobs</span>${arrowCircle()}</button>
-  <span class="search-checks">${chk('visa', visa, 'Visa sponsorship')}${chk('remote', remote, 'Remote')}${chk('salary', salary, 'Salary shown')}</span>
+  <span class="search-checks">${chk('visa', visa, 'Visa sponsorship')}${chk('remote', remote, 'Remote')}${chk('salary', salary, 'Salary shown')}<span class="board-sync" id="board-sync" hidden><img class="mv-loader" src="${BRAND_EMBLEM}" width="18" height="18" alt="" referrerpolicy="no-referrer"><span>Syncing…</span></span></span>
   <input type="hidden" name="company" value="${esc(company)}">
 </form>
 ${company ? `<p class="small">Company: <b>${esc(company)}</b> · <a href="${esc(url.pathname)}">Clear filter</a></p>` : ''}

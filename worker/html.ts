@@ -20,124 +20,80 @@ export function ago(iso: string | number, now = Date.now()): string {
 }
 
 // ---------------------------------------------------------------------------
-// 3D Refractive Liquid-Glass Icons (inspired by translucent cobalt crystal style)
-// Shared SVG <defs> live once in <body> so every icon stays fast and crisp.
+// High-Contrast Crisp Vector Icons (inherits black in light mode / white in dark mode)
 // ---------------------------------------------------------------------------
 
 type IconName = 'jobs' | 'visa' | 'globe' | 'folder' | 'cv' | 'chart' | 'book' | 'info' | 'mail' | 'shield' | 'computer' | 'search' | 'warn' | 'error' | 'ok' | 'doc' | 'help' | 'remote';
 
-const GLASS_DEFS = `<svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-  <defs>
-    <linearGradient id="lg-fill" x1="12%" y1="6%" x2="88%" y2="94%">
-      <stop offset="0%" stop-color="#0b2cb1" stop-opacity="0.95"/>
-      <stop offset="48%" stop-color="#1951fc" stop-opacity="0.88"/>
-      <stop offset="82%" stop-color="#3781fc" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="#cbe9fd" stop-opacity="0.92"/>
-    </linearGradient>
-    <linearGradient id="lg-rim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
-      <stop offset="35%" stop-color="#cbe9fd" stop-opacity="0.96"/>
-      <stop offset="70%" stop-color="#1951fc" stop-opacity="0.92"/>
-      <stop offset="100%" stop-color="#3781fc" stop-opacity="0.95"/>
-    </linearGradient>
-    <linearGradient id="lg-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.82"/>
-      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="lg-ok" x1="10%" y1="8%" x2="90%" y2="92%">
-      <stop offset="0%" stop-color="#059669" stop-opacity="0.92"/>
-      <stop offset="55%" stop-color="#34d399" stop-opacity="0.78"/>
-      <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.9"/>
-    </linearGradient>
-    <linearGradient id="lg-warn" x1="10%" y1="8%" x2="90%" y2="92%">
-      <stop offset="0%" stop-color="#d97706" stop-opacity="0.92"/>
-      <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.82"/>
-      <stop offset="100%" stop-color="#fef3c7" stop-opacity="0.92"/>
-    </linearGradient>
-    <linearGradient id="lg-bad" x1="10%" y1="8%" x2="90%" y2="92%">
-      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.92"/>
-      <stop offset="55%" stop-color="#fb7185" stop-opacity="0.8"/>
-      <stop offset="100%" stop-color="#ffe4e6" stop-opacity="0.92"/>
-    </linearGradient>
-  </defs>
-</svg>`;
+const GLASS_DEFS = '';
 
 const GLASS_ICONS: Record<IconName, string> = {
   jobs:
-    '<path d="M8.5 7V5.2A2.2 2.2 0 0 1 10.7 3h2.6a2.2 2.2 0 0 1 2.2 2.2V7" fill="none" stroke="url(#lg-rim)" stroke-width="2" stroke-linecap="round"/>' +
-    '<rect x="2.8" y="6.8" width="18.4" height="13.8" rx="4" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<path d="M5 9.2h14c.5 0 .8.4.8.9v1.6c0 .9-3.6 2-7.8 2s-7.8-1.1-7.8-2v-1.6c0-.5.3-.9.8-.9Z" fill="url(#lg-sheen)"/>' +
-    '<rect x="10.2" y="12.2" width="3.6" height="2.4" rx="1" fill="#ffffff" fill-opacity="0.9"/>',
+    '<path d="M8.5 7V5.2A2.2 2.2 0 0 1 10.7 3h2.6a2.2 2.2 0 0 1 2.2 2.2V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    '<rect x="3" y="7" width="18" height="13.5" rx="3.2" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M3 12.2c2.8 1.2 5.9 1.8 9 1.8s6.2-.6 9-1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<rect x="10.4" y="12.2" width="3.2" height="2.4" rx="0.8" fill="currentColor"/>',
   visa:
-    '<rect x="4.2" y="2.4" width="15.6" height="19.2" rx="3.8" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<rect x="6" y="4.2" width="12" height="6" rx="2" fill="url(#lg-sheen)"/>' +
-    '<circle cx="12" cy="10.2" r="3.4" fill="none" stroke="#ffffff" stroke-width="1.45" stroke-opacity="0.95"/>' +
-    '<path d="M8.8 10.2h6.4M12 6.9a4.8 4.8 0 0 1 0 6.6M12 6.9a4.8 4.8 0 0 0 0 6.6" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.75"/>' +
-    '<rect x="8.2" y="16.4" width="7.6" height="1.8" rx="0.9" fill="#ffffff" fill-opacity="0.92"/>',
+    '<rect x="4.5" y="2.6" width="15" height="18.8" rx="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>' +
+    '<circle cx="12" cy="10.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
+    '<path d="M8.8 10.2h6.4M12 6.8a4.8 4.8 0 0 1 0 6.8M12 6.8a4.8 4.8 0 0 0 0 6.8" fill="none" stroke="currentColor" stroke-width="1.3"/>' +
+    '<path d="M8.6 16.8h6.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   globe:
-    '<circle cx="12" cy="12" r="9.2" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<ellipse cx="9.6" cy="7.6" rx="4.4" ry="2.6" transform="rotate(-18 9.6 7.6)" fill="url(#lg-sheen)"/>' +
-    '<ellipse cx="12" cy="12" rx="4.2" ry="9" fill="none" stroke="#ffffff" stroke-width="1.25" stroke-opacity="0.86"/>' +
-    '<path d="M3.4 9.2h17.2M3.4 14.8h17.2" fill="none" stroke="#ffffff" stroke-width="1.25" stroke-opacity="0.82"/>',
+    '<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>' +
+    '<ellipse cx="12" cy="12" rx="4.2" ry="9" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
+    '<path d="M3.5 9.2h17M3.5 14.8h17" fill="none" stroke="currentColor" stroke-width="1.7"/>',
   folder:
-    '<path d="M3 7.2A2.4 2.4 0 0 1 5.4 4.8h3.7c.7 0 1.4.3 1.8.9l.8 1.1h6.9A2.4 2.4 0 0 1 21 9.2v8.4a2.6 2.6 0 0 1-2.6 2.6H5.6A2.6 2.6 0 0 1 3 17.6V7.2Z" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<rect x="5" y="9" width="14" height="4" rx="1.6" fill="url(#lg-sheen)"/>',
+    '<path d="M3 7.2A2.4 2.4 0 0 1 5.4 4.8h3.7c.7 0 1.4.3 1.8.9l.8 1.1h6.9A2.4 2.4 0 0 1 21 9.2v8.4a2.4 2.4 0 0 1-2.4 2.4H5.4A2.4 2.4 0 0 1 3 17.6V7.2Z" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   cv:
-    '<path d="M6.8 2.6h7.4L19 7.4v11.8a2.2 2.2 0 0 1-2.2 2.2H6.8a2.2 2.2 0 0 1-2.2-2.2V4.8a2.2 2.2 0 0 1 2.2-2.2Z" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<path d="M14 2.8v3.6a1.2 1.2 0 0 0 1.2 1.2h3.6" fill="#ffffff" fill-opacity="0.55" stroke="#ffffff" stroke-width="1.1"/>' +
-    '<circle cx="9.8" cy="10.4" r="2" fill="#ffffff" fill-opacity="0.92"/>' +
-    '<path d="M7.4 15.2h9.2M7.4 18h6.2" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.92"/>',
+    '<path d="M6.8 2.8h7.2L18.8 7.6v11.6a2 2 0 0 1-2 2H6.8a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M13.8 3v4a1 1 0 0 0 1 1h3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<circle cx="9.8" cy="10.8" r="1.8" fill="currentColor"/>' +
+    '<path d="M7.8 15.6h8.4M7.8 18.2h5.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
   chart:
-    '<rect x="3.2" y="12.2" width="4.4" height="8.6" rx="1.8" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.35"/>' +
-    '<rect x="9.8" y="8" width="4.4" height="12.8" rx="1.8" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.35"/>' +
-    '<rect x="16.4" y="3.4" width="4.4" height="17.4" rx="1.8" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.35"/>' +
-    '<rect x="17.4" y="4.8" width="1.6" height="6.2" rx="0.8" fill="url(#lg-sheen)"/>',
+    '<rect x="3.5" y="12.5" width="4" height="8" rx="1.4" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.9"/>' +
+    '<rect x="10" y="8.2" width="4" height="12.3" rx="1.4" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.9"/>' +
+    '<rect x="16.5" y="3.8" width="4" height="16.7" rx="1.4" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.9"/>',
   book:
-    '<path d="M4.2 5.2A2.8 2.8 0 0 1 7 2.4h12.2a1.4 1.4 0 0 1 1.4 1.4v15.4a1.4 1.4 0 0 1-1.4 1.4H7a2.8 2.8 0 0 1-2.8-2.8V5.2Z" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<path d="M6.4 17.6h13.2v2.4H6.8a1.4 1.4 0 0 1 0-2.8Z" fill="#ffffff" fill-opacity="0.85"/>' +
-    '<rect x="6.5" y="4.4" width="11.5" height="4.4" rx="1.6" fill="url(#lg-sheen)"/>' +
-    '<path d="M8.6 10.6h6.8M8.6 13.4h4.6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.9"/>',
+    '<path d="M4.5 5.2A2.6 2.6 0 0 1 7.1 2.6h11.6a1.3 1.3 0 0 1 1.3 1.3v15.4a1.3 1.3 0 0 1-1.3 1.3H7.1a2.6 2.6 0 0 1-2.6-2.6V5.2Z" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M4.5 17.8h15.2" stroke="currentColor" stroke-width="1.8"/>' +
+    '<path d="M8.6 7.8h6.8M8.6 11.4h4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
   info:
-    '<circle cx="12" cy="12" r="9.2" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<ellipse cx="9.8" cy="7.4" rx="4.2" ry="2.2" transform="rotate(-16 9.8 7.4)" fill="url(#lg-sheen)"/>' +
-    '<path d="M12 11.2v5.2" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>' +
-    '<circle cx="12" cy="7.8" r="1.2" fill="#ffffff"/>',
+    '<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M12 11.2v5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>' +
+    '<circle cx="12" cy="7.8" r="1.2" fill="currentColor"/>',
   mail:
-    '<rect x="2.6" y="4.6" width="18.8" height="14.8" rx="3.8" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<path d="M4.6 7.4 12 13l7.4-5.6" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<rect x="2.8" y="4.8" width="18.4" height="14.4" rx="3" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M4.4 7.2 12 12.8l7.6-5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   shield:
-    '<path d="M12 2.4 4.2 5.6v5.8c0 5.1 3.3 8.4 7.8 10 4.5-1.6 7.8-4.9 7.8-10V5.6L12 2.4Z" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<path d="M8.8 12.2 11 14.4 15.6 9.6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<path d="M12 2.6 4.4 5.8v5.6c0 5 3.2 8.2 7.6 9.8 4.4-1.6 7.6-4.8 7.6-9.8V5.8L12 2.6Z" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M8.8 12.2 11 14.4 15.6 9.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
   computer:
-    '<rect x="2.8" y="3.8" width="18.4" height="12.6" rx="3.2" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<rect x="5" y="5.6" width="14" height="4.2" rx="1.6" fill="url(#lg-sheen)"/>' +
-    '<path d="M8.5 20.2h7M12 16.6v3.4" stroke="url(#lg-rim)" stroke-width="2" stroke-linecap="round"/>',
+    '<rect x="3" y="4" width="18" height="12.2" rx="2.6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M8.5 20.2h7M12 16.4v3.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   search:
-    '<circle cx="10.6" cy="10.6" r="7.2" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.5"/>' +
-    '<ellipse cx="8.8" cy="7.4" rx="3.1" ry="1.7" transform="rotate(-24 8.8 7.4)" fill="url(#lg-sheen)"/>' +
-    '<path d="m16.2 16.2 4.6 4.6" stroke="url(#lg-rim)" stroke-width="2.6" stroke-linecap="round"/>',
+    '<circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
+    '<path d="m16 16 4.6 4.6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
   warn:
-    '<path d="M10.4 3.6 2.6 17.6a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.6 3.6a1.9 1.9 0 0 0-3.2 0Z" fill="url(#lg-warn)" stroke="#ffffff" stroke-width="1.35"/>' +
-    '<path d="M12 9v4.6" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>' +
-    '<circle cx="12" cy="16.8" r="1.2" fill="#ffffff"/>',
+    '<path d="M10.4 3.8 2.8 17.6a1.9 1.9 0 0 0 1.6 2.8h15.2a1.9 1.9 0 0 0 1.6-2.8L13.6 3.8a1.9 1.9 0 0 0-3.2 0Z" fill="#d97706" fill-opacity="0.16" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M12 9v4.6" stroke="#d97706" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<circle cx="12" cy="16.8" r="1.2" fill="#d97706"/>',
   error:
-    '<circle cx="12" cy="12" r="9.2" fill="url(#lg-bad)" stroke="#ffffff" stroke-width="1.35"/>' +
-    '<path d="m9 9 6 6m0-6-6 6" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>',
+    '<circle cx="12" cy="12" r="9" fill="#dc2626" fill-opacity="0.14" stroke="#dc2626" stroke-width="2"/>' +
+    '<path d="m9 9 6 6m0-6-6 6" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>',
   ok:
-    '<circle cx="12" cy="12" r="9.2" fill="url(#lg-ok)" stroke="#ffffff" stroke-width="1.35"/>' +
-    '<path d="m8.4 12.2 2.4 2.4 4.8-5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<circle cx="12" cy="12" r="9" fill="#059669" fill-opacity="0.15" stroke="#059669" stroke-width="2"/>' +
+    '<path d="m8.4 12.2 2.4 2.4 4.8-5.2" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   doc:
-    '<path d="M6.4 2.6h7.6L19 7.6v11.6a2.2 2.2 0 0 1-2.2 2.2H6.4a2.2 2.2 0 0 1-2.2-2.2V4.8a2.2 2.2 0 0 1 2.2-2.2Z" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<path d="M14 2.8v3.6a1.2 1.2 0 0 0 1.2 1.2h3.6" fill="#ffffff" fill-opacity="0.55"/>' +
-    '<path d="M8 11.6h8M8 15.2h5.8" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>',
+    '<path d="M6.6 2.8h7.4L18.8 7.6v11.6a2 2 0 0 1-2 2H6.6a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2Z" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M13.8 3v4a1 1 0 0 0 1 1h3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' +
+    '<path d="M8 12h8M8 15.6h5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   help:
-    '<circle cx="12" cy="12" r="9.2" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<path d="M9.6 9.6a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2-2.4 3.3" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round"/>' +
-    '<circle cx="12.1" cy="16.9" r="1.15" fill="#ffffff"/>',
+    '<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M9.6 9.6a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2-2.4 3.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="12.1" cy="17" r="1.2" fill="currentColor"/>',
   remote:
-    '<rect x="3.2" y="4.2" width="17.6" height="11.6" rx="3" fill="url(#lg-fill)" stroke="url(#lg-rim)" stroke-width="1.45"/>' +
-    '<path d="M2 19.4h20" stroke="url(#lg-rim)" stroke-width="2.2" stroke-linecap="round"/>',
+    '<rect x="3.2" y="4.2" width="17.6" height="11.6" rx="2.6" fill="currentColor" fill-opacity="0.1" stroke="currentColor" stroke-width="2"/>' +
+    '<path d="M2 19.4h20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
 };
 
 export function icon(name: IconName, size = 20, label = ''): string {
@@ -227,10 +183,10 @@ export function layout(p: Page): Response {
   const img = p.image ?? `${SITE}/og-logo.png`;
   const ld = (p.jsonLd ?? []).map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`).join('');
   const nav = NAV.map(
-    (n) => `<a class="nav-link${p.active === n.href ? ' on' : ''}" href="${n.href}"${p.active === n.href ? ' aria-current="page"' : ''}>${icon(n.icon, 19)}<span>${n.short}</span></a>`
+    (n) => `<a class="nav-link${p.active === n.href ? ' on' : ''}" href="${n.href}"${p.active === n.href ? ' aria-current="page"' : ''}>${icon(n.icon, 21)}<span>${n.short}</span></a>`
   ).join('');
   const mobileNav = NAV.map(
-    (n, i) => `<a class="drawer-link${p.active === n.href ? ' on' : ''}" href="${n.href}" style="--i:${i}"${p.active === n.href ? ' aria-current="page"' : ''}><span class="drawer-ico">${icon(n.icon, 22)}</span><span class="drawer-text"><b>${n.short}</b><small>${esc(n.label)}</small></span><span class="drawer-chev" aria-hidden="true">→</span></a>`
+    (n, i) => `<a class="drawer-link${p.active === n.href ? ' on' : ''}" href="${n.href}" style="--i:${i}"${p.active === n.href ? ' aria-current="page"' : ''}><span class="drawer-ico">${icon(n.icon, 23)}</span><span class="drawer-text"><b>${n.short}</b><small>${esc(n.label)}</small></span><span class="drawer-chev" aria-hidden="true">→</span></a>`
   ).join('');
 
   const html = `<!doctype html>
