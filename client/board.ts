@@ -40,14 +40,6 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const fmt = (n: number) => n.toLocaleString('en-US');
 const norm = (s: string) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-function ago(sec: number): string {
-  const s = Math.max(0, Date.now() / 1000 - sec);
-  if (s < 3600) return `${Math.max(1, Math.round(s / 60))} min ago`;
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`;
-  const d = Math.round(s / 86400);
-  return d === 1 ? 'yesterday' : `${d} days ago`;
-}
-
 function place(r: BoardRow): string {
   const c = r[3] ? names[r[3]] ?? r[3] : '';
   const parts = [r[4] && r[4] !== c ? r[4] : '', c].filter(Boolean);
@@ -126,6 +118,25 @@ function badges(r: BoardRow): string {
 const COPY_ICON =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 
+function shortAgoParts(sec: number): { val: string; unit: string; full: string } {
+  const s = Math.max(0, Math.round(Date.now() / 1000 - sec));
+  if (s < 3600) {
+    const m = Math.max(1, Math.round(s / 60));
+    return { val: `${m}m`, unit: 'ago', full: `${m} min ago` };
+  }
+  if (s < 86400) {
+    const h = Math.round(s / 3600);
+    return { val: `${h}h`, unit: 'ago', full: `${h} h ago` };
+  }
+  const d = Math.max(1, Math.round(s / 86400));
+  return { val: `${d}d`, unit: 'ago', full: d === 1 ? '1 day ago' : `${d} days ago` };
+}
+
+function notchBadge(sec: number): string {
+  const t = shortAgoParts(sec);
+  return `<div class="jc-notch" aria-label="Posted ${esc(t.full)}" title="Posted ${esc(t.full)}"><span class="jc-time-circle"><b>${esc(t.val)}</b><small>${esc(t.unit)}</small></span></div>`;
+}
+
 function renderCard(r: BoardRow, idx: number): string {
   const href = jobPath({ id: r[0], title: r[1], company: r[2] });
   const fresh = isNew(r[7]);
@@ -147,12 +158,13 @@ function renderCard(r: BoardRow, idx: number): string {
     const routeLinkLabel = brief ? `${brief.country} visa guide (${brief.routeCount} routes) →` : 'Explore 21 country visa guides →';
 
     return `<li class="visa-strip-card tone-${idx % 6}${fresh ? ' is-new' : ''}" data-href="${esc(href)}">
+  ${notchBadge(r[7])}
   <div class="vs-role">
     <div class="vs-role-top">
-      <h3 class="jc-title vs-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>
       ${tags ? `<div class="jc-tags vs-tags">${tags}</div>` : ''}
+      <h3 class="jc-title vs-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>
     </div>
-    <p class="jc-company"><b class="jc-co">${esc(r[2])}</b> <span class="jc-dot" aria-hidden="true">·</span> <span class="jc-when">${ago(r[7])}</span></p>
+    <p class="jc-company"><b class="jc-co">${esc(r[2])}</b></p>
     <p class="jc-loc">${jobCircleFlags(r[3], isRemote, cLabel, 24)}<span class="jc-place">${esc(place(r))}</span></p>
   </div>
   <div class="vs-route-panel">
@@ -175,12 +187,13 @@ function renderCard(r: BoardRow, idx: number): string {
   }
 
   return `<li class="job-card tone-${idx % 6}${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}" data-href="${esc(href)}">
+  ${notchBadge(r[7])}
   <div class="jc-head">
+    ${tags ? `<div class="jc-tags">${tags}</div>` : ''}
     <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>
-    ${tags ? `<div class="jc-top-r"><div class="jc-tags">${tags}</div></div>` : ''}
   </div>
   <div class="jc-meta">
-    <p class="jc-company"><b class="jc-co">${esc(r[2])}</b> <span class="jc-dot" aria-hidden="true">·</span> <span class="jc-when">${ago(r[7])}</span></p>
+    <p class="jc-company"><b class="jc-co">${esc(r[2])}</b></p>
     <p class="jc-loc">${jobCircleFlags(r[3], isRemote, cLabel, 24)}<span class="jc-place">${esc(place(r))}</span></p>
   </div>
   <div class="jc-actions">

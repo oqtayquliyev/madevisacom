@@ -1465,15 +1465,15 @@ button:disabled, .btn[aria-disabled='true'] {
   flex-direction: column;
   gap: 16px;
   padding: 28px 30px 26px;
-  border-radius: 4px;
+  border-radius: 22px 0 22px 22px;
   min-width: 0;
   max-width: 100%;
   overflow: hidden;
   background: var(--surface);
-  border: 1.5px solid transparent;
+  border: 0;
   box-shadow: none;
   cursor: pointer;
-  transition: border-color 180ms var(--ease), background 180ms var(--ease), transform 180ms var(--ease);
+  transition: transform 180ms var(--ease), filter 180ms var(--ease);
 }
 /* Varied dreamy aura mesh gradients (GPU-cheap CSS radial layers, no heavy filter pass) */
 .job-card::before {
@@ -1483,6 +1483,7 @@ button:disabled, .btn[aria-disabled='true'] {
   pointer-events: none;
   z-index: 0;
   opacity: 0.96;
+  transition: opacity 180ms var(--ease);
 }
 
 /* Tone 0: Warm Sunset (Amber Gold + Coral Orange + Soft Rose) */
@@ -1530,53 +1531,127 @@ button:disabled, .btn[aria-disabled='true'] {
 
 html[data-theme='dark'] .job-card.tone-0::before {
   background:
-    radial-gradient(ellipse 68% 82% at 62% 28%, rgba(251, 146, 60, 0.20) 0%, transparent 72%),
-    radial-gradient(ellipse 56% 70% at 24% 80%, rgba(244, 63, 94, 0.16) 0%, transparent 72%);
+    radial-gradient(ellipse 68% 82% at 62% 28%, rgba(251, 146, 60, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 70% at 24% 80%, rgba(244, 63, 94, 0.18) 0%, transparent 72%);
 }
 html[data-theme='dark'] .job-card.tone-1::before {
   background:
-    radial-gradient(ellipse 66% 80% at 58% 36%, rgba(168, 85, 247, 0.20) 0%, transparent 72%),
-    radial-gradient(ellipse 58% 72% at 26% 78%, rgba(244, 114, 182, 0.16) 0%, transparent 72%);
+    radial-gradient(ellipse 66% 80% at 58% 36%, rgba(168, 85, 247, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 58% 72% at 26% 78%, rgba(244, 114, 182, 0.18) 0%, transparent 72%);
 }
 html[data-theme='dark'] .job-card.tone-2::before {
   background:
-    radial-gradient(ellipse 68% 82% at 64% 34%, rgba(56, 189, 248, 0.20) 0%, transparent 72%),
-    radial-gradient(ellipse 54% 70% at 26% 76%, rgba(129, 140, 248, 0.18) 0%, transparent 72%);
+    radial-gradient(ellipse 68% 82% at 64% 34%, rgba(56, 189, 248, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 54% 70% at 26% 76%, rgba(129, 140, 248, 0.20) 0%, transparent 72%);
 }
 html[data-theme='dark'] .job-card.tone-3::before {
   background:
-    radial-gradient(ellipse 66% 82% at 56% 36%, rgba(52, 211, 153, 0.19) 0%, transparent 72%),
-    radial-gradient(ellipse 56% 70% at 80% 74%, rgba(250, 204, 21, 0.13) 0%, transparent 70%);
+    radial-gradient(ellipse 66% 82% at 56% 36%, rgba(52, 211, 153, 0.21) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 70% at 80% 74%, rgba(250, 204, 21, 0.15) 0%, transparent 70%);
 }
 html[data-theme='dark'] .job-card.tone-4::before {
   background:
-    radial-gradient(ellipse 66% 80% at 48% 42%, rgba(251, 113, 133, 0.19) 0%, transparent 72%),
-    radial-gradient(ellipse 56% 70% at 78% 26%, rgba(251, 191, 36, 0.14) 0%, transparent 70%);
+    radial-gradient(ellipse 66% 80% at 48% 42%, rgba(251, 113, 133, 0.21) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 70% at 78% 26%, rgba(251, 191, 36, 0.16) 0%, transparent 70%);
 }
 html[data-theme='dark'] .job-card.tone-5::before {
   background:
-    radial-gradient(ellipse 66% 80% at 62% 40%, rgba(99, 102, 241, 0.20) 0%, transparent 72%),
-    radial-gradient(ellipse 56% 70% at 24% 26%, rgba(45, 212, 191, 0.15) 0%, transparent 70%);
+    radial-gradient(ellipse 66% 80% at 62% 40%, rgba(99, 102, 241, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 70% at 24% 26%, rgba(45, 212, 191, 0.17) 0%, transparent 70%);
 }
 
-/* Crisp hover-only outline on job cards */
+/* BP-inspired sculpted top-right concave notch cutout + full black timing circle */
+.jc-notch {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 78px;
+  height: 78px;
+  background: var(--bg-base);
+  border-bottom-left-radius: 28px;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 2px 2px 0 0;
+  pointer-events: none;
+}
+.jc-notch::before,
+.jc-notch::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  pointer-events: none;
+  background: radial-gradient(circle at 0 100%, transparent 21.5px, var(--bg-base) 22px);
+}
+.jc-notch::before {
+  top: 0;
+  left: -22px;
+}
+.jc-notch::after {
+  bottom: -22px;
+  right: 0;
+}
+.jc-time-circle {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: #000000;
+  color: #ffffff;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: none;
+  transition: transform 200ms var(--spring);
+}
+html[data-theme='dark'] .jc-time-circle {
+  background: #000000;
+  color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.30);
+}
+.jc-time-circle b {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.jc-time-circle small {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.82);
+}
+
 .job-card:hover {
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    var(--border-grad-hover) border-box;
-  border-color: transparent;
-  box-shadow: none;
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+}
+.job-card:hover::before {
+  opacity: 1;
+}
+.job-card:hover .jc-time-circle {
+  transform: scale(1.06);
 }
 
 .jc-head {
   position: relative;
   z-index: 2;
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 10px;
+  padding-right: 84px;
   min-width: 0;
+}
+.jc-head .jc-tags {
+  justify-content: flex-start;
 }
 .jc-flags {
   display: inline-flex;
@@ -1970,52 +2045,513 @@ html[data-theme='dark'] .tag-new {
 .flag-list a:hover { color: var(--accent); text-decoration: none; }
 .flag-list .small { margin-left: auto; font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
 
-/* ------------------------------------------------------------------ Job Detail Page (Modern Job Board Layout) */
+/* ------------------------------------------------------------------ Job Detail Page (Dynamic High-Contrast Job-Focused Layout) */
+.jd-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
 .job-crumbs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 0 0 16px;
-  font-size: 13.5px;
+  margin: 0;
+  font-size: 14px;
   font-weight: 600;
   color: var(--ink-muted);
 }
-.job-crumbs a { color: var(--ink-2); }
-.job-crumbs a:hover { color: var(--accent); }
+.job-crumbs a { color: var(--ink-2); text-decoration: none; }
+.job-crumbs a:hover { color: var(--accent); text-decoration: underline; }
 
-.job-hero-card {
-  padding: 28px 30px 26px;
-  margin-bottom: 24px;
+/* Vibrant High-Contrast Gradient Job Hero with BP-Inspired Notched Timing Circle */
+.jd-hero {
+  position: relative;
+  border-radius: 26px 0 26px 26px;
+  overflow: hidden;
+  padding: 40px 44px 36px;
+  background: var(--surface);
+  border: 0;
 }
-.job-hero-top {
+.jd-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.jd-hero.tone-0::before,
+.jd-apply-footer.tone-0::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 14% 18%, rgba(251, 146, 60, 0.42) 0%, rgba(253, 186, 116, 0.16) 48%, transparent 76%),
+    radial-gradient(ellipse 60% 85% at 86% 78%, rgba(244, 63, 94, 0.34) 0%, rgba(236, 72, 153, 0.14) 50%, transparent 76%),
+    radial-gradient(circle at 54% 10%, rgba(250, 204, 21, 0.26) 0%, transparent 62%);
+}
+.jd-hero.tone-1::before,
+.jd-apply-footer.tone-1::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 16% 20%, rgba(168, 85, 247, 0.38) 0%, rgba(192, 132, 252, 0.15) 48%, transparent 76%),
+    radial-gradient(ellipse 62% 85% at 84% 76%, rgba(244, 114, 182, 0.36) 0%, rgba(251, 146, 60, 0.14) 50%, transparent 76%),
+    radial-gradient(circle at 52% 16%, rgba(56, 189, 248, 0.24) 0%, transparent 62%);
+}
+.jd-hero.tone-2::before,
+.jd-apply-footer.tone-2::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 14% 22%, rgba(0, 200, 255, 0.38) 0%, rgba(56, 189, 248, 0.16) 48%, transparent 76%),
+    radial-gradient(ellipse 60% 85% at 84% 78%, rgba(99, 102, 241, 0.34) 0%, rgba(168, 85, 247, 0.14) 50%, transparent 76%),
+    radial-gradient(circle at 56% 86%, rgba(0, 214, 163, 0.28) 0%, transparent 62%);
+}
+.jd-hero.tone-3::before,
+.jd-apply-footer.tone-3::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 16% 24%, rgba(16, 185, 129, 0.38) 0%, rgba(45, 212, 191, 0.16) 48%, transparent 76%),
+    radial-gradient(ellipse 60% 85% at 84% 76%, rgba(56, 189, 248, 0.34) 0%, rgba(37, 99, 235, 0.14) 50%, transparent 76%),
+    radial-gradient(circle at 52% 14%, rgba(250, 204, 21, 0.26) 0%, transparent 62%);
+}
+.jd-hero.tone-4::before,
+.jd-apply-footer.tone-4::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 16% 20%, rgba(244, 63, 94, 0.36) 0%, rgba(251, 113, 133, 0.16) 48%, transparent 76%),
+    radial-gradient(ellipse 60% 85% at 86% 74%, rgba(251, 191, 36, 0.36) 0%, rgba(251, 146, 60, 0.14) 50%, transparent 76%),
+    radial-gradient(circle at 46% 86%, rgba(139, 92, 246, 0.28) 0%, transparent 62%);
+}
+.jd-hero.tone-5::before,
+.jd-apply-footer.tone-5::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 18% 22%, rgba(59, 130, 246, 0.38) 0%, rgba(99, 102, 241, 0.16) 48%, transparent 76%),
+    radial-gradient(ellipse 60% 85% at 84% 76%, rgba(236, 72, 153, 0.34) 0%, rgba(168, 85, 247, 0.14) 50%, transparent 76%),
+    radial-gradient(circle at 54% 88%, rgba(45, 212, 191, 0.28) 0%, transparent 62%);
+}
+html[data-theme='dark'] .jd-hero.tone-0::before,
+html[data-theme='dark'] .jd-apply-footer.tone-0::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 14% 18%, rgba(251, 146, 60, 0.34) 0%, transparent 74%),
+    radial-gradient(ellipse 60% 85% at 86% 78%, rgba(244, 63, 94, 0.30) 0%, transparent 74%);
+}
+html[data-theme='dark'] .jd-hero.tone-1::before,
+html[data-theme='dark'] .jd-apply-footer.tone-1::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 16% 20%, rgba(168, 85, 247, 0.36) 0%, transparent 74%),
+    radial-gradient(ellipse 62% 85% at 84% 76%, rgba(244, 114, 182, 0.30) 0%, transparent 74%);
+}
+html[data-theme='dark'] .jd-hero.tone-2::before,
+html[data-theme='dark'] .jd-apply-footer.tone-2::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 14% 22%, rgba(0, 200, 255, 0.34) 0%, transparent 74%),
+    radial-gradient(ellipse 60% 85% at 84% 78%, rgba(99, 102, 241, 0.34) 0%, transparent 74%);
+}
+html[data-theme='dark'] .jd-hero.tone-3::before,
+html[data-theme='dark'] .jd-apply-footer.tone-3::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 16% 24%, rgba(16, 185, 129, 0.34) 0%, transparent 74%),
+    radial-gradient(ellipse 60% 85% at 84% 76%, rgba(56, 189, 248, 0.30) 0%, transparent 74%);
+}
+html[data-theme='dark'] .jd-hero.tone-4::before,
+html[data-theme='dark'] .jd-apply-footer.tone-4::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 16% 20%, rgba(244, 63, 94, 0.34) 0%, transparent 74%),
+    radial-gradient(ellipse 60% 85% at 86% 74%, rgba(251, 191, 36, 0.28) 0%, transparent 74%);
+}
+html[data-theme='dark'] .jd-hero.tone-5::before,
+html[data-theme='dark'] .jd-apply-footer.tone-5::before {
+  background:
+    radial-gradient(ellipse 68% 92% at 18% 22%, rgba(59, 130, 246, 0.36) 0%, transparent 74%),
+    radial-gradient(ellipse 60% 85% at 84% 76%, rgba(236, 72, 153, 0.30) 0%, transparent 74%);
+}
+
+.jd-notch {
+  width: 90px;
+  height: 90px;
+  border-bottom-left-radius: 32px;
+}
+.jd-time-circle {
+  width: 72px;
+  height: 72px;
+}
+.jd-time-circle b {
+  font-size: 19px;
+}
+.jd-time-circle small {
+  font-size: 11px;
+}
+
+.jd-hero-inner {
+  position: relative;
+  z-index: 2;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 24px;
-  flex-wrap: wrap;
 }
-.job-hero-id {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  flex: 1 1 460px;
-  min-width: 0;
-}
-.job-hero-head { min-width: 0; flex: 1; }
-.job-hero-meta-row {
+.jd-hero-top-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
-  margin-bottom: 8px;
+  gap: 10px 16px;
+  padding-right: 96px;
 }
-.job-hero-co {
-  font-size: 15.5px;
-  font-weight: 700;
+.jd-company-link {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+  transition: color 150ms var(--ease);
+}
+.jd-company-link:hover {
   color: var(--accent);
 }
-.job-hero-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.jd-loc-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.jd-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Commanding, Oversized Space Mono Job Title */
+.jd-title {
+  margin: 0;
+  padding-right: 90px;
+  font-family: var(--font-job-title);
+  font-size: clamp(34px, 4.4vw, 58px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* High-Contrast Icon-Rich Role Facts Grid */
+.jd-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+.jd-fact {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(10, 10, 12, 0.08);
+  transition: transform 160ms var(--ease), border-color 160ms var(--ease);
+}
+html[data-theme='dark'] .jd-fact {
+  background: rgba(8, 10, 14, 0.66);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.jd-fact:hover {
+  transform: translateY(-2px);
+  border-color: rgba(10, 10, 12, 0.22);
+}
+html[data-theme='dark'] .jd-fact:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.jd-fact-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #0a0a0c;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+html[data-theme='dark'] .jd-fact-ico {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.jd-fact-visa .jd-fact-ico { background: #059669; color: #ffffff; }
+.jd-fact-visa .jd-fact-v { color: #047857; }
+html[data-theme='dark'] .jd-fact-visa .jd-fact-v { color: #34d399; }
+.jd-fact-remote .jd-fact-ico { background: #2563eb; color: #ffffff; }
+.jd-fact-salary .jd-fact-ico { background: #7c3aed; color: #ffffff; }
+.jd-fact-warn .jd-fact-ico { background: #dc2626; color: #ffffff; }
+
+.jd-fact-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.jd-fact-k {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.2;
+}
+.jd-fact-v {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.jd-hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+.jd-apply-btn {
+  min-height: 62px !important;
+  padding: 8px 14px 8px 28px !important;
+  border-radius: 12px !important;
+}
+.jd-apply-btn .btn-apply-text span {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+}
+.jd-sec-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 62px;
+  padding: 0 22px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(10, 10, 12, 0.16);
+  color: var(--ink) !important;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: transform 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
+}
+html[data-theme='dark'] .jd-sec-btn {
+  background: rgba(8, 10, 14, 0.72);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff !important;
+}
+.jd-sec-btn:hover {
+  transform: translateY(-2px);
+  background: #0a0a0c;
+  border-color: #0a0a0c;
+  color: #ffffff !important;
+}
+html[data-theme='dark'] .jd-sec-btn:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000 !important;
+}
+.jd-sec-btn.copied {
+  background: #059669 !important;
+  border-color: #059669 !important;
+  color: #ffffff !important;
+}
+
+/* Focused, Distraction-Free Editorial Job Description Article */
+.jd-article {
+  background: var(--surface);
+  border-radius: 22px;
+  padding: 40px 48px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.jd-article-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-bottom: 20px;
+  border-bottom: 1.5px solid var(--divider);
+}
+.jd-article-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.jd-article-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #0a0a0c;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+html[data-theme='dark'] .jd-article-ico {
+  background: rgba(255, 255, 255, 0.12);
+}
+.jd-article-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.jd-article-date {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.notepad,
+.jd-prose {
+  font-size: 17.5px;
+  line-height: 1.82;
+  color: var(--ink-2);
+  max-width: 78ch;
+  overflow-wrap: anywhere;
+}
+.notepad > :first-child,
+.jd-prose > :first-child { margin-top: 0; }
+.notepad h2, .notepad h3, .notepad h4,
+.jd-prose h2, .jd-prose h3, .jd-prose h4 {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin: 1.7em 0 0.65em;
+  color: var(--ink);
+}
+.notepad p, .jd-prose p { margin: 0 0 1.1em; }
+.notepad ul, .notepad ol,
+.jd-prose ul, .jd-prose ol { padding-left: 1.4em; margin: 0 0 1.25em; }
+.notepad li, .jd-prose li { margin-bottom: 10px; }
+.jd-prose li::marker { color: var(--accent); font-weight: 700; }
+.jd-prose strong, .jd-prose b { color: var(--ink); font-weight: 700; }
+
+/* Vibrant Closing Apply Banner */
+.jd-apply-footer {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 30px 32px;
+  background: var(--bg-base);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 28px;
+}
+.jd-apply-footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.jd-apply-footer-copy,
+.jd-apply-footer-actions {
+  position: relative;
+  z-index: 2;
+}
+.jd-apply-footer-copy {
+  flex: 1 1 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jd-footer-kicker {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.jd-apply-footer-copy h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+/* Optional Concise Country Visa Guide Strip */
+.jd-visa-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 22px 26px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1.5px solid transparent;
+  color: var(--ink);
+  text-decoration: none !important;
+  transition: border-color 160ms var(--ease), transform 160ms var(--ease);
+}
+.jd-visa-strip:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.jd-visa-strip-l {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.jd-visa-strip-l > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.jd-visa-strip-l strong {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.jd-visa-strip-l span {
+  font-size: 14.5px;
+  color: var(--ink-muted);
+  line-height: 1.45;
+}
+.jd-visa-strip-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.jd-more-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Mobile Sticky Apply Bar (hidden on desktop, fixed to bottom on mobile <= 960px) */
+.mobile-apply-bar {
+  display: none;
+}
+
+/* Legacy helpers used by other pages (destinations / cv) */
 .job-h1 {
   font-size: var(--t-page);
   font-weight: 800;
@@ -2023,132 +2559,7 @@ html[data-theme='dark'] .tag-new {
   letter-spacing: -0.035em;
   margin: 0 0 10px;
 }
-.job-hero-card .job-h1 {
-  font-family: var(--font-job-title);
-  font-weight: 700;
-}
-.job-hero-sub {
-  margin: 0;
-  font-size: 15px;
-  color: var(--ink-muted);
-}
-.job-hero-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  flex: none;
-}
-.job-hero-sec-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
-/* At-a-glance structured Highlights strip */
-.job-highlights {
-  margin-top: 24px;
-  padding-top: 22px;
-  border-top: 1px solid var(--divider);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 12px;
-}
-.hl-item {
-  padding: 14px 16px;
-  border-radius: 4px;
-  background: var(--bg-base);
-  border: 1.5px solid transparent;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  transition: border-color 160ms var(--ease);
-}
-.hl-item:hover {
-  border-color: var(--border-card);
-}
-.hl-k {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-.hl-v {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.hl-good { background: var(--ok-soft); }
-.hl-good:hover { border-color: var(--ok-border); }
-.hl-good .hl-v { color: var(--ok); }
-.hl-bad { background: var(--bad-soft); }
-.hl-bad:hover { border-color: var(--bad-border); }
-.hl-bad .hl-v { color: var(--bad); }
-.hl-accent { background: var(--accent-soft); }
-.hl-accent:hover { border-color: var(--accent-border); }
-.hl-accent .hl-v { color: var(--accent); }
-
-/* Editorial Job Description Body */
-.job-desc-card .box-b { padding: 28px 32px 30px; }
-.notepad {
-  font-size: 16px;
-  line-height: 1.76;
-  color: var(--ink-2);
-  max-width: 78ch;
-  overflow-wrap: anywhere;
-}
-.notepad > :first-child { margin-top: 0; }
-.notepad h2, .notepad h3, .notepad h4 {
-  font-size: var(--t-section);
-  font-weight: 700;
-  margin: 1.65em 0 0.6em;
-  color: var(--ink);
-}
-.notepad p { margin: 0 0 1em; }
-.notepad ul, .notepad ol { padding-left: 1.35em; margin: 0 0 1.15em; }
-.notepad li { margin-bottom: 8px; }
-
-.apply-bottom {
-  margin: 32px 0 4px;
-  padding: 24px 26px;
-  border-radius: 4px;
-  background: var(--bg-base);
-  border: 1.5px solid transparent;
-  box-shadow: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px 24px;
-  transition: border-color 180ms var(--ease);
-}
-.apply-bottom:hover {
-  border-color: var(--border-card);
-}
-.apply-bottom-copy { flex: 1 1 320px; }
-.apply-bottom-copy h3 { margin: 0 0 6px; font-size: var(--t-section); font-weight: 700; }
-.apply-bottom .small { margin: 0; color: var(--ink-muted); }
-
-/* Mobile Sticky Apply Bar (hidden on desktop, fixed to bottom on mobile <= 960px) */
-.mobile-apply-bar {
-  display: none;
-}
-
-/* Sticky Right Sidebar & Role Overview Card */
 .sticky-side { position: sticky; top: 82px; }
-.visa-banner {
-  padding: 14px 16px;
-  border-radius: 4px;
-  margin-bottom: 16px;
-  border: 1.5px solid transparent;
-  background: var(--bg-base);
-}
-.visa-banner.visa-good { background: var(--ok-soft); }
-.visa-banner.visa-bad { background: var(--bad-soft); }
-.job-side-facts { margin-bottom: 18px; }
-.side-apply-wrap { margin-top: 16px; }
 .btn-apply-full { width: 100%; justify-content: space-between; }
 
 fieldset {
@@ -2710,22 +3121,36 @@ html[data-theme='dark'] .foot-signoff {
   .glass-select-menu { width: min(290px, calc(100vw - 36px)); max-width: calc(100vw - 36px); }
   .results .box-b { padding: 16px 0 8px; }
   .joblist { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .job-card { padding: 22px 20px 20px; gap: 12px; border-radius: 4px; }
-  .jc-head { flex-direction: column; gap: 8px; }
-  .jc-top-r { padding-top: 0; align-self: flex-start; }
+  .job-card { padding: 22px 20px 20px; gap: 12px; border-radius: 20px 0 20px 20px; }
+  .jc-notch { width: 68px; height: 68px; border-bottom-left-radius: 24px; }
+  .jc-notch::before, .jc-notch::after { width: 18px; height: 18px; background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--bg-base) 18px); }
+  .jc-notch::before { left: -18px; }
+  .jc-notch::after { bottom: -18px; }
+  .jc-time-circle { width: 54px; height: 54px; }
+  .jc-time-circle b { font-size: 14.5px; }
+  .jc-time-circle small { font-size: 9.5px; }
+  .jc-head { padding-right: 72px; gap: 8px; }
   .jc-tags { justify-content: flex-start; }
   .jc-title { font-size: 22px; }
   .jc-company { font-size: 15.5px; }
-  .jc-when { font-size: 15px; }
   .jc-loc { font-size: 14px; }
   .jc-pill-btn { min-height: 52px; padding: 0 26px; font-size: 17.5px; }
   .jc-ico-btn { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
   .tag { padding: 6px 12px; font-size: 12.5px; }
   .tag-new { padding: 6.5px 13px; }
-  .job-hero-card { padding: 20px 18px; }
-  .job-desc-card .box-b { padding: 20px 18px; }
-  .job-hero-actions .btn-apply,
-  .apply-bottom .btn-apply { width: 100%; justify-content: space-between; }
+  .jd-hero { padding: 24px 20px 24px; border-radius: 20px 0 20px 20px; }
+  .jd-notch { width: 72px; height: 72px; border-bottom-left-radius: 26px; }
+  .jd-time-circle { width: 56px; height: 56px; }
+  .jd-time-circle b { font-size: 15px; }
+  .jd-hero-top-meta { padding-right: 74px; }
+  .jd-title { padding-right: 0; font-size: 30px; }
+  .jd-facts-grid { grid-template-columns: 1fr; }
+  .jd-hero-cta-row { flex-direction: column; align-items: stretch; }
+  .jd-apply-btn, .jd-sec-btn { width: 100%; justify-content: space-between; }
+  .jd-article { padding: 24px 20px 26px; border-radius: 18px; }
+  .jd-prose { font-size: 16px; }
+  .jd-apply-footer { padding: 22px 20px; }
+  .jd-apply-footer-actions, .jd-apply-footer-actions .jd-apply-btn { width: 100%; justify-content: space-between; }
   .cv-page { grid-template-columns: 1fr; }
   .cv-art { display: none; }
   .book-top { grid-template-columns: 1fr; }
@@ -3001,13 +3426,13 @@ html[data-theme='dark'] .corridor-btn.active {
   grid-template-columns: minmax(0, 1.35fr) minmax(290px, 1fr) auto;
   gap: 24px;
   align-items: center;
-  padding: 26px 28px;
-  border-radius: 4px;
+  padding: 28px 96px 26px 28px;
+  border-radius: 22px 0 22px 22px;
   background: var(--surface);
-  border: 1.5px solid transparent;
+  border: 0;
   overflow: hidden;
   cursor: pointer;
-  transition: border-color 180ms var(--ease), transform 180ms var(--ease), background 180ms var(--ease);
+  transition: transform 180ms var(--ease);
 }
 .visa-strip-card::before {
   content: '';
@@ -3024,11 +3449,10 @@ html[data-theme='dark'] .corridor-btn.active {
 .visa-strip-card.tone-4::before { background: radial-gradient(ellipse 52% 95% at 14% 30%, rgba(251, 113, 133, 0.19) 0%, transparent 72%), radial-gradient(ellipse 46% 90% at 86% 75%, rgba(251, 191, 36, 0.15) 0%, transparent 70%); }
 .visa-strip-card.tone-5::before { background: radial-gradient(ellipse 52% 95% at 14% 30%, rgba(99, 102, 241, 0.19) 0%, transparent 72%), radial-gradient(ellipse 46% 90% at 86% 75%, rgba(45, 212, 191, 0.16) 0%, transparent 70%); }
 .visa-strip-card:hover {
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    var(--border-grad-hover) border-box;
-  border-color: transparent;
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+}
+.visa-strip-card:hover .jc-time-circle {
+  transform: scale(1.06);
 }
 .visa-strip-card:hover .jl-t {
   -webkit-text-fill-color: var(--accent);
@@ -3046,9 +3470,9 @@ html[data-theme='dark'] .corridor-btn.active {
 }
 .vs-role-top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 .vs-tags {
   justify-content: flex-start;
@@ -3952,6 +4376,7 @@ html[data-theme='dark'] .book-hero-cover {
 /* Responsive rules for redesigned pages */
 @media (max-width: 1180px) {
   .visa-strip-card { grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr); }
+  .visa-strip-card .vs-route { padding-right: 72px; }
   .vs-actions { grid-column: 1 / -1; justify-content: space-between; padding-top: 4px; }
   .dest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .book-spreads { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -3972,7 +4397,9 @@ html[data-theme='dark'] .book-hero-cover {
   .dest-detail-hero,
   .market-panel,
   .cv-drop-card { padding: 20px 18px; }
-  .visa-strip-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px 18px; }
+  .visa-strip-card { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px 18px; border-radius: 20px 0 20px 20px; }
+  .visa-strip-card .vs-role { padding-right: 74px; }
+  .visa-strip-card .vs-route { padding-right: 0; }
   .dest-grid,
   .kpi-strip,
   .book-chapters { grid-template-columns: minmax(0, 1fr); }

@@ -310,6 +310,14 @@ document.addEventListener('click', (e) => {
           copy.classList.remove('copied');
           copy.innerHTML = prev;
         }, 1500);
+      } else if (copy.querySelector('svg')) {
+        const prev = copy.innerHTML;
+        copy.classList.add('copied');
+        copy.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Copied!</span>';
+        setTimeout(() => {
+          copy.classList.remove('copied');
+          copy.innerHTML = prev;
+        }, 1500);
       } else {
         const before = copy.textContent;
         copy.textContent = 'Copied!';
@@ -382,7 +390,7 @@ if (pop && Date.now() > hiddenUntil()) {
 // ---------------------------------------------------------------------------
 // Lightweight Scroll-Reveal for Boxes (GPU-only opacity + translateY, fire-once)
 // ---------------------------------------------------------------------------
-const REVEAL_SEL = '.job-card, .visa-strip-card, .dest-card, .route-card, .kpi-card, .market-panel, .cv-pillar, .book-chap, .review-card, .spread-frame, .explorer a, .market-grid > .box, .job-side > .box, .guide-side > .box, .apply-bottom, .route';
+const REVEAL_SEL = '.job-card, .visa-strip-card, .dest-card, .route-card, .kpi-card, .market-panel, .cv-pillar, .book-chap, .review-card, .spread-frame, .explorer a, .market-grid > .box, .jd-article, .jd-visa-strip, .jd-apply-footer, .guide-side > .box, .apply-bottom, .route';
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 if (!reduceMotion && 'IntersectionObserver' in window) {

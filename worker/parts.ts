@@ -4,7 +4,7 @@ import { allCountries } from '../fetcher/lib/countries';
 import { REQUIREMENT_LABEL, ROUTE_KIND_LABEL, visaGuides } from '../content/visa/index';
 import { jobCircleFlags } from '../shared/flags';
 import { jobPath, slugify } from '../shared/jobs';
-import { ago, esc, fmt, icon } from './html';
+import { esc, fmt, icon } from './html';
 import type { ListRow } from './db';
 
 export const countryName = new Map(allCountries.map((c) => [c.code, c.name]));
@@ -83,7 +83,28 @@ export function badges(j: { visa: string | null; remote: number; arrangement?: s
 const COPY_ICON =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 
-/** Unnumbered 2-column job cards with varied dreamy gradient tones, prominent position title at top, company below, inline flag/remote icon, and bold View role CTA. */
+/** Compact timing for the top-right solid black circle badge (e.g., 45m / ago, 3h / ago, 2d / ago). */
+export function shortAgoParts(iso: string | number, now = Date.now()): { val: string; unit: string; full: string } {
+  const t = typeof iso === 'number' ? iso : Date.parse(iso);
+  const s = Math.max(0, Math.round((now - t) / 1000));
+  if (s < 3600) {
+    const m = Math.max(1, Math.round(s / 60));
+    return { val: `${m}m`, unit: 'ago', full: `${m} min ago` };
+  }
+  if (s < 86400) {
+    const h = Math.round(s / 3600);
+    return { val: `${h}h`, unit: 'ago', full: `${h} h ago` };
+  }
+  const d = Math.max(1, Math.round(s / 86400));
+  return { val: `${d}d`, unit: 'ago', full: d === 1 ? '1 day ago' : `${d} days ago` };
+}
+
+function notchBadge(iso: string | number, now = Date.now()): string {
+  const t = shortAgoParts(iso, now);
+  return `<div class="jc-notch" aria-label="Posted ${esc(t.full)}" title="Posted ${esc(t.full)}"><span class="jc-time-circle"><b>${esc(t.val)}</b><small>${esc(t.unit)}</small></span></div>`;
+}
+
+/** Unnumbered 2-column job cards with BP-inspired top-right cutout notch, solid black timing circle, varied dreamy gradient tones, prominent position title, company below, inline flag/remote icon, and bold View role CTA. */
 export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
   if (!rows.length) return '<p class="empty">No jobs here yet. The list refreshes every day.</p>';
   return `<ul class="joblist">${rows
@@ -95,12 +116,13 @@ export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
       const href = jobPath(j);
       const cLabel = j.country ? countryName.get(j.country) ?? j.country : '';
       return `<li class="job-card tone-${idx % 6}${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}" data-href="${esc(href)}">
+  ${notchBadge(j.posted_at, now)}
   <div class="jc-head">
+    ${tags ? `<div class="jc-tags">${tags}</div>` : ''}
     <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>
-    ${tags ? `<div class="jc-top-r"><div class="jc-tags">${tags}</div></div>` : ''}
   </div>
   <div class="jc-meta">
-    <p class="jc-company"><b class="jc-co">${esc(j.company)}</b> <span class="jc-dot" aria-hidden="true">·</span> <span class="jc-when">${esc(ago(j.posted_at, now))}</span></p>
+    <p class="jc-company"><b class="jc-co">${esc(j.company)}</b></p>
     <p class="jc-loc">${jobCircleFlags(j.country, isRemote, cLabel, 24)}<span class="jc-place">${esc(placeOf(j))}</span></p>
   </div>
   <div class="jc-actions">
@@ -112,7 +134,7 @@ export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
     .join('')}</ul>`;
 }
 
-/** Distinct horizontal relocation-corridor strips exclusively for /jobs/visa-sponsorship showing role + needed visa + relocation route. */
+/** Distinct horizontal relocation-corridor strips exclusively for /jobs/visa-sponsorship showing role + needed visa + relocation route with top-right notched timing circle. */
 export function visaJobList(rows: ListRow[], now = Date.now()): string {
   if (!rows.length) return '<p class="empty">No visa-sponsored roles here yet. The list refreshes every 15 minutes.</p>';
   return `<ul class="visa-list">${rows
@@ -134,12 +156,13 @@ export function visaJobList(rows: ListRow[], now = Date.now()): string {
       const routeLinkLabel = brief ? `${brief.country} visa guide (${brief.routeCount} routes) →` : 'Explore 21 country visa guides →';
 
       return `<li class="visa-strip-card tone-${idx % 6}${fresh ? ' is-new' : ''}" data-href="${esc(href)}">
+  ${notchBadge(j.posted_at, now)}
   <div class="vs-role">
     <div class="vs-role-top">
-      <h3 class="jc-title vs-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>
       ${tags ? `<div class="jc-tags vs-tags">${tags}</div>` : ''}
+      <h3 class="jc-title vs-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>
     </div>
-    <p class="jc-company"><b class="jc-co">${esc(j.company)}</b> <span class="jc-dot" aria-hidden="true">·</span> <span class="jc-when">${esc(ago(j.posted_at, now))}</span></p>
+    <p class="jc-company"><b class="jc-co">${esc(j.company)}</b></p>
     <p class="jc-loc">${jobCircleFlags(j.country, isRemote, cLabel, 24)}<span class="jc-place">${esc(placeOf(j))}</span></p>
   </div>
   <div class="vs-route-panel">
