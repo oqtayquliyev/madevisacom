@@ -298,24 +298,45 @@ document.addEventListener('click', (e) => {
   }
 
   const copy = target.closest<HTMLElement>('[data-copy]');
-  if (!copy) return;
-  const raw = copy.dataset.copy ?? location.href;
-  const text = raw.startsWith('/') ? `${location.origin}${raw}` : raw;
-  navigator.clipboard?.writeText(text).then(() => {
-    if (copy.classList.contains('jc-ico-btn')) {
-      const prev = copy.innerHTML;
-      copy.classList.add('copied');
-      copy.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-      setTimeout(() => {
-        copy.classList.remove('copied');
-        copy.innerHTML = prev;
-      }, 1500);
-    } else {
-      const before = copy.textContent;
-      copy.textContent = 'Copied!';
-      setTimeout(() => (copy.textContent = before), 1500);
+  if (copy) {
+    const raw = copy.dataset.copy ?? location.href;
+    const text = raw.startsWith('/') ? `${location.origin}${raw}` : raw;
+    navigator.clipboard?.writeText(text).then(() => {
+      if (copy.classList.contains('jc-ico-btn')) {
+        const prev = copy.innerHTML;
+        copy.classList.add('copied');
+        copy.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+        setTimeout(() => {
+          copy.classList.remove('copied');
+          copy.innerHTML = prev;
+        }, 1500);
+      } else {
+        const before = copy.textContent;
+        copy.textContent = 'Copied!';
+        setTimeout(() => (copy.textContent = before), 1500);
+      }
+    });
+    return;
+  }
+
+  // Full job box clickability (ignores nested buttons/links and active text selection)
+  const card = target.closest<HTMLElement>('.job-card[data-href], .visa-strip-card[data-href]');
+  if (card && !target.closest('a, button, input, select, label')) {
+    const sel = window.getSelection?.()?.toString();
+    if (sel) return;
+    const href = card.dataset.href;
+    if (href) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) {
+        const a = document.createElement('a');
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.click();
+      } else {
+        location.href = href;
+      }
     }
-  });
+  }
 });
 
 document.addEventListener('keydown', (e) => {
@@ -434,3 +455,55 @@ if (!reduceMotion) {
     });
   });
 }
+
+// ---------------------------------------------------------------------------
+// Dynamic & Interactive Green Counter Roll Animation (.new24-n)
+// ---------------------------------------------------------------------------
+function animateCounter(el: HTMLElement, target: number, from = 0) {
+  el.dataset.countUp = String(target);
+  if (reduceMotion) {
+    el.textContent = `+${target.toLocaleString('en-US')}`;
+    return;
+  }
+  const start = performance.now();
+  const dur = Math.min(900, Math.max(380, Math.abs(target - from) * 18));
+  const step = (now: number) => {
+    const t = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const cur = Math.round(from + (target - from) * eased);
+    el.textContent = `+${cur.toLocaleString('en-US')}`;
+    if (t < 1) requestAnimationFrame(step);
+    else {
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+  };
+  requestAnimationFrame(step);
+}
+
+document.querySelectorAll<HTMLElement>('[data-count-up]').forEach((el) => {
+  const n = Number(el.dataset.countUp || 0);
+  if (n > 0) animateCounter(el, n, 0);
+  const pill = el.closest<HTMLElement>('[data-live-counter]');
+  const triggerInteractive = () => {
+    const cur = Number(el.dataset.countUp || 0);
+    if (cur > 0) animateCounter(el, cur, Math.max(0, cur - Math.min(cur, 18)));
+    else {
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+  };
+  pill?.addEventListener('mouseenter', triggerInteractive);
+  pill?.addEventListener('click', triggerInteractive);
+});
+
+document.addEventListener('mv:count-update', (e) => {
+  const val = (e as CustomEvent<{ value: number }>).detail?.value;
+  if (typeof val !== 'number') return;
+  document.querySelectorAll<HTMLElement>('[data-count-up]').forEach((el) => {
+    const prev = Number(el.dataset.countUp || 0);
+    if (val !== prev) animateCounter(el, val, prev);
+  });
+});

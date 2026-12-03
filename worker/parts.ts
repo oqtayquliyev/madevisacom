@@ -94,7 +94,7 @@ export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
       const tags = badges(j, now);
       const href = jobPath(j);
       const cLabel = j.country ? countryName.get(j.country) ?? j.country : '';
-      return `<li class="job-card tone-${idx % 6}${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
+      return `<li class="job-card tone-${idx % 6}${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}" data-href="${esc(href)}">
   <div class="jc-head">
     <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>
     ${tags ? `<div class="jc-top-r"><div class="jc-tags">${tags}</div></div>` : ''}
@@ -133,7 +133,7 @@ export function visaJobList(rows: ListRow[], now = Date.now()): string {
       const routeHref = brief ? `/destinations/${brief.slug}` : '/destinations';
       const routeLinkLabel = brief ? `${brief.country} visa guide (${brief.routeCount} routes) →` : 'Explore 21 country visa guides →';
 
-      return `<li class="visa-strip-card tone-${idx % 6}${fresh ? ' is-new' : ''}">
+      return `<li class="visa-strip-card tone-${idx % 6}${fresh ? ' is-new' : ''}" data-href="${esc(href)}">
   <div class="vs-role">
     <div class="vs-role-top">
       <h3 class="jc-title vs-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>
@@ -180,7 +180,7 @@ export const visaWord = (v: string | null) =>
       ? `${icon('error')} <span><b>Not offered</b> — the ad asks for an existing right to work.</span>`
       : `${icon('help')} <span><b>Not stated</b> — the ad doesn’t say. Ask the company before applying.</span>`;
 
-/** The highlighted "new in the last 24 hours" box. */
+/** Single-line dynamic & interactive 24-hour counter with green animated number. */
 export function newToday(n: number, label = 'new jobs in the last 24 hours'): string {
-  return `<div class="new24"><span class="new24-ico-wrap" aria-hidden="true"><svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg></span><div><b class="new24-n">+${fmt(n)}</b><span class="new24-l">${esc(label)}</span></div></div>`;
+  return `<div class="new24" data-live-counter tabindex="0" title="Updated every 15 minutes"><span class="new24-ico-wrap" aria-hidden="true"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg></span><b class="new24-n" data-count-up="${n}">+${fmt(n)}</b><span class="new24-l">${esc(label)}</span></div>`;
 }

@@ -1,5 +1,5 @@
 import { arrowCircle, BOOK_TITLE, BOOK_URL, button, dialog, esc, icon, layout, win } from '../html';
-import { artBookMonograph, artCvPrism } from '../illustrations';
+import { artCvPrism } from '../illustrations';
 import { textPages } from '../../content/pages';
 import { BOOK_INSIDE, DEFAULT_BOOK_PROMO, GENERAL_INSIGHT } from '../../content/bookPromo';
 
@@ -136,17 +136,8 @@ export function book(): Response {
         </div>
         <p class="small book-note">Enter $0 on Gumroad to download immediately — or pay what you want to help keep MadeVisa free and independent.</p>
       </div>
-      <div class="book-visual-stack">
-        <div class="page-hero-visual page-hero-art book-3d-stage">
-          ${artBookMonograph()}
-        </div>
-        <div class="book-cover-card">
-          <img class="book-cover-img" src="/book-cover.webp" alt="Book cover: ${esc(BOOK_TITLE)}" width="160" referrerpolicy="no-referrer">
-          <div class="book-cover-meta">
-            <strong>Complete PDF Edition</strong>
-            <span>40+ industries · Action plans &amp; workflows · Instant download</span>
-          </div>
-        </div>
+      <div class="book-cover-stage">
+        <img class="book-hero-cover" src="/book-cover.webp" alt="Book cover: ${esc(BOOK_TITLE)}" width="340" referrerpolicy="no-referrer">
       </div>
     </div>
   </section>

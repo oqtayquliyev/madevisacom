@@ -26,15 +26,13 @@ const ISO_GRID = `<g class="art-grid" stroke="currentColor" stroke-width="0.9" f
   <path d="M95 272.5 L315 162.5 M150 300 L370 190 M205 327.5 L425 217.5"/>
 </g>`;
 
-function stage(name: string, label: string, back: string, mid: string, front: string, badge: string): string {
+function stage(name: string, label: string, back: string, mid: string, front: string, _badge: string): string {
   return `<div class="mv-art3d mv-art3d-${name}" data-art3d role="img" aria-label="${label}">
-  <div class="mv-art3d-glow" aria-hidden="true"></div>
   <div class="mv-art3d-stage" aria-hidden="true">
     <div class="mv-art3d-layer mv-art3d-back">${back}</div>
     <div class="mv-art3d-layer mv-art3d-mid">${mid}</div>
     <div class="mv-art3d-layer mv-art3d-front">${front}</div>
   </div>
-  <div class="mv-art3d-hud" aria-hidden="true"><span>${badge}</span><span class="mv-art3d-hint">Move cursor · 3D</span></div>
 </div>`;
 }
 

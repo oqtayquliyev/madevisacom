@@ -146,7 +146,7 @@ function renderCard(r: BoardRow, idx: number): string {
     const routeHref = brief ? `/destinations/${brief.slug}` : '/destinations';
     const routeLinkLabel = brief ? `${brief.country} visa guide (${brief.routeCount} routes) →` : 'Explore 21 country visa guides →';
 
-    return `<li class="visa-strip-card tone-${idx % 6}${fresh ? ' is-new' : ''}">
+    return `<li class="visa-strip-card tone-${idx % 6}${fresh ? ' is-new' : ''}" data-href="${esc(href)}">
   <div class="vs-role">
     <div class="vs-role-top">
       <h3 class="jc-title vs-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>
@@ -174,7 +174,7 @@ function renderCard(r: BoardRow, idx: number): string {
 </li>`;
   }
 
-  return `<li class="job-card tone-${idx % 6}${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
+  return `<li class="job-card tone-${idx % 6}${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}" data-href="${esc(href)}">
   <div class="jc-head">
     <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>
     ${tags ? `<div class="jc-top-r"><div class="jc-tags">${tags}</div></div>` : ''}
@@ -279,7 +279,14 @@ if (board && form && list && pager) {
   load()
     .then((r) => {
       rows = r;
-      if (rows.length) render();
+      if (rows.length) {
+        const dayCutoff = Date.now() / 1000 - 86400;
+        const freshCount = isVisaStrip
+          ? rows.filter((x) => x[6] === 1).length
+          : rows.filter((x) => x[7] >= dayCutoff).length;
+        document.dispatchEvent(new CustomEvent('mv:count-update', { detail: { value: freshCount } }));
+        render();
+      }
     })
     .catch(() => {
       /* the server-rendered list stays */
