@@ -15,6 +15,7 @@ import { visaGuides } from '../content/visa/index';
 import { sync } from './sync';
 import { admin } from './admin';
 import { SITE } from './html';
+import { BUILD } from './build-id';
 
 // Pages of the old site that no longer exist → the closest page now.
 const MOVED: [RegExp, string][] = [
@@ -54,7 +55,7 @@ export default {
     // Short-lived edge cache for pages and data: most visitors never touch the database.
     const cacheable = path !== '/status';
     const cache = (caches as unknown as { default: Cache }).default;
-    const key = new Request(url.toString(), { method: 'GET' });
+    const key = new Request(`${url.toString()}${url.search ? '&' : '?'}__b=${BUILD}`, { method: 'GET' });
     if (cacheable) {
       const hit = await cache.match(key);
       if (hit) return hit;
