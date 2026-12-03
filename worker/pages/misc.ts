@@ -1,4 +1,5 @@
 import { arrowCircle, BOOK_TITLE, BOOK_URL, button, dialog, esc, icon, layout, win } from '../html';
+import { artBookMonograph, artCvPrism } from '../illustrations';
 import { textPages } from '../../content/pages';
 import { BOOK_INSIDE, DEFAULT_BOOK_PROMO, GENERAL_INSIGHT } from '../../content/bookPromo';
 
@@ -43,8 +44,8 @@ export function cvMatch(): Response {
     </div>
 
     <div class="cv-studio-side">
-      <div class="page-hero-visual cv-visual">
-        <img src="/assets/3d/hero_cv_match.jpg" alt="3D optical glass prism scanning layered minimalist dossier sheets" width="800" height="600" referrerpolicy="no-referrer">
+      <div class="page-hero-visual page-hero-art cv-visual">
+        ${artCvPrism()}
       </div>
       <div class="cv-pillars">
         <div class="cv-pillar">
@@ -136,8 +137,8 @@ export function book(): Response {
         <p class="small book-note">Enter $0 on Gumroad to download immediately — or pay what you want to help keep MadeVisa free and independent.</p>
       </div>
       <div class="book-visual-stack">
-        <div class="page-hero-visual book-3d-stage">
-          <img src="/assets/3d/hero_book_edition.jpg" alt="3D editorial studio still life of hardcover monograph and optical prism on stone plinth" width="800" height="600" referrerpolicy="no-referrer">
+        <div class="page-hero-visual page-hero-art book-3d-stage">
+          ${artBookMonograph()}
         </div>
         <div class="book-cover-card">
           <img class="book-cover-img" src="/book-cover.webp" alt="Book cover: ${esc(BOOK_TITLE)}" width="160" referrerpolicy="no-referrer">

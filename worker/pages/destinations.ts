@@ -2,6 +2,7 @@ import { dialog, esc, fmt, icon, layout } from '../html';
 import { stats, type Env } from '../db';
 import { visaGuides, visaGuideBySlug, applicationStepsFor, documentsFor, REQUIREMENT_LABEL, ROUTE_KIND_LABEL } from '../../content/visa/index';
 import { countrySlug } from '../parts';
+import { artWorkVisas } from '../illustrations';
 import { circleFlag } from '../../shared/flags';
 import { slugify } from '../../shared/jobs';
 
@@ -72,8 +73,8 @@ export async function destinations(env: Env): Promise<Response> {
       <p class="page-hero-lead">Plain-English guides checked against government immigration portals: exact work permits, salary and employer requirements, time to permanent residence, and direct official links.</p>
       <nav class="region-jump-bar" aria-label="Jump to region">${regionNav}</nav>
     </div>
-    <div class="page-hero-visual">
-      <img src="/assets/3d/hero_work_visas.jpg" alt="3D ceramic globe with brushed aluminum orbital rings and glass destination markers" width="960" height="540" referrerpolicy="no-referrer">
+    <div class="page-hero-visual page-hero-art">
+      ${artWorkVisas()}
     </div>
   </div>
 </section>`;

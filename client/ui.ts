@@ -391,3 +391,46 @@ if (!reduceMotion && 'IntersectionObserver' in window) {
   wireReveals();
   document.addEventListener('mv:rendered', wireReveals);
 }
+
+// ---------------------------------------------------------------------------
+// Interactive 3D Pointer Tilt & Depth Parallax for Lineart Illustrations
+// ---------------------------------------------------------------------------
+if (!reduceMotion) {
+  document.querySelectorAll<HTMLElement>('[data-art3d]').forEach((card) => {
+    let raf = 0;
+    let tx = 0;
+    let ty = 0;
+    let mx = 50;
+    let my = 50;
+
+    const paint = () => {
+      raf = 0;
+      card.style.setProperty('--rx', `${tx.toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${ty.toFixed(2)}deg`);
+      card.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+      card.style.setProperty('--my', `${my.toFixed(1)}%`);
+    };
+
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const nx = (e.clientX - r.left) / r.width;
+      const ny = (e.clientY - r.top) / r.height;
+      mx = nx * 100;
+      my = ny * 100;
+      ty = (nx - 0.5) * 18;
+      tx = (0.5 - ny) * 14;
+      card.classList.add('is-active');
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+
+    card.addEventListener('pointerleave', () => {
+      tx = 0;
+      ty = 0;
+      mx = 50;
+      my = 50;
+      card.classList.remove('is-active');
+      if (!raf) raf = requestAnimationFrame(paint);
+    });
+  });
+}

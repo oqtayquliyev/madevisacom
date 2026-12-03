@@ -1,6 +1,7 @@
 import { ago, esc, fmt, icon, layout } from '../html';
 import { stats, type Env } from '../db';
 import { countryName, countrySlug, newToday } from '../parts';
+import { artJobMarket } from '../illustrations';
 import { circleFlag } from '../../shared/flags';
 
 export async function market(env: Env): Promise<Response> {
@@ -23,8 +24,8 @@ export async function market(env: Env): Promise<Response> {
         <a class="btn" href="/jobs/visa-sponsorship">Visa-sponsored corridor →</a>
       </div>
     </div>
-    <div class="page-hero-visual">
-      <img src="/assets/3d/hero_job_market.jpg" alt="3D architectural ascending frosted glass and brushed titanium data columns" width="960" height="540" referrerpolicy="no-referrer">
+    <div class="page-hero-visual page-hero-art">
+      ${artJobMarket()}
     </div>
   </div>
 </section>`;

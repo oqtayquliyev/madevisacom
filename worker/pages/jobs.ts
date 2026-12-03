@@ -4,6 +4,7 @@
 import { ago, BRAND_EMBLEM, esc, fmt, icon, layout } from '../html';
 import { newest, stats, type Env } from '../db';
 import { countryName, countryOptions, jobList, newToday, visaJobList, visaRouteBriefs } from '../parts';
+import { artVisaCorridor } from '../illustrations';
 import { circleFlag, circleWorld } from '../../shared/flags';
 
 type Preset = { visa?: boolean; country?: string };
@@ -73,8 +74,8 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
         <a href="/destinations">Compare all country visas →</a>
       </div>
     </div>
-    <div class="page-hero-visual">
-      <img src="/assets/3d/hero_visa_jobs.jpg" alt="3D architectural glass passport monolith and globe corridor" width="960" height="540" referrerpolicy="no-referrer">
+    <div class="page-hero-visual page-hero-art">
+      ${artVisaCorridor()}
     </div>
   </div>
   <div class="visa-hero-controls">
