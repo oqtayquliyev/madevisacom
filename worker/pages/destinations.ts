@@ -6,29 +6,14 @@ import { breadcrumbLd, destinationSeoJsonLd } from '../seo';
 import { circleFlag } from '../../shared/flags';
 import { slugify } from '../../shared/jobs';
 
-function mobilityDualRing(dualPct: number, fastPrPct: number): string {
-  const r1 = 46;
-  const r2 = 33;
-  const c1 = 2 * Math.PI * r1;
-  const c2 = 2 * Math.PI * r2;
-  const o1 = c1 * (1 - Math.max(6, Math.min(100, dualPct)) / 100);
-  const o2 = c2 * (1 - Math.max(6, Math.min(100, fastPrPct)) / 100);
-  return `<svg class="viz-dual-ring" width="122" height="122" viewBox="0 0 122 122" aria-hidden="true">
-    <defs>
-      <linearGradient id="mobOuterG" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="100%" stop-color="#7df9e4"/>
-      </linearGradient>
-      <linearGradient id="mobInnerG" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#bfdbfe"/>
-        <stop offset="100%" stop-color="#ffffff"/>
-      </linearGradient>
-    </defs>
-    <circle cx="61" cy="61" r="${r1}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="8.5"/>
-    <circle cx="61" cy="61" r="${r1}" fill="none" stroke="url(#mobOuterG)" stroke-width="8.5" stroke-linecap="round" stroke-dasharray="${c1.toFixed(1)}" stroke-dashoffset="${o1.toFixed(1)}" transform="rotate(-90 61 61)"/>
-    <circle cx="61" cy="61" r="${r2}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="6.5"/>
-    <circle cx="61" cy="61" r="${r2}" fill="none" stroke="url(#mobInnerG)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${c2.toFixed(1)}" stroke-dashoffset="${o2.toFixed(1)}" transform="rotate(-90 61 61)"/>
-    <text x="61" y="66" text-anchor="middle" fill="#ffffff" font-size="19" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">${dualPct}%</text>
+function mobilityDualRing(dualPct: number, _fastPrPct: number): string {
+  const r = 42;
+  const c = 2 * Math.PI * r;
+  const offset = c * (1 - Math.max(6, Math.min(100, dualPct)) / 100);
+  return `<svg class="viz-crisp-ring" width="110" height="110" viewBox="0 0 110 110" aria-hidden="true">
+    <circle class="vcr-track" cx="55" cy="55" r="${r}" fill="none" stroke-width="9"/>
+    <circle class="vcr-val" cx="55" cy="55" r="${r}" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 55 55)"/>
+    <text class="vcr-txt" x="55" y="61" text-anchor="middle">${dualPct}%</text>
   </svg>`;
 }
 
@@ -129,8 +114,8 @@ export async function destinations(env: Env): Promise<Response> {
     </ul>
   </section>
 
-  <aside class="viz-card viz-hero-grad wv-mob-card">
-    <span class="viz-eyebrow">Global mobility index</span>
+  <aside class="viz-card viz-surface wv-mob-card">
+    <span class="viz-eyebrow-calm">Global mobility index</span>
     <div class="wv-mob-ring-row">
       ${mobilityDualRing(dualPct, fastPrPct)}
       <div>

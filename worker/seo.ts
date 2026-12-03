@@ -214,17 +214,17 @@ export function countrySeoBlocks(input: CountrySeoInput): {
 
   const editorialArticle = `<article class="cseo-article" aria-labelledby="cseo-guide-title">
   <div class="cseo-bento">
-    <div class="viz-card viz-hero-grad cseo-bento-main">
+    <div class="viz-card viz-surface cseo-bento-main">
       <div class="cseo-bento-copy">
-        <span class="viz-eyebrow">${esc(guide?.region ?? 'International')} hiring brief · ${new Date().getUTCFullYear()}</span>
+        <span class="viz-eyebrow-calm">${esc(guide?.region ?? 'International')} hiring brief · ${new Date().getUTCFullYear()}</span>
         <h2 id="cseo-guide-title" class="cseo-h2">Working &amp; getting hired in ${esc(name)}</h2>
         <p class="cseo-lead">${esc(guide?.blurb ?? `Live openings in ${name} collected directly from employers’ own careers pages every 15 minutes, with visa sponsorship and remote filters built in.`)}</p>
       </div>
       <div class="cseo-ring-wrap">
-        <svg class="viz-ring" width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">
-          <circle cx="38" cy="38" r="${rGauge}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="6"/>
-          <circle cx="38" cy="38" r="${rGauge}" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${cGauge.toFixed(1)}" stroke-dashoffset="${(cGauge * (1 - ringVal / 100)).toFixed(1)}" transform="rotate(-90 38 38)"/>
-          <text x="38" y="42" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">${ringLabel}</text>
+        <svg class="viz-crisp-ring" width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+          <circle class="vcr-track" cx="44" cy="44" r="${rGauge + 6}" fill="none" stroke-width="7"/>
+          <circle class="vcr-val" cx="44" cy="44" r="${rGauge + 6}" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(2 * Math.PI * (rGauge + 6)).toFixed(1)}" stroke-dashoffset="${(2 * Math.PI * (rGauge + 6) * (1 - ringVal / 100)).toFixed(1)}" transform="rotate(-90 44 44)"/>
+          <text class="vcr-txt" x="44" y="50" text-anchor="middle">${ringLabel}</text>
         </svg>
         <span>${ringCaption}</span>
       </div>

@@ -2,7 +2,7 @@
 // Loaded strictly on those pages so the homepage JS stays lean.
 
 // ---------------------------------------------------------------------------
-// 1. Job Market: Interactive Luminous Smooth Bezier Velocity Chart
+// 1. Job Market: Interactive Crisp Velocity Chart (HTML axes & round dots)
 // ---------------------------------------------------------------------------
 const velChart = document.querySelector<HTMLElement>('[data-vel-chart]');
 if (velChart) {
@@ -21,25 +21,25 @@ if (velChart) {
   const rangeBtns = Array.from(velChart.querySelectorAll<HTMLButtonElement>('[data-vel-range]'));
   const waveLine = velChart.querySelector<SVGPathElement>('[data-wave-line]');
   const waveArea = velChart.querySelector<SVGPathElement>('[data-wave-area]');
-  const waveMaLine = velChart.querySelector<SVGPathElement>('[data-wave-ma-line]');
-  const waveMaArea = velChart.querySelector<SVGPathElement>('[data-wave-ma-area]');
-  const dotsGroup = velChart.querySelector<SVGGElement>('[data-wave-dots]');
+  const yTicksWrap = velChart.querySelector<HTMLElement>('[data-wave-yticks]');
   const hitsWrap = velChart.querySelector<HTMLElement>('[data-wave-hits]');
+  const xAxisWrap = velChart.querySelector<HTMLElement>('[data-wave-xaxis]');
 
-  const smoothBezier = (pts: [number, number][]): string => {
+  const smoothBezier = (pts: [number, number][], minY: number, maxY: number): string => {
     if (!pts.length) return '';
-    if (pts.length === 1) return `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    if (pts.length === 1) return `M${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
+    const clamp = (v: number) => Math.max(minY, Math.min(maxY, v));
+    let d = `M${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
     for (let i = 0; i < pts.length - 1; i++) {
       const p0 = pts[Math.max(0, i - 1)];
       const p1 = pts[i];
       const p2 = pts[i + 1];
       const p3 = pts[Math.min(pts.length - 1, i + 2)];
       const c1x = p1[0] + (p2[0] - p0[0]) / 6;
-      const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c1y = clamp(p1[1] + (p2[1] - p0[1]) / 6);
       const c2x = p2[0] - (p3[0] - p1[0]) / 6;
-      const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-      d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+      const c2y = clamp(p2[1] - (p3[1] - p1[1]) / 6);
+      d += ` C${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${p2[0].toFixed(2)},${p2[1].toFixed(2)}`;
     }
     return d;
   };
@@ -52,10 +52,7 @@ if (velChart) {
     if (!item) return;
     const [date, val] = item;
     hitsWrap?.querySelectorAll<HTMLButtonElement>('.viz-wave-hit').forEach((b, i) => b.classList.toggle('is-active', i === idx));
-    dotsGroup?.querySelectorAll<SVGCircleElement>('.viz-wave-dot').forEach((c, i) => {
-      c.classList.toggle('is-active', i === idx);
-      c.setAttribute('r', i === idx ? '5.5' : '3.2');
-    });
+    xAxisWrap?.querySelectorAll<HTMLElement>('.viz-x-lbl').forEach((l, i) => l.classList.toggle('is-active', i === idx));
     if (roDate) roDate.textContent = date;
     if (roVal) roVal.textContent = val.toLocaleString('en-US');
     if (roAvg) roAvg.textContent = `${curAvg.toLocaleString('en-US')} / day`;
@@ -85,47 +82,39 @@ if (velChart) {
     curAvg = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 0;
     const maxRaw = Math.max(1, ...vals);
     const yCeil = Math.max(10, Math.ceil(maxRaw / 100) * 100);
-    const svgW = 680;
-    const svgH = 210;
-    const padL = 44;
-    const padR = 18;
-    const padT = 18;
-    const padB = 26;
-    const plotW = svgW - padL - padR;
-    const plotH = svgH - padT - padB;
+    const svgW = 1000;
+    const svgH = 200;
+    const nDays = Math.max(1, vals.length);
 
-    const toXY = (arr: number[]): [number, number][] =>
-      arr.map((n, i) => {
-        const x = arr.length <= 1 ? padL + plotW / 2 : padL + (i / (arr.length - 1)) * plotW;
-        const y = padT + plotH - (Math.min(n, yCeil) / yCeil) * plotH;
-        return [x, y];
-      });
-
-    const maVals = vals.map((_, i) => {
-      const s = vals.slice(Math.max(0, i - 2), i + 1);
-      return Math.round(s.reduce((a, b) => a + b, 0) / s.length);
+    const pts: [number, number][] = vals.map((n, i) => {
+      const x = ((i + 0.5) / nDays) * svgW;
+      const y = svgH - (Math.min(n, yCeil) / yCeil) * svgH;
+      return [x, y];
     });
 
-    const pts = toXY(vals);
-    const maPts = toXY(maVals);
-    const lp = smoothBezier(pts);
-    const mp = smoothBezier(maPts);
+    const lp = smoothBezier(pts, 2, svgH - 2);
     if (waveLine) waveLine.setAttribute('d', lp);
-    if (waveArea && pts.length) waveArea.setAttribute('d', `${lp} L${pts[pts.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`);
-    if (waveMaLine) waveMaLine.setAttribute('d', mp);
-    if (waveMaArea && maPts.length) waveMaArea.setAttribute('d', `${mp} L${maPts[maPts.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)} L${maPts[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`);
+    if (waveArea && pts.length) {
+      waveArea.setAttribute('d', `${lp} L${pts[pts.length - 1][0].toFixed(2)},${svgH} L${pts[0][0].toFixed(2)},${svgH} Z`);
+    }
+    if (yTicksWrap) {
+      yTicksWrap.innerHTML = [yCeil, Math.round(yCeil / 2), 0].map((v) => `<span>${v.toLocaleString('en-US')}</span>`).join('');
+    }
 
     const peakIdx = vals.reduce((best, n, i) => (n > vals[best] ? i : best), 0);
-    if (dotsGroup) {
-      dotsGroup.innerHTML = pts
-        .map(([x, y], i) => `<circle class="viz-wave-dot${i === peakIdx ? ' is-active' : ''}" data-dot-idx="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === peakIdx ? '5.5' : '3.2'}"/>`)
-        .join('');
-    }
     if (hitsWrap) {
       hitsWrap.innerHTML = curSlice
-        .map(([d, n], i) => `<button type="button" class="viz-wave-hit${i === peakIdx ? ' is-active' : ''}" role="listitem" data-vel-idx="${i}" data-date="${d}" data-val="${n}" aria-label="${d}: ${n} roles"><span class="viz-hit-stem" aria-hidden="true"></span><span class="viz-hit-day">${d.slice(5)}</span></button>`)
+        .map(([d, n], i) => {
+          const pctY = Math.max(0, Math.min(100, (Math.min(n, yCeil) / yCeil) * 100));
+          return `<button type="button" class="viz-wave-hit${i === peakIdx ? ' is-active' : ''}" role="listitem" data-vel-idx="${i}" data-date="${d}" data-val="${n}" aria-label="${d}: ${n} roles"><span class="viz-hit-stem" aria-hidden="true"></span><span class="viz-hit-dot" style="bottom:${pctY.toFixed(2)}%" aria-hidden="true"></span></button>`;
+        })
         .join('');
       bindHits();
+    }
+    if (xAxisWrap) {
+      xAxisWrap.innerHTML = curSlice
+        .map(([d], i) => `<span class="viz-x-lbl${i === peakIdx ? ' is-active' : ''}" data-x-idx="${i}">${d.slice(5)}</span>`)
+        .join('');
     }
     selectIndex(peakIdx);
   };

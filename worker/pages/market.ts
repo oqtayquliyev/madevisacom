@@ -4,49 +4,35 @@ import { countryName, countrySlug, guideByCode, newToday } from '../parts';
 import { marketSeoJsonLd } from '../seo';
 import { circleFlag } from '../../shared/flags';
 
-/** Convert [x,y] points into a smooth cubic Bezier SVG path (Catmull-Rom tension). */
-function smoothBezierPath(pts: [number, number][]): string {
+/** Monotone-clamped smooth cubic Bezier path so curves never overshoot Y bounds. */
+function smoothBezierPath(pts: [number, number][], minY: number, maxY: number): string {
   if (!pts.length) return '';
-  if (pts.length === 1) return `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  if (pts.length === 1) return `M${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
+  const clamp = (v: number) => Math.max(minY, Math.min(maxY, v));
+  let d = `M${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[Math.max(0, i - 1)];
     const p1 = pts[i];
     const p2 = pts[i + 1];
     const p3 = pts[Math.min(pts.length - 1, i + 2)];
     const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
-    const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const cp1y = clamp(p1[1] + (p2[1] - p0[1]) / 6);
     const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
-    const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
-    d += ` C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    const cp2y = clamp(p2[1] - (p3[1] - p1[1]) / 6);
+    d += ` C${cp1x.toFixed(2)},${cp1y.toFixed(2)} ${cp2x.toFixed(2)},${cp2y.toFixed(2)} ${p2[0].toFixed(2)},${p2[1].toFixed(2)}`;
   }
   return d;
 }
 
-/** Dual-ring luminous concentric SVG gauge inspired by high-craft glass analytics. */
-function dualConcentricRing(outerPct: number, innerPct: number, centerText: string): string {
-  const r1 = 44;
-  const r2 = 31;
-  const c1 = 2 * Math.PI * r1;
-  const c2 = 2 * Math.PI * r2;
-  const o1 = c1 * (1 - Math.max(4, Math.min(100, outerPct)) / 100);
-  const o2 = c2 * (1 - Math.max(4, Math.min(100, innerPct)) / 100);
-  return `<svg class="viz-dual-ring" width="114" height="114" viewBox="0 0 114 114" aria-hidden="true">
-    <defs>
-      <linearGradient id="ringOuterG" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#ffffff"/>
-        <stop offset="100%" stop-color="#7df9e4"/>
-      </linearGradient>
-      <linearGradient id="ringInnerG" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#bfdbfe"/>
-        <stop offset="100%" stop-color="#ffffff"/>
-      </linearGradient>
-    </defs>
-    <circle cx="57" cy="57" r="${r1}" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="8"/>
-    <circle cx="57" cy="57" r="${r1}" fill="none" stroke="url(#ringOuterG)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c1.toFixed(1)}" stroke-dashoffset="${o1.toFixed(1)}" transform="rotate(-90 57 57)"/>
-    <circle cx="57" cy="57" r="${r2}" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="6.5"/>
-    <circle cx="57" cy="57" r="${r2}" fill="none" stroke="url(#ringInnerG)" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="${c2.toFixed(1)}" stroke-dashoffset="${o2.toFixed(1)}" transform="rotate(-90 57 57)"/>
-    <text x="57" y="61" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">${esc(centerText)}</text>
+/** Crisp solid-stroke single donut ring (fixed 1:1 aspect ratio, clean high contrast). */
+function crispRing(pct: number, centerText: string): string {
+  const r = 42;
+  const c = 2 * Math.PI * r;
+  const offset = c * (1 - Math.max(4, Math.min(100, pct)) / 100);
+  return `<svg class="viz-crisp-ring" width="110" height="110" viewBox="0 0 110 110" aria-hidden="true">
+    <circle class="vcr-track" cx="55" cy="55" r="${r}" fill="none" stroke-width="9"/>
+    <circle class="vcr-val" cx="55" cy="55" r="${r}" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 55 55)"/>
+    <text class="vcr-txt" x="55" y="61" text-anchor="middle">${esc(centerText)}</text>
   </svg>`;
 }
 
@@ -75,47 +61,28 @@ export async function market(env: Env): Promise<Response> {
   // Daily velocity chart data (up to 14 days)
   const dayRows = [...s.perDay].slice(-14);
   const maxDayRaw = Math.max(1, ...dayRows.map(([, n]) => n));
-  // Nice rounded Y-axis ceiling
   const yCeiling = Math.max(10, Math.ceil(maxDayRaw / 100) * 100);
   const avgDay = dayRows.length ? Math.round(dayRows.reduce((acc, [, n]) => acc + n, 0) / dayRows.length) : 0;
   const peakRow = dayRows.reduce<[string, number]>((best, cur) => (cur[1] > best[1] ? cur : best), dayRows[0] ?? ['', 0]);
 
-  const svgW = 680;
-  const svgH = 210;
-  const padL = 44;
-  const padR = 18;
-  const padT = 18;
-  const padB = 26;
-  const plotW = svgW - padL - padR;
-  const plotH = svgH - padT - padB;
-
-  const toXY = (vals: number[]): [number, number][] =>
-    vals.map((n, i) => {
-      const x = vals.length <= 1 ? padL + plotW / 2 : padL + (i / (vals.length - 1)) * plotW;
-      const y = padT + plotH - (Math.min(n, yCeiling) / yCeiling) * plotH;
-      return [x, y];
-    });
-
-  // 3-day trailing average curve for luminous dual-wave chart aesthetic
+  // SVG plot area matches exact 0..1000 x 0..200 box (NO text/circles inside stretched SVG!)
+  const svgW = 1000;
+  const svgH = 200;
   const dayVals = dayRows.map(([, n]) => n);
-  const maVals = dayVals.map((_, i) => {
-    const start = Math.max(0, i - 2);
-    const slice = dayVals.slice(start, i + 1);
-    return Math.round(slice.reduce((a, b) => a + b, 0) / slice.length);
+  const nDays = Math.max(1, dayVals.length);
+
+  // Exact column-center X coordinate: ((i + 0.5) / N) * 100% — matches flex columns 1:1!
+  const pts: [number, number][] = dayVals.map((n, i) => {
+    const x = ((i + 0.5) / nDays) * svgW;
+    const y = svgH - (Math.min(n, yCeiling) / yCeiling) * svgH;
+    return [x, y];
   });
-
-  const pts = toXY(dayVals);
-  const maPts = toXY(maVals);
-  const mainPath = smoothBezierPath(pts);
-  const maPath = smoothBezierPath(maPts);
+  const mainPath = smoothBezierPath(pts, 2, svgH - 2);
   const areaPath = pts.length
-    ? `${mainPath} L${pts[pts.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`
-    : '';
-  const maAreaPath = maPts.length
-    ? `${maPath} L${maPts[maPts.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)} L${maPts[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`
+    ? `${mainPath} L${pts[pts.length - 1][0].toFixed(2)},${svgH} L${pts[0][0].toFixed(2)},${svgH} Z`
     : '';
 
-  const yTicks = [0, Math.round(yCeiling / 2), yCeiling];
+  const yTicks = [yCeiling, Math.round(yCeiling / 2), 0];
 
   const allCountries = s.byCountry.filter(([c]) => countryName.has(c));
   const topSixCountries = allCountries.slice(0, 6);
@@ -133,32 +100,32 @@ export async function market(env: Env): Promise<Response> {
   </div>
 </header>`;
 
-  // Row 1: Asymmetric 2-card Luminous Hero (Left: Gradient Pulse Tile, Right: Midnight Navy Top-6 Grouped Bars + Work Mode)
+  // Row 1: Calm solid architectural 2-card Bento (NO loud neon gradients, bigger crisp text)
   const heroBento = `<section class="viz-bento-top" aria-label="Market pulse overview">
-  <article class="viz-card viz-hero-grad mkt-pulse-card">
+  <article class="viz-card viz-surface mkt-pulse-card">
     <div class="mkt-pulse-top">
       <div>
-        <span class="viz-eyebrow">Live market snapshot · ${s.windowDays}d window</span>
+        <span class="viz-eyebrow-calm">Live market snapshot · ${s.windowDays} days</span>
         <div class="mkt-pulse-big">${fmt(s.total)}</div>
         <p class="mkt-pulse-sub">${fmt(s.companies)} employers hiring across ${allCountries.length} countries${s.updated ? ` · updated ${esc(ago(s.updated))}` : ''}</p>
       </div>
       <div class="mkt-pulse-ring">
-        ${dualConcentricRing(salaryPct, remotePct, `${salaryPct}%`)}
-        <span class="mkt-ring-cap">salary · remote</span>
+        ${crispRing(salaryPct, `${salaryPct}%`)}
+        <span class="mkt-ring-cap">Salary listed</span>
       </div>
     </div>
     <div class="mkt-pulse-metrics">
       <div class="mkt-pm">
         <span>Visa sponsorship stated</span>
-        <strong>${fmt(s.visa)} <em>${visaPct}%</em></strong>
+        <strong>${fmt(s.visa)} <em class="pm-em-green">${visaPct}%</em></strong>
       </div>
       <div class="mkt-pm">
         <span>Remote-eligible</span>
-        <strong>${fmt(s.remote)} <em>${remotePct}%</em></strong>
+        <strong>${fmt(s.remote)} <em class="pm-em-blue">${remotePct}%</em></strong>
       </div>
       <div class="mkt-pm">
         <span>Salary band published</span>
-        <strong>${fmt(s.salary)} <em>${salaryPct}%</em></strong>
+        <strong>${fmt(s.salary)} <em class="pm-em-ink">${salaryPct}%</em></strong>
       </div>
     </div>
   </article>
@@ -167,10 +134,10 @@ export async function market(env: Env): Promise<Response> {
     <div class="viz-navy-head">
       <div>
         <span class="viz-eyebrow-dark">Top hiring markets</span>
-        <h2 class="viz-navy-title">Demand vs visa sponsorship</h2>
+        <h2 class="viz-navy-title">Open roles vs visa sponsorship</h2>
       </div>
       <div class="viz-mini-leg">
-        <span><i class="vl-dot vl-cobalt"></i>Total</span>
+        <span><i class="vl-dot vl-cobalt"></i>Total roles</span>
         <span><i class="vl-dot vl-aqua"></i>Visa stated</span>
       </div>
     </div>
@@ -210,18 +177,14 @@ export async function market(env: Env): Promise<Response> {
   </article>
 </section>`;
 
-  // Row 2: Full-width Frosted Luminous Multi-Curve Velocity Area Chart (NO black boxes!)
+  // Row 2: Clean straight-line/curve chart with HTML Y-axis ticks & HTML round dots (zero text distortion!)
   const velocityPanel = `<section class="viz-card viz-glass mkt-vel-panel" data-vel-chart data-avg="${avgDay}" data-series='${esc(JSON.stringify(dayRows))}'>
   <div class="mkt-panel-head">
     <div>
       <h2 class="mkt-panel-title">Daily hiring velocity</h2>
-      <p class="mkt-panel-sub">New direct-employer roles indexed per day against the 3-day moving trend. Hover or tap any day to inspect.</p>
+      <p class="mkt-panel-sub">Fresh direct-employer roles added per day. Hover or tap any date to inspect.</p>
     </div>
     <div class="mkt-vel-head-r">
-      <div class="viz-curve-leg">
-        <span><i class="vl-line vl-line-cobalt"></i>Daily roles</span>
-        <span><i class="vl-line vl-line-aqua"></i>3-day trend</span>
-      </div>
       <div class="mkt-seg" role="group" aria-label="Chart range">
         <button type="button" class="mkt-seg-btn" data-vel-range="7">7D</button>
         <button type="button" class="mkt-seg-btn active" data-vel-range="14">14D</button>
@@ -248,50 +211,44 @@ export async function market(env: Env): Promise<Response> {
             <strong class="mkt-ro-v mkt-ro-delta" data-ro-delta>${avgDay ? `${peakRow[1] >= avgDay ? '+' : ''}${Math.round(((peakRow[1] - avgDay) / avgDay) * 100)}%` : '—'}</strong>
           </div>
         </div>
-        <div class="viz-wave-stage">
-          <svg class="viz-wave-svg" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none" aria-hidden="true" data-wave-svg>
-            <defs>
-              <linearGradient id="waveAreaCobalt" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#2563eb" stop-opacity="0.32"/>
-                <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.10"/>
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
-              </linearGradient>
-              <linearGradient id="waveAreaAqua" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.16"/>
-                <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.0"/>
-              </linearGradient>
-            </defs>
-            ${yTicks
-              .map((val) => {
-                const y = padT + plotH - (val / yCeiling) * plotH;
-                return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${svgW - padR}" y2="${y.toFixed(1)}" class="viz-grid-line"/>
-                <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="viz-axis-lbl">${fmt(val)}</text>`;
-              })
-              .join('')}
-            <path data-wave-ma-area d="${maAreaPath}" fill="url(#waveAreaAqua)"/>
-            <path data-wave-area d="${areaPath}" fill="url(#waveAreaCobalt)"/>
-            <path data-wave-ma-line d="${maPath}" fill="none" stroke="#14d4ba" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-            <path data-wave-line d="${mainPath}" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-            <g data-wave-dots>
-              ${pts
-                .map(
-                  ([x, y], i) =>
-                    `<circle class="viz-wave-dot${dayRows[i][0] === peakRow[0] ? ' is-active' : ''}" data-dot-idx="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dayRows[i][0] === peakRow[0] ? '5.5' : '3.2'}"/>`
-                )
+        <div class="viz-chart-shell">
+          <div class="viz-y-axis" aria-hidden="true" data-wave-yticks>
+            ${yTicks.map((v) => `<span>${fmt(v)}</span>`).join('')}
+          </div>
+          <div class="viz-chart-body">
+            <div class="viz-plot-area">
+              <div class="viz-h-grid" aria-hidden="true"><i></i><i></i><i></i></div>
+              <svg class="viz-wave-svg" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none" aria-hidden="true" data-wave-svg>
+                <defs>
+                  <linearGradient id="waveAreaClean" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2563eb" stop-opacity="0.16"/>
+                    <stop offset="100%" stop-color="#2563eb" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path data-wave-area d="${areaPath}" fill="url(#waveAreaClean)"/>
+                <path data-wave-line d="${mainPath}" fill="none" stroke="#2563eb" stroke-width="2.8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+              </svg>
+              <div class="viz-wave-hits" role="list" data-wave-hits>
+                ${dayRows
+                  .map(([d, n], idx) => {
+                    const isPeak = d === peakRow[0];
+                    const pctY = Math.max(0, Math.min(100, (Math.min(n, yCeiling) / yCeiling) * 100));
+                    return `<button type="button" class="viz-wave-hit${isPeak ? ' is-active' : ''}" role="listitem" data-vel-idx="${idx}" data-date="${esc(d)}" data-val="${n}" aria-label="${esc(d)}: ${fmt(n)} roles">
+                      <span class="viz-hit-stem" aria-hidden="true"></span>
+                      <span class="viz-hit-dot" style="bottom:${pctY.toFixed(2)}%" aria-hidden="true"></span>
+                    </button>`;
+                  })
+                  .join('')}
+              </div>
+            </div>
+            <div class="viz-x-axis" data-wave-xaxis>
+              ${dayRows
+                .map(([d], idx) => {
+                  const isPeak = d === peakRow[0];
+                  return `<span class="viz-x-lbl${isPeak ? ' is-active' : ''}" data-x-idx="${idx}">${esc(d.slice(5))}</span>`;
+                })
                 .join('')}
-            </g>
-          </svg>
-          <div class="viz-wave-hits" role="list" data-wave-hits>
-            ${dayRows
-              .map(([d, n], idx) => {
-                const isPeak = d === peakRow[0];
-                const shortDate = d.slice(5);
-                return `<button type="button" class="viz-wave-hit${isPeak ? ' is-active' : ''}" role="listitem" data-vel-idx="${idx}" data-date="${esc(d)}" data-val="${n}" aria-label="${esc(d)}: ${fmt(n)} roles">
-                  <span class="viz-hit-stem" aria-hidden="true"></span>
-                  <span class="viz-hit-day">${esc(shortDate)}</span>
-                </button>`;
-              })
-              .join('')}
+            </div>
           </div>
         </div>`
       : '<p class="empty">Daily hiring counts populate automatically after the next 15-minute sync.</p>'
@@ -338,7 +295,7 @@ export async function market(env: Env): Promise<Response> {
               return `<li class="mkt-m-row${idx >= 12 ? ' is-extra' : ''}" data-name="${esc(label.toLowerCase())}" data-total="${n}" data-visa="${v}" data-rate="${visaRate}">
                 <a class="mkt-m-link" href="/jobs/in/${countrySlug(c)}">
                   <span class="mkt-m-idx">${String(idx + 1).padStart(2, '0')}</span>
-                  <span class="mkt-m-country">${circleFlag(c, 28, label)}<strong>${esc(label)}</strong>${guide ? '<span class="mkt-m-guide">Visa guide</span>' : ''}</span>
+                  <span class="mkt-m-country">${circleFlag(c, 30, label)}<strong>${esc(label)}</strong>${guide ? '<span class="mkt-m-guide">Visa guide</span>' : ''}</span>
                   <span class="mkt-m-bar-cell">
                     <span class="mkt-dual-track">
                       <span class="mkt-dual-total" style="width:${totalPct}%">
