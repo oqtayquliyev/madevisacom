@@ -183,7 +183,7 @@ export function layout(p: Page): Response {
   const img = p.image ?? `${SITE}/og-logo.png`;
   const ld = (p.jsonLd ?? []).map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`).join('');
   const nav = NAV.map(
-    (n) => `<a class="nav-link${p.active === n.href ? ' on' : ''}" href="${n.href}"${p.active === n.href ? ' aria-current="page"' : ''}>${icon(n.icon, 21)}<span>${n.short}</span></a>`
+    (n) => `<a class="nav-link${p.active === n.href ? ' on' : ''}" href="${n.href}"${p.active === n.href ? ' aria-current="page"' : ''}>${icon(n.icon, 23)}<span>${n.short}</span></a>`
   ).join('');
   const mobileNav = NAV.map(
     (n, i) => `<a class="drawer-link${p.active === n.href ? ' on' : ''}" href="${n.href}" style="--i:${i}"${p.active === n.href ? ' aria-current="page"' : ''}><span class="drawer-ico">${icon(n.icon, 23)}</span><span class="drawer-text"><b>${n.short}</b><small>${esc(n.label)}</small></span><span class="drawer-chev" aria-hidden="true">→</span></a>`

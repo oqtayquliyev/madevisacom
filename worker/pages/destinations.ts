@@ -1,90 +1,228 @@
-import { dialog, esc, fmt, icon, layout } from '../html';
+import { esc, fmt, layout } from '../html';
 import { stats, type Env } from '../db';
 import { visaGuides, visaGuideBySlug, applicationStepsFor, documentsFor, REQUIREMENT_LABEL, ROUTE_KIND_LABEL } from '../../content/visa/index';
 import { countrySlug } from '../parts';
-import { artWorkVisas } from '../illustrations';
 import { circleFlag } from '../../shared/flags';
 import { slugify } from '../../shared/jobs';
 
 export async function destinations(env: Env): Promise<Response> {
   const s = await stats(env);
   const count = new Map(s.byCountry.map(([c, n, v]) => [c, [n, v]]));
-  const regions = new Map<string, typeof visaGuides>();
-  for (const g of visaGuides) (regions.get(g.region) ?? regions.set(g.region, []).get(g.region)!).push(g);
-
   const totalRoutes = visaGuides.reduce((acc, g) => acc + g.routes.length, 0);
-  const regionNav = [...regions.entries()]
-    .map(([region, list]) => `<a class="region-jump" href="#region-${slugify(region)}"><span>${esc(region)}</span><b>${list.length}</b></a>`)
-    .join('');
+  const regionList = [...new Set(visaGuides.map((g) => g.region))];
 
-  const sections = [...regions.entries()]
-    .map(([region, list]) => {
-      const cards = list
-        .map((g, idx) => {
-          const [n, v] = count.get(g.code) ?? [0, 0];
-          const primary = g.routes.find((r) => r.kind === 'work' && r.leadsToPR) ?? g.routes[0];
-          const prLabel = g.prYears === null ? 'PR varies' : g.prYears === 0 ? 'PR on arrival' : `PR ~${g.prYears} yrs`;
-          const citLabel = g.citizenshipYears === null ? '' : ` · Citizenship ~${g.citizenshipYears} yrs`;
-          return `<a class="dest-card tone-${idx % 6}" href="/destinations/${g.slug}">
-  <div class="dest-card-top">
-    <div class="dest-card-id">
-      ${circleFlag(g.code, 42, g.name)}
-      <div>
-        <h3 class="dest-card-name">${esc(g.name)}</h3>
-        <span class="dest-card-sub">${g.routes.length} routes · ${esc(prLabel)}${esc(citLabel)}</span>
-      </div>
-    </div>
-    <div class="dest-card-counts">
-      <strong class="dest-job-n">${fmt(n)}</strong>
-      <span>live jobs${v ? ` · ${fmt(v)} visa` : ''}</span>
-    </div>
-  </div>
-  <div class="dest-card-route">
-    <span class="dest-k">Primary work route</span>
-    <strong class="dest-v">${esc(primary?.name ?? 'Work permit')}</strong>
-  </div>
-  <div class="dest-card-foot">
-    <span>${g.schengen ? 'Schengen area' : esc(g.region)}${g.dualCitizenship === 'yes' ? ' · Dual citizenship allowed' : ''}</span>
-    <span class="dest-go">Open guide →</span>
-  </div>
-</a>`;
-        })
-        .join('');
+  // Build enriched country dataset for cards and timeline infographic
+  const enriched = visaGuides.map((g, idx) => {
+    const [jobs, visaJobs] = count.get(g.code) ?? [0, 0];
+    const primary = g.routes.find((r) => r.kind === 'work' && r.leadsToPR) ?? g.routes[0];
+    const prYearsNum = g.prYears === null ? 99 : g.prYears;
+    const citYearsNum = g.citizenshipYears === null ? 99 : g.citizenshipYears;
+    const prLabel = g.prYears === null ? 'Varies' : g.prYears === 0 ? 'On arrival' : `~${g.prYears} yrs`;
+    const citLabel = g.citizenshipYears === null ? 'Varies' : `~${g.citizenshipYears} yrs`;
+    const dualLabel = g.dualCitizenship === 'yes' ? 'Allowed' : g.dualCitizenship === 'limited' ? 'Limited' : 'No';
+    const routeNames = g.routes.map((r) => r.name).join(' ');
+    return { g, idx, jobs, visaJobs, primary, prYearsNum, citYearsNum, prLabel, citLabel, dualLabel, routeNames };
+  });
 
-      return `<section class="dest-region" id="region-${slugify(region)}">
-  <div class="dest-region-head">
-    <h2 class="dest-region-h">${esc(region)}</h2>
-    <span class="dest-region-n">${list.length} ${list.length === 1 ? 'country' : 'countries'}</span>
+  // Sort default grid by live jobs descending, then alphabetically
+  const sortedByJobs = [...enriched].sort((a, b) => b.jobs - a.jobs || a.g.name.localeCompare(b.g.name));
+
+  // Fastest PR/Citizenship timeline rows (countries with concrete numeric PR or citizenship)
+  const timelineRows = [...enriched]
+    .filter((x) => x.g.prYears !== null || x.g.citizenshipYears !== null)
+    .sort((a, b) => a.prYearsNum - b.prYearsNum || a.citYearsNum - b.citYearsNum)
+    .slice(0, 12);
+
+  const maxAxisYears = 10;
+  const pctPos = (yrs: number) => Math.max(0, Math.min(100, (Math.min(yrs, maxAxisYears) / maxAxisYears) * 100));
+
+  const fastestPr = [...enriched].filter((x) => x.g.prYears !== null).sort((a, b) => a.prYearsNum - b.prYearsNum)[0];
+  const topJobsCountry = sortedByJobs[0];
+  const dualCount = enriched.filter((x) => x.g.dualCitizenship === 'yes').length;
+
+  const header = `<header class="wv-head">
+  <div class="wv-head-copy">
+    <h1 class="mkt-h1">Work visas &amp; relocation routes</h1>
+    <p class="mkt-lead">Structured immigration guides verified against official government portals — compare work permits, permanent residence timelines, and live employer demand across ${visaGuides.length} countries.</p>
+    <div class="mkt-meta-strip">
+      <span><strong>${visaGuides.length}</strong> countries</span>
+      <span class="mkt-sep" aria-hidden="true">·</span>
+      <span><strong>${totalRoutes}</strong> official visa routes</span>
+      <span class="mkt-sep" aria-hidden="true">·</span>
+      <span><strong>${fmt(s.visa)}</strong> live visa-sponsored roles</span>
+    </div>
   </div>
-  <div class="dest-grid">${cards}</div>
+  <div class="mkt-head-actions">
+    <a class="mkt-btn-solid" href="/jobs/visa-sponsorship">Browse visa-sponsored jobs →</a>
+  </div>
+</header>`;
+
+  const highlights = `<section class="wv-insights-strip" aria-label="Mobility highlights">
+  <div class="wv-ins-card">
+    <span class="wv-ins-k">Fastest path to permanent residence</span>
+    <strong class="wv-ins-v">${fastestPr ? `${circleFlag(fastestPr.g.code, 26, fastestPr.g.name)}<span>${esc(fastestPr.g.name)} · ${esc(fastestPr.prLabel)}</span>` : '—'}</strong>
+    <span class="wv-ins-sub">${fastestPr ? esc(fastestPr.g.prNote) : ''}</span>
+  </div>
+  <div class="wv-ins-card">
+    <span class="wv-ins-k">Highest live international demand</span>
+    <strong class="wv-ins-v">${topJobsCountry ? `${circleFlag(topJobsCountry.g.code, 26, topJobsCountry.g.name)}<span>${esc(topJobsCountry.g.name)} · ${fmt(topJobsCountry.jobs)} roles</span>` : '—'}</strong>
+    <span class="wv-ins-sub">${topJobsCountry && topJobsCountry.visaJobs ? `${fmt(topJobsCountry.visaJobs)} listings explicitly state visa sponsorship` : 'Updated every 15 minutes from direct boards'}</span>
+  </div>
+  <div class="wv-ins-card">
+    <span class="wv-ins-k">Dual citizenship friendly</span>
+    <strong class="wv-ins-v"><span>${dualCount} of ${visaGuides.length} destinations</span></strong>
+    <span class="wv-ins-sub">Allow keeping your existing passport upon naturalization</span>
+  </div>
 </section>`;
-    })
-    .join('');
 
-  const hero = `<section class="page-hero dest-hub-hero">
-  <div class="page-hero-grid">
-    <div class="page-hero-copy">
-      <div class="hero-kicker-line">
-        <span>${visaGuides.length} countries</span><span aria-hidden="true">·</span>
-        <span>${totalRoutes} official visa routes</span><span aria-hidden="true">·</span>
-        <span>${fmt(s.visa)} live sponsored roles</span>
+  const timelineInfographic = `<section class="mkt-panel wv-timeline-panel" data-wv-timeline>
+  <div class="mkt-panel-head">
+    <div>
+      <h2 class="mkt-panel-title">Residency &amp; citizenship timeline comparator</h2>
+      <p class="mkt-panel-sub">Years of legal residence typically required for permanent residence (PR) and citizenship. Click any destination to open its full guide.</p>
+    </div>
+    <div class="wv-tl-controls">
+      <div class="wv-tl-legend">
+        <span><i class="wv-dot wv-dot-pr" aria-hidden="true"></i>Permanent residence</span>
+        <span><i class="wv-dot wv-dot-cit" aria-hidden="true"></i>Citizenship</span>
       </div>
-      <h1 class="page-hero-h1">Work visas &amp; relocation routes by country</h1>
-      <p class="page-hero-lead">Plain-English guides checked against government immigration portals: exact work permits, salary and employer requirements, time to permanent residence, and direct official links.</p>
-      <nav class="region-jump-bar" aria-label="Jump to region">${regionNav}</nav>
+      <div class="mkt-seg" role="group" aria-label="Sort timeline">
+        <button type="button" class="mkt-seg-btn active" data-tl-sort="pr">Fastest PR</button>
+        <button type="button" class="mkt-seg-btn" data-tl-sort="cit">Fastest citizenship</button>
+        <button type="button" class="mkt-seg-btn" data-tl-sort="jobs">Most jobs</button>
+      </div>
     </div>
-    <div class="page-hero-visual page-hero-art">
-      ${artWorkVisas()}
+  </div>
+  <div class="wv-tl-axis" aria-hidden="true">
+    <span>Destination</span>
+    <div class="wv-tl-ticks">
+      <span>0y</span><span>2y</span><span>4y</span><span>6y</span><span>8y</span><span>10y+</span>
     </div>
+    <span class="wv-tl-rhead">Milestones</span>
+  </div>
+  <ul class="wv-tl-list" data-tl-list>
+    ${timelineRows
+      .map((x) => {
+        const hasPr = x.g.prYears !== null;
+        const hasCit = x.g.citizenshipYears !== null;
+        const prP = hasPr ? pctPos(x.g.prYears!) : 0;
+        const citP = hasCit ? pctPos(x.g.citizenshipYears!) : prP;
+        const barLeft = hasPr && hasCit ? Math.min(prP, citP) : 0;
+        const barWidth = hasPr && hasCit ? Math.max(2, Math.abs(citP - prP)) : hasPr ? prP : citP;
+        return `<li class="wv-tl-row" data-pr="${x.prYearsNum}" data-cit="${x.citYearsNum}" data-jobs="${x.jobs}">
+          <a class="wv-tl-link" href="/destinations/${x.g.slug}">
+            <span class="wv-tl-country">${circleFlag(x.g.code, 26, x.g.name)}<strong>${esc(x.g.name)}</strong></span>
+            <span class="wv-tl-track" aria-hidden="true">
+              <span class="wv-tl-grid"><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="wv-tl-span" style="left:${barLeft.toFixed(1)}%;width:${barWidth.toFixed(1)}%"></span>
+              ${hasPr ? `<span class="wv-tl-node wv-tl-node-pr" style="left:${prP.toFixed(1)}%"></span>` : ''}
+              ${hasCit ? `<span class="wv-tl-node wv-tl-node-cit" style="left:${citP.toFixed(1)}%"></span>` : ''}
+            </span>
+            <span class="wv-tl-meta">
+              <b class="wv-tl-pr-t">PR ${esc(x.prLabel)}</b>
+              <span class="wv-tl-cit-t">Cit ${esc(x.citLabel)}</span>
+            </span>
+          </a>
+        </li>`;
+      })
+      .join('')}
+  </ul>
+</section>`;
+
+  const explorerToolbar = `<section class="wv-explorer" data-wv-explorer>
+  <div class="wv-toolbar">
+    <div class="wv-toolbar-top">
+      <div class="mkt-search-box wv-search-box">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+        <input type="search" placeholder="Search country or visa (e.g. Germany, Blue Card, Skilled Worker)…" aria-label="Search countries and work visas" data-wv-search>
+      </div>
+      <div class="wv-sort-group" role="group" aria-label="Sort destinations">
+        <button type="button" class="mkt-seg-btn active" data-wv-sort="jobs">Most jobs</button>
+        <button type="button" class="mkt-seg-btn" data-wv-sort="pr">Fastest PR</button>
+        <button type="button" class="mkt-seg-btn" data-wv-sort="name">A–Z</button>
+      </div>
+    </div>
+    <div class="wv-toolbar-bottom">
+      <div class="wv-region-tabs" role="group" aria-label="Filter by region">
+        <button type="button" class="wv-tab active" data-wv-region="all">All regions <b>${visaGuides.length}</b></button>
+        ${regionList
+          .map((reg) => {
+            const cnt = visaGuides.filter((g) => g.region === reg).length;
+            return `<button type="button" class="wv-tab" data-wv-region="${esc(slugify(reg))}">${esc(reg)} <b>${cnt}</b></button>`;
+          })
+          .join('')}
+      </div>
+      <div class="wv-toggles" role="group" aria-label="Quick mobility filters">
+        <button type="button" class="wv-toggle" data-wv-flag="fastpr">Fast PR (≤ 3 yrs)</button>
+        <button type="button" class="wv-toggle" data-wv-flag="dual">Dual citizenship</button>
+        <button type="button" class="wv-toggle" data-wv-flag="schengen">Schengen</button>
+      </div>
+    </div>
+    <div class="wv-count-row">
+      <span data-wv-status>Showing <strong>${visaGuides.length}</strong> of ${visaGuides.length} destinations</span>
+      <button type="button" class="wv-reset-btn" data-wv-reset hidden>Reset filters</button>
+    </div>
+  </div>
+
+  <div class="wv-grid" data-wv-grid>
+    ${sortedByJobs
+      .map((x) => {
+        const hay = `${x.g.name} ${x.g.region} ${x.routeNames} ${x.g.languages} ${x.g.currency}`.toLowerCase();
+        return `<a class="wv-card" href="/destinations/${x.g.slug}"
+          data-hay="${esc(hay)}"
+          data-region="${esc(slugify(x.g.region))}"
+          data-jobs="${x.jobs}"
+          data-pr="${x.prYearsNum}"
+          data-name="${esc(x.g.name.toLowerCase())}"
+          data-fastpr="${x.prYearsNum <= 3 ? '1' : '0'}"
+          data-dual="${x.g.dualCitizenship === 'yes' ? '1' : '0'}"
+          data-schengen="${x.g.schengen ? '1' : '0'}">
+          <div class="wv-card-top">
+            <div class="wv-card-id">
+              ${circleFlag(x.g.code, 46, x.g.name)}
+              <div>
+                <h3 class="wv-card-name">${esc(x.g.name)}</h3>
+                <span class="wv-card-region">${esc(x.g.region)}${x.g.schengen ? ' · Schengen' : ''}</span>
+              </div>
+            </div>
+            <div class="wv-card-demand">
+              <strong>${fmt(x.jobs)}</strong>
+              <span>${x.visaJobs ? `${fmt(x.visaJobs)} visa` : 'live jobs'}</span>
+            </div>
+          </div>
+
+          <div class="wv-card-primary">
+            <span class="wv-card-k">Primary work route</span>
+            <strong class="wv-card-route">${esc(x.primary?.name ?? 'Work permit')}</strong>
+          </div>
+
+          <div class="wv-card-metrics">
+            <div><span>PR</span><b>${esc(x.prLabel)}</b></div>
+            <div><span>Citizenship</span><b>${esc(x.citLabel)}</b></div>
+            <div><span>Dual cit.</span><b>${esc(x.dualLabel)}</b></div>
+          </div>
+
+          <div class="wv-card-foot">
+            <span>${x.g.routes.length} official routes</span>
+            <span class="wv-card-go">Open guide →</span>
+          </div>
+        </a>`;
+      })
+      .join('')}
+  </div>
+  <div class="wv-empty" data-wv-empty hidden>
+    <p>No destinations match those filters.</p>
+    <button type="button" class="mkt-btn-ghost" data-wv-reset>Show all ${visaGuides.length} countries</button>
   </div>
 </section>`;
 
   return layout({
-    title: 'Work visas by country — routes, requirements and official links | MadeVisa',
-    description: `Work visa and residence routes for ${visaGuides.length} countries — Germany, the Netherlands, the UK, Canada, the US and more: requirements, fees, time to permanent residence and official sources.`,
+    title: 'Work visas by country — routes, timelines and official links | MadeVisa',
+    description: `Compare work visa routes, time to permanent residence and citizenship across ${visaGuides.length} countries — Germany, the Netherlands, the UK, Canada, the US and more.`,
     path: '/destinations',
     active: '/destinations',
-    body: `${hero}<div class="dest-hub-body">${sections}</div>`,
+    scripts: ['/js/explore.js'],
+    body: `<div class="wv-page">${header}${highlights}${timelineInfographic}${explorerToolbar}</div>`,
   });
 }
 
@@ -95,9 +233,12 @@ export async function destination(env: Env, slug: string): Promise<Response | nu
   const c = s.byCountry.find((x) => x[0] === g.code);
   const totalJobs = c?.[1] ?? 0;
   const visaJobs = c?.[2] ?? 0;
-  const prText = g.prYears === null ? 'No fixed period' : g.prYears === 0 ? 'On arrival (select)' : `~${g.prYears} years`;
-  const citText = g.citizenshipYears === null ? 'No fixed period' : `~${g.citizenshipYears} years`;
+  const prText = g.prYears === null ? 'Varies by route' : g.prYears === 0 ? 'On arrival (select)' : `~${g.prYears} years`;
+  const citText = g.citizenshipYears === null ? 'Varies by route' : `~${g.citizenshipYears} years`;
   const dualText = g.dualCitizenship === 'yes' ? 'Allowed' : g.dualCitizenship === 'limited' ? 'Limited' : 'Not allowed';
+  const primaryRoute = g.routes.find((r) => r.kind === 'work' && r.leadsToPR) ?? g.routes[0];
+
+  const routeKinds = [...new Set(g.routes.map((r) => r.kind))];
 
   const crumbs = `<nav class="job-crumbs" aria-label="Breadcrumb">
   <a href="/destinations">← All work visa guides</a>
@@ -107,86 +248,140 @@ export async function destination(env: Env, slug: string): Promise<Response | nu
   <span>${esc(g.name)}</span>
 </nav>`;
 
-  const detailHero = `<section class="dest-detail-hero">
-  <div class="ddh-top">
-    <div class="ddh-id">
-      ${circleFlag(g.code, 60, g.name)}
-      <div>
-        <span class="ddh-kicker">${esc(g.region)} · Checked ${esc(g.reviewed)}</span>
-        <h1 class="page-hero-h1 ddh-title">Working in ${esc(g.name)}: visas &amp; routes</h1>
-        <p class="page-hero-lead">${esc(g.blurb)}</p>
+  const detailHero = `<section class="wv-detail-hero">
+  <div class="wv-dh-top">
+    <div class="wv-dh-id">
+      ${circleFlag(g.code, 64, g.name)}
+      <div class="wv-dh-copy">
+        <span class="wv-dh-kicker">${esc(g.region)} · Verified ${esc(g.reviewed)}</span>
+        <h1 class="wv-dh-title">Working in ${esc(g.name)}: visas &amp; routes</h1>
+        <p class="wv-dh-lead">${esc(g.blurb)}</p>
       </div>
     </div>
-    <div class="ddh-actions">
-      <a class="jc-pill-btn ddh-cta" href="/jobs/in/${countrySlug(g.code)}">See ${fmt(totalJobs)} live jobs</a>
-      ${visaJobs ? `<a class="btn" href="/jobs/in/${countrySlug(g.code)}?visa=1">${fmt(visaJobs)} visa-sponsored</a>` : ''}
+    <div class="wv-dh-actions">
+      ${visaJobs ? `<a class="mkt-btn-ghost" href="/jobs/in/${countrySlug(g.code)}?visa=1">${fmt(visaJobs)} visa-sponsored</a>` : ''}
+      <a class="mkt-btn-solid" href="/jobs/in/${countrySlug(g.code)}">See ${fmt(totalJobs)} live jobs →</a>
     </div>
   </div>
-  <div class="kpi-strip ddh-kpis">
-    <div class="kpi-card"><span class="kpi-label">Permanent residence</span><strong class="kpi-num">${esc(prText)}</strong><span class="kpi-sub">${esc(g.prNote)}</span></div>
-    <div class="kpi-card"><span class="kpi-label">Citizenship</span><strong class="kpi-num">${esc(citText)}</strong><span class="kpi-sub">${esc(g.citizenshipNote)}</span></div>
-    <div class="kpi-card"><span class="kpi-label">Dual citizenship</span><strong class="kpi-num">${esc(dualText)}</strong><span class="kpi-sub">Languages: ${esc(g.languages)}</span></div>
-    <div class="kpi-card"><span class="kpi-label">Region &amp; Currency</span><strong class="kpi-num">${esc(g.currency)}</strong><span class="kpi-sub">Schengen: ${g.schengen ? 'Yes' : 'No'} · EU free movement: ${g.freeMovement ? 'Yes' : 'No'}</span></div>
+
+  <div class="wv-roadmap" aria-label="Relocation milestones">
+    <div class="wv-rm-step">
+      <span class="wv-rm-num">01</span>
+      <span class="wv-rm-k">Primary work permit</span>
+      <strong class="wv-rm-v">${esc(primaryRoute?.name ?? 'Work permit')}</strong>
+      <span class="wv-rm-sub">${esc(primaryRoute?.validity ?? 'Employer-tied permit')}</span>
+    </div>
+    <div class="wv-rm-step">
+      <span class="wv-rm-num">02</span>
+      <span class="wv-rm-k">Permanent residence</span>
+      <strong class="wv-rm-v">${esc(prText)}</strong>
+      <span class="wv-rm-sub">${esc(g.prNote)}</span>
+    </div>
+    <div class="wv-rm-step">
+      <span class="wv-rm-num">03</span>
+      <span class="wv-rm-k">Citizenship</span>
+      <strong class="wv-rm-v">${esc(citText)}</strong>
+      <span class="wv-rm-sub">${esc(g.citizenshipNote)}</span>
+    </div>
+    <div class="wv-rm-step">
+      <span class="wv-rm-num">04</span>
+      <span class="wv-rm-k">Dual citizenship &amp; zone</span>
+      <strong class="wv-rm-v">${esc(dualText)} · ${esc(g.currency)}</strong>
+      <span class="wv-rm-sub">Schengen: ${g.schengen ? 'Yes' : 'No'} · ${esc(g.languages)}</span>
+    </div>
   </div>
 </section>`;
 
   const routes = g.routes
     .map((r, i) => {
       const num = String(i + 1).padStart(2, '0');
-      return `<article class="route-card">
-  <div class="rc-head">
-    <div class="rc-title-wrap">
-      <span class="rc-num">${num}</span>
+      return `<article class="wv-route-card" data-route-kind="${esc(r.kind)}">
+  <div class="wv-rc-head">
+    <div class="wv-rc-title-wrap">
+      <span class="wv-rc-num">${num}</span>
       <div>
-        <h3 class="rc-title">${esc(r.name)}</h3>
-        <span class="rc-meta">${esc(ROUTE_KIND_LABEL[r.kind] ?? r.kind)}${r.leadsToPR ? ' · Leads to permanent residence' : ''}</span>
+        <h3 class="wv-rc-title">${esc(r.name)}</h3>
+        <span class="wv-rc-meta">${esc(ROUTE_KIND_LABEL[r.kind] ?? r.kind)}${r.leadsToPR ? ' · Path to permanent residence' : ''}</span>
       </div>
     </div>
-    <div class="rc-facts">
-      <div class="rc-fact"><span>Valid for</span><b>${esc(r.validity)}</b></div>
-      ${r.fee ? `<div class="rc-fact"><span>Official fee</span><b>${esc(r.fee)}</b></div>` : ''}
+    <div class="wv-rc-facts">
+      <div class="wv-rc-fact"><span>Validity</span><b>${esc(r.validity)}</b></div>
+      ${r.fee ? `<div class="wv-rc-fact"><span>Official fee</span><b>${esc(r.fee)}</b></div>` : ''}
     </div>
   </div>
-  <p class="rc-summary">${esc(r.summary)}</p>
-  ${r.requires.length ? `<div class="rc-reqs"><span class="rc-k">What it asks for</span><ul class="checks">${r.requires.map((q) => `<li>${esc(REQUIREMENT_LABEL[q] ?? q)}</li>`).join('')}</ul></div>` : ''}
-  ${r.note ? `<p class="small">${esc(r.note)}</p>` : ''}
-  ${r.employer ? `<details class="rc-emp"><summary>What the employer has to do</summary><ol>${r.employer.steps.map((st) => `<li>${esc(st.text)}${st.effort ? ` <span class="small">(${esc(st.effort)})</span>` : ''}</li>`).join('')}</ol><p class="small">${esc(r.employer.timeline)}</p>${r.employer.employerCosts ? `<p class="small">${esc(r.employer.employerCosts)}</p>` : ''}</details>` : ''}
-  <div class="rc-foot">
+  <p class="wv-rc-summary">${esc(r.summary)}</p>
+  ${r.requires.length ? `<div class="wv-rc-reqs"><span class="wv-rc-k">Key requirements</span><ul class="checks">${r.requires.map((q) => `<li>${esc(REQUIREMENT_LABEL[q] ?? q)}</li>`).join('')}</ul></div>` : ''}
+  ${r.note ? `<p class="wv-rc-note">${esc(r.note)}</p>` : ''}
+  ${r.employer ? `<details class="rc-emp"><summary>Employer obligations &amp; sponsorship timeline</summary><ol>${r.employer.steps.map((st) => `<li>${esc(st.text)}${st.effort ? ` <span class="small">(${esc(st.effort)})</span>` : ''}</li>`).join('')}</ol><p class="small">${esc(r.employer.timeline)}</p>${r.employer.employerCosts ? `<p class="small">${esc(r.employer.employerCosts)}</p>` : ''}</details>` : ''}
+  <div class="wv-rc-foot">
     <a class="rc-portal-link" href="${esc(r.url)}" target="_blank" rel="noopener">Official government portal ↗</a>
   </div>
 </article>`;
     })
     .join('');
 
-  const steps = `<ol class="steps">${applicationStepsFor(g).map((st) => `<li><b>${esc(st.title)}</b><br>${esc(st.detail)}</li>`).join('')}</ol>`;
-  const docs = `<ul class="checks">${documentsFor(g).map((d) => `<li>${esc(d)}</li>`).join('')}</ul>`;
-  const links = `<ul class="tree">${g.officialLinks.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`).join('')}</ul>`;
+  const routeFilterBar =
+    routeKinds.length > 1
+      ? `<div class="wv-route-tabs" role="group" aria-label="Filter routes by category" data-route-tabs>
+          <button type="button" class="wv-tab active" data-route-filter="all">All routes <b>${g.routes.length}</b></button>
+          ${routeKinds
+            .map((k) => {
+              const n = g.routes.filter((r) => r.kind === k).length;
+              return `<button type="button" class="wv-tab" data-route-filter="${esc(k)}">${esc(ROUTE_KIND_LABEL[k] ?? k)} <b>${n}</b></button>`;
+            })
+            .join('')}
+        </div>`
+      : '';
 
-  const body = `${crumbs}${detailHero}
-<section class="dest-section">
-  <div class="dest-note-box">
-    <h2 class="sec-h">${icon('info')} When do you need a visa?</h2>
+  const steps = `<ol class="wv-steps">${applicationStepsFor(g)
+    .map((st, idx) => `<li><span class="wv-step-n">${String(idx + 1).padStart(2, '0')}</span><div><b>${esc(st.title)}</b><p>${esc(st.detail)}</p></div></li>`)
+    .join('')}</ol>`;
+  const docs = `<ul class="checks wv-doc-list">${documentsFor(g).map((d) => `<li>${esc(d)}</li>`).join('')}</ul>`;
+  const links = `<ul class="wv-portal-list">${g.officialLinks
+    .map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener"><span>${esc(l.label)}</span><span aria-hidden="true">↗</span></a></li>`)
+    .join('')}</ul>`;
+
+  const body = `<div class="wv-page wv-detail-page">
+  ${crumbs}
+  ${detailHero}
+  <section class="wv-entry-note">
+    <h2>When do you need a work visa?</h2>
     <p>${esc(g.shortStay)}</p>
-  </div>
-</section>
-<section class="dest-section">
-  <div class="dest-region-head">
-    <h2 class="dest-region-h">Work &amp; residence routes</h2>
-    <span class="dest-region-n">${g.routes.length} routes</span>
-  </div>
-  <div class="route-grid">${routes}</div>
-</section>
-<section class="dest-two-col">
-  <div class="dest-panel"><h2 class="sec-h">${icon('doc')} How to apply</h2>${steps}</div>
-  <div class="dest-panel"><h2 class="sec-h">${icon('folder')} Documents you’ll usually need</h2>${docs}<h2 class="sec-h">${icon('globe')} Official sources</h2>${links}</div>
-</section>
-<div class="dest-disclaimer">${dialog('Rules change', 'warn', `<p>This guide is general information checked against official portals on ${esc(g.reviewed)}. Always confirm current salary thresholds and fees on the official site or with a licensed adviser before applying.</p>`)}</div>`;
+  </section>
+  <section class="wv-routes-section" data-wv-routes>
+    <div class="wv-sec-head">
+      <div>
+        <h2 class="mkt-panel-title">Work &amp; residence routes</h2>
+        <p class="mkt-panel-sub">Compare eligibility, validity periods, official fees, and employer steps.</p>
+      </div>
+      ${routeFilterBar}
+    </div>
+    <div class="wv-route-grid" data-route-grid>${routes}</div>
+  </section>
+  <section class="wv-guide-split">
+    <div class="mkt-panel">
+      <h2 class="mkt-panel-title">How the application works</h2>
+      <p class="mkt-panel-sub">Typical end-to-end sequence from job offer to arrival.</p>
+      ${steps}
+    </div>
+    <div class="mkt-panel">
+      <h2 class="mkt-panel-title">Documents you’ll usually need</h2>
+      <p class="mkt-panel-sub">Standard supporting evidence requested by immigration authorities.</p>
+      ${docs}
+      <div class="wv-split-div"></div>
+      <h3 class="wv-sub-h">Official government portals</h3>
+      ${links}
+    </div>
+  </section>
+  <p class="mkt-footnote">Checked against official portals on ${esc(g.reviewed)}. Immigration fees and salary thresholds change periodically — always verify on the official government site before applying.</p>
+</div>`;
 
   return layout({
     title: `${g.name} work visa — routes, requirements and time to PR | MadeVisa`,
     description: `How to work in ${g.name}: ${g.routes.map((r) => r.name).slice(0, 4).join(', ')}. Requirements, fees, documents, time to permanent residence and official links.`,
     path: `/destinations/${g.slug}`,
     active: '/destinations',
+    scripts: ['/js/explore.js'],
     body,
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'Article', headline: `Working in ${g.name}: visas and routes`, dateModified: `${g.reviewed}-01`, author: { '@type': 'Organization', name: 'MadeVisa' } }],
   });

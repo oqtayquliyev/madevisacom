@@ -9,7 +9,7 @@ writeFileSync('worker/build-id.ts', `export const BUILD = '${id}';\n`);
 mkdirSync('public/js/pdfjs', { recursive: true });
 await Promise.all([
   build({
-    entryPoints: { ui: 'client/ui.ts', board: 'client/board.ts', cv: 'client/cv.ts' },
+    entryPoints: { ui: 'client/ui.ts', board: 'client/board.ts', cv: 'client/cv.ts', explore: 'client/explore.ts' },
     outdir: 'public/js',
     bundle: true,
     minify: true,

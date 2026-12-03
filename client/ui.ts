@@ -17,6 +17,29 @@ function syncThemeMeta() {
 syncThemeMeta();
 
 // ---------------------------------------------------------------------------
+// Sticky Navbar Mirror-Blur Glass State on Scroll
+// ---------------------------------------------------------------------------
+const siteHead = document.querySelector<HTMLElement>('.site-head');
+if (siteHead) {
+  let scrollTick = false;
+  const syncHeadScroll = () => {
+    scrollTick = false;
+    siteHead.classList.toggle('is-scrolled', window.scrollY > 10);
+  };
+  syncHeadScroll();
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!scrollTick) {
+        scrollTick = true;
+        requestAnimationFrame(syncHeadScroll);
+      }
+    },
+    { passive: true }
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Mobile Hamburger Drawer
 // ---------------------------------------------------------------------------
 const navToggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
