@@ -237,14 +237,13 @@ b, strong { color: var(--ink); font-weight: 700; }
   position: sticky;
   top: 0;
   z-index: 50;
-  padding: 12px clamp(16px, 3vw, 36px);
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  padding: 11px clamp(16px, 3vw, 36px);
+  background: var(--bg-base);
   border-bottom: 1px solid var(--divider);
+  transform: translateZ(0);
 }
 html[data-theme='dark'] .site-head {
-  background: rgba(0, 0, 0, 0.96);
+  background: var(--bg-base);
   border-bottom-color: var(--divider);
 }
 .head-inner {
@@ -574,7 +573,7 @@ html[data-theme='dark'] .drawer-link.on {
   width: 100%;
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: 28px clamp(16px, 3vw, 36px) 24px;
+  padding: 20px clamp(16px, 3vw, 36px) 28px;
 }
 
 /* ------------------------------------------------------------------ 4px Curved-Rectangle Boxes (Borderless at Rest, Crisp Outline on Hover) */
@@ -671,20 +670,113 @@ h1.box-h {
 .xp-side .box-h, .xp-side .xp-pane-h { padding: 16px 22px 13px; font-size: 18px; }
 .xp-side .box-b, .xp-side .xp-pane-b { padding: 18px 22px 20px; }
 
-/* ------------------------------------------------------------------ Hero Search Card */
+/* ------------------------------------------------------------------ Direct-to-Jobs Homepage Stream */
+.board-direct {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.board-direct-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 24px;
+  flex-wrap: wrap;
+}
+.board-direct-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.board-direct-h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.35vw, 31px);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+.board-direct-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 14.5px;
+  color: var(--ink-muted);
+}
+.board-newest-label {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.board-sub-dot {
+  opacity: 0.4;
+  font-weight: 700;
+}
+.board-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.board-legend .tag-new {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+.board-updated {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+.board-direct-stat {
+  flex: none;
+}
+.board-direct-stat .new24 {
+  background: var(--surface);
+}
+.board-direct-controls {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.board-company-chip {
+  margin: 2px 0 0;
+}
+.board-direct-list {
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .board-direct { gap: 14px; }
+  .board-direct-head { align-items: flex-start; gap: 10px; }
+  .board-direct-h1 { font-size: 21px; }
+  .board-upd-dot, .board-updated { display: none; }
+}
+
+/* ------------------------------------------------------------------ Hero Search Card (secondary presets) */
 .search-hero {
   position: relative;
   z-index: 20;
   background: var(--surface);
   border: 1.5px solid transparent;
   border-radius: var(--r-card);
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 .search-hero .hero-top-stat {
-  padding: 26px 28px 0;
+  padding: 24px 26px 0;
 }
 .search-hero .box-h {
-  padding: 16px 28px 0;
+  padding: 14px 26px 0;
   border-bottom: 0;
   background: none;
   font-size: var(--t-page);
@@ -692,7 +784,7 @@ h1.box-h {
   line-height: 1.15;
   letter-spacing: -0.035em;
 }
-.search-hero .box-b { padding: 12px 28px 28px; }
+.search-hero .box-b { padding: 12px 26px 24px; }
 
 .hero-top-stat {
   display: flex;
@@ -704,10 +796,10 @@ h1.box-h {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 .hero-sub {
-  margin: 0 0 22px;
+  margin: 0 0 20px;
   font-size: 16px;
   color: var(--ink-muted);
   max-width: 72ch;
@@ -796,20 +888,10 @@ html[data-theme='dark'] .new24-n {
 }
 .market .new24 { margin: 4px 0 12px; }
 
-/* Instant Search Bar Grid — uniform 64px height + walking light-bulb gradient outline */
-@property --mv-beam {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-@keyframes mv-beam-walk {
-  from { --mv-beam: 0deg; }
-  to { --mv-beam: 360deg; }
-}
-@keyframes mv-search-wave {
-  0% { background-position: 0% 50%, 0% 50%; }
-  50% { background-position: 0% 50%, 100% 50%; }
-  100% { background-position: 0% 50%, 0% 50%; }
+/* Instant Search Bar Grid — uniform 56px height + GPU-composited walking light outline (zero software blur repaint) */
+@keyframes mv-beam-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
 }
 .search-big {
   display: grid;
@@ -824,64 +906,61 @@ html[data-theme='dark'] .new24-n {
   min-width: 0;
 }
 .input-wrap.search-wave {
-  height: 64px;
-  min-height: 64px;
+  height: 56px;
+  min-height: 56px;
   border-radius: 4px;
-  border: 2.25px solid transparent;
-  background:
-    linear-gradient(var(--surface-input), var(--surface-input)) padding-box,
-    conic-gradient(
-      from var(--mv-beam),
-      rgba(0, 200, 255, 0.24) 0deg,
-      rgba(37, 99, 235, 0.26) 90deg,
-      rgba(124, 58, 237, 0.26) 180deg,
-      rgba(0, 200, 255, 0.55) 268deg,
-      #00c8ff 294deg,
-      #2563eb 314deg,
-      #7c3aed 330deg,
-      #ec4899 342deg,
-      #ff4757 350deg,
-      #ffffff 355deg,
-      #00d6a3 360deg
-    ) border-box;
-  animation: mv-beam-walk 3.8s linear infinite;
-  transition: transform 180ms var(--ease);
+  overflow: hidden;
+  isolation: isolate;
+  contain: layout style paint;
+  background: var(--surface-input);
 }
 .input-wrap.search-wave::before {
   content: '';
   position: absolute;
-  inset: -4px;
-  border-radius: 6px;
+  top: 50%;
+  left: 50%;
+  width: 1400px;
+  height: 1400px;
   background: conic-gradient(
-    from var(--mv-beam),
-    transparent 0deg,
-    transparent 245deg,
-    rgba(0, 200, 255, 0.36) 288deg,
-    rgba(124, 58, 237, 0.42) 318deg,
-    rgba(236, 72, 153, 0.48) 338deg,
-    rgba(255, 255, 255, 0.92) 354deg,
-    rgba(0, 214, 163, 0.42) 360deg
+    rgba(0, 200, 255, 0.20) 0deg,
+    rgba(37, 99, 235, 0.22) 120deg,
+    rgba(124, 58, 237, 0.24) 220deg,
+    #00c8ff 286deg,
+    #2563eb 312deg,
+    #7c3aed 330deg,
+    #ec4899 344deg,
+    #ff4757 352deg,
+    #ffffff 356deg,
+    #00d6a3 360deg
   );
-  filter: blur(10px);
-  opacity: 0.72;
-  z-index: -1;
+  animation: mv-beam-spin 4.2s linear infinite;
+  will-change: transform;
+  z-index: 0;
   pointer-events: none;
-  animation: mv-beam-walk 3.8s linear infinite;
-  transition: opacity 200ms var(--ease), filter 200ms var(--ease);
 }
-.input-wrap.search-wave:focus-within::before {
-  opacity: 1 !important;
-  filter: blur(13px);
+.input-wrap.search-wave::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 2px;
+  background: var(--surface-input);
+  z-index: 1;
+  pointer-events: none;
+}
+.input-wrap.search-wave:focus-within::after {
+  background: var(--surface-hover);
 }
 .input-wrap.search-wave input[type='search'] {
+  position: relative;
+  z-index: 2;
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
   height: 100%;
   min-height: 0;
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 500;
-  padding: 0 22px 0 54px;
+  padding: 0 20px 0 48px;
 }
 .input-wrap.search-wave input[type='search']:hover,
 .input-wrap.search-wave input[type='search']:focus {
@@ -891,66 +970,44 @@ html[data-theme='dark'] .new24-n {
 }
 .input-wrap .input-ico {
   position: absolute;
-  left: 20px;
+  left: 17px;
   pointer-events: none;
   display: inline-flex;
   align-items: center;
   color: var(--ink);
-  z-index: 1;
+  z-index: 3;
 }
 .input-wrap input[type='search'] {
   width: 100%;
-  padding-left: 54px;
+  padding-left: 48px;
 }
 .search-big .glass-select {
-  height: 64px;
-  min-height: 64px;
+  height: 56px;
+  min-height: 56px;
 }
 .search-big input[type='search'],
 .search-big select:not(.sr-only) {
-  min-height: 64px;
+  min-height: 56px;
   font-size: 15px;
   border-radius: 4px;
 }
 .search-big .glass-select-btn,
 .search-big .glass-select-compact .glass-select-btn {
-  height: 64px !important;
-  min-height: 64px !important;
+  height: 56px !important;
+  min-height: 56px !important;
   padding: 0 14px 0 16px !important;
   font-size: 14.5px !important;
   border-radius: 4px;
   border: 2px solid transparent !important;
   background:
     linear-gradient(var(--surface-input), var(--surface-input)) padding-box,
-    conic-gradient(
-      from var(--mv-beam),
-      rgba(15, 23, 42, 0.08) 0deg,
-      rgba(15, 23, 42, 0.08) 235deg,
-      rgba(0, 200, 255, 0.65) 290deg,
-      rgba(124, 58, 237, 0.72) 325deg,
-      rgba(236, 72, 153, 0.78) 344deg,
-      #ffffff 354deg,
-      rgba(0, 214, 163, 0.65) 360deg
-    ) border-box !important;
-  animation: mv-beam-walk 4.8s linear infinite;
-}
-.search-big .glass-select:nth-of-type(2) .glass-select-btn {
-  animation-delay: -2.4s;
+    linear-gradient(125deg, rgba(0, 200, 255, 0.58), rgba(124, 58, 237, 0.55), rgba(236, 72, 153, 0.52), rgba(0, 214, 163, 0.55)) border-box !important;
 }
 html[data-theme='dark'] .search-big .glass-select-btn,
 html[data-theme='dark'] .search-big .glass-select-compact .glass-select-btn {
   background:
     linear-gradient(var(--surface-input), var(--surface-input)) padding-box,
-    conic-gradient(
-      from var(--mv-beam),
-      rgba(255, 255, 255, 0.12) 0deg,
-      rgba(255, 255, 255, 0.12) 235deg,
-      rgba(0, 200, 255, 0.72) 290deg,
-      rgba(124, 58, 237, 0.78) 325deg,
-      rgba(236, 72, 153, 0.82) 344deg,
-      #ffffff 354deg,
-      rgba(0, 214, 163, 0.72) 360deg
-    ) border-box !important;
+    linear-gradient(125deg, rgba(0, 200, 255, 0.65), rgba(124, 58, 237, 0.65), rgba(236, 72, 153, 0.62), rgba(0, 214, 163, 0.62)) border-box !important;
 }
 .search-big .glass-select-flag .glass-select-btn {
   padding: 0 12px 0 14px !important;
@@ -959,16 +1016,7 @@ html[data-theme='dark'] .search-big .glass-select-compact .glass-select-btn {
 .search-big .glass-select.open .glass-select-btn {
   background:
     linear-gradient(var(--surface-hover), var(--surface-hover)) padding-box,
-    conic-gradient(
-      from var(--mv-beam),
-      rgba(0, 200, 255, 0.45) 0deg,
-      rgba(37, 99, 235, 0.48) 120deg,
-      rgba(124, 58, 237, 0.52) 240deg,
-      #00c8ff 300deg,
-      #ec4899 338deg,
-      #ffffff 354deg,
-      #00d6a3 360deg
-    ) border-box !important;
+    linear-gradient(125deg, #00c8ff, #7c3aed, #ec4899, #00d6a3) border-box !important;
 }
 .search-big .search-checks {
   grid-column: 1 / -1;
@@ -1473,7 +1521,10 @@ button:disabled, .btn[aria-disabled='true'] {
   border: 0;
   box-shadow: none;
   cursor: pointer;
-  transition: transform 180ms var(--ease), filter 180ms var(--ease);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 258px;
+  contain: layout style paint;
+  transition: transform 160ms var(--ease);
 }
 /* Varied dreamy aura mesh gradients (GPU-cheap CSS radial layers, no heavy filter pass) */
 .job-card::before {
@@ -1765,6 +1816,11 @@ html[data-theme='dark'] .cflag-world circle:last-child {
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: title-light-sweep 5.6s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.job-card.in-view .jl-t,
+.visa-strip-card.in-view .jl-t {
+  animation-play-state: running;
 }
 .job-card.tone-1 .jl-t { animation-delay: -0.9s; }
 .job-card.tone-2 .jl-t { animation-delay: -1.8s; }
@@ -1968,22 +2024,28 @@ html[data-theme='dark'] .tag-new {
   color: #ffffff;
   font-weight: 700;
   letter-spacing: 0.06em;
-  background: linear-gradient(110deg, #ef233c 0%, #ff5e1a 26%, #ff1e7a 52%, #e11d48 76%, #ef233c 100%);
-  background-size: 260% 100%;
-  animation: new-chip-flow 3.4s linear infinite;
+  background: linear-gradient(110deg, #ef233c 0%, #ff5e1a 38%, #ff1e7a 72%, #e11d48 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 html[data-theme='dark'] .tag-new {
-  box-shadow: 0 0 14px -2px rgba(239, 35, 60, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  box-shadow: 0 0 12px -2px rgba(239, 35, 60, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.36);
 }
 .tag-new::after {
   content: '';
   position: absolute;
   inset: 0;
   width: 55%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.44), transparent);
   animation: new-chip-glint 3.4s ease-in-out infinite;
   pointer-events: none;
+}
+.job-card .tag-new::after,
+.visa-strip-card .tag-new::after {
+  animation-play-state: paused;
+}
+.job-card.in-view .tag-new::after,
+.visa-strip-card.in-view .tag-new::after {
+  animation-play-state: running;
 }
 .tag-visa { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
 .tag-remote { background: var(--remote-soft); border-color: var(--remote-border); color: var(--remote); }
@@ -3432,7 +3494,10 @@ html[data-theme='dark'] .corridor-btn.active {
   border: 0;
   overflow: hidden;
   cursor: pointer;
-  transition: transform 180ms var(--ease);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 210px;
+  contain: layout style paint;
+  transition: transform 160ms var(--ease);
 }
 .visa-strip-card::before {
   content: '';

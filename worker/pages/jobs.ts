@@ -23,7 +23,8 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
   const isHome = url.pathname === '/';
   const isVisaHub = Boolean(preset.visa && !preset.country);
 
-  const [s, rows] = await Promise.all([stats(env), newest(env, { country: country || undefined, visa, remote, limit: 50 })]);
+  const PAGE_SIZE = 30;
+  const [s, rows] = await Promise.all([stats(env), newest(env, { country: country || undefined, visa, remote, limit: PAGE_SIZE })]);
   const cName = country ? countryName.get(country) ?? country : '';
   const heading =
     visa && cName
@@ -41,15 +42,19 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
 
   const filterForm = `<form class="search-big" id="filters" action="${esc(url.pathname)}" method="get" role="search">
   <label class="sr-only" for="f-q">Job title, skill, company or city</label>
-  <span class="input-wrap search-wave"><span class="input-ico">${icon('search', 22)}</span><input id="f-q" type="search" name="q" value="${esc(q)}" placeholder="${isVisaHub ? 'Search sponsored role, skill, company or city' : 'Job title, skill, company or city'}" autocomplete="off"></span>
+  <span class="input-wrap search-wave"><span class="input-ico">${icon('search', 20)}</span><input id="f-q" type="search" name="q" value="${esc(q)}" placeholder="${isVisaHub ? 'Search sponsored role, skill, company or city' : 'Job title, skill, company or city'}" autocomplete="off"></span>
   <label class="sr-only" for="f-country">Country</label><select id="f-country" name="country" data-flag-select="1"${preset.country ? ' disabled' : ''}>${countryOptions(s.byCountry, country)}</select>
   <label class="sr-only" for="f-days">Posted</label><select id="f-days" name="days" data-compact-select="1">${opt('', `Any time (${s.windowDays}d)`)}${opt('1', 'Last 24h')}${opt('3', 'Last 3 days')}</select>
-  <span class="search-checks">${isVisaHub ? '<input type="hidden" name="visa" value="1">' : chk('visa', visa, 'Visa sponsorship')}${chk('remote', remote, 'Remote')}${chk('salary', salary, 'Salary shown')}<span class="board-sync" id="board-sync" hidden><img class="mv-loader" src="${BRAND_EMBLEM}" width="18" height="18" alt="" referrerpolicy="no-referrer"><span>Syncing…</span></span></span>
+  <span class="search-checks">${isVisaHub ? '<input type="hidden" name="visa" value="1">' : chk('visa', visa, 'Visa sponsorship')}${chk('remote', remote, 'Remote')}${chk('salary', salary, 'Salary shown')}<span class="board-sync" id="board-sync" hidden><img class="mv-loader" src="${BRAND_EMBLEM}" width="18" height="18" alt="" decoding="async" referrerpolicy="no-referrer"><span>Syncing…</span></span></span>
   <input type="hidden" name="company" value="${esc(company)}">
 </form>`;
 
-  let searchBox: string;
-  let results: string;
+  const pagerHtml =
+    rows.length >= PAGE_SIZE
+      ? `<button type="button" class="btn" data-page="0" disabled>« Previous</button><span>Page 1</span><button type="button" class="btn" data-page="2">Next »</button>`
+      : 'Newest jobs first';
+
+  let bodyHtml: string;
 
   if (isVisaHub) {
     const visaCounts = new Map(s.byCountry.map(([c, _n, v]) => [c, v]));
@@ -62,7 +67,7 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
       }),
     ].join('');
 
-    searchBox = `<section class="page-hero visa-hero" id="board" data-country="${esc(country)}" data-visa="1" data-layout="visa-strip">
+    const searchBox = `<section class="page-hero visa-hero" id="board" data-country="${esc(country)}" data-visa="1" data-layout="visa-strip">
   <div class="page-hero-grid">
     <div class="page-hero-copy">
       <div class="hero-top-stat">${newToday(s.visa, 'live roles stating visa sponsorship')}</div>
@@ -85,27 +90,38 @@ export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Re
   <div class="corridor-bar" role="group" aria-label="Filter by relocation corridor">${corridorBtns}</div>
 </section>`;
 
-    results = `<section class="box white results visa-results"><h2 class="box-h grey"><span>Visa-sponsored roles &amp; relocation routes<span id="board-count-wrap" hidden> · <b id="board-count"></b> match</span></span><span class="box-h-right"><span class="tag tag-new">NEW</span> = posted in the last 6 hours</span></h2>
+    const results = `<section class="box white results visa-results"><h2 class="box-h grey"><span>Visa-sponsored roles &amp; relocation routes<span id="board-count-wrap" hidden> · <b id="board-count"></b> match</span></span><span class="box-h-right"><span class="tag tag-new">NEW</span> = posted in the last 6 hours</span></h2>
 <div class="box-b white" id="board-list" aria-live="polite">${needsJs ? '<noscript><p class="empty">Search and these filters need JavaScript. Showing the newest visa-sponsored jobs instead.</p></noscript>' : ''}${visaJobList(rows)}</div>
 <script type="application/json" id="country-names">${JSON.stringify(Object.fromEntries(s.byCountry.map(([c]) => [c, countryName.get(c) ?? c]))).replace(/</g, '\\u003c')}</script>
 <script type="application/json" id="visa-routes-data">${JSON.stringify(visaRouteBriefs).replace(/</g, '\\u003c')}</script>
-<div class="pager" id="board-pager">Newest visa-sponsored roles first</div>
+<div class="pager" id="board-pager">${pagerHtml}</div>
 </section>`;
-  } else {
-    // Standard Jobs page (/ and /jobs/in/<country>) — preserved layout with +new24h cleanly ABOVE the title.
-    searchBox = `<section class="box search-hero" id="board" data-country="${esc(country)}" data-visa="${visa ? 1 : 0}">
-<div class="hero-top-stat">${newToday(s.new24h)}</div>
-<h1 class="box-h"><span>${esc(heading)}</span></h1>
-<div class="box-b">
-<p class="hero-sub">Straight from companies’ own careers pages, checked every 15 minutes — often before these jobs reach LinkedIn or Indeed.${s.updated ? ` Updated ${esc(ago(s.updated))}.` : ''}</p>
-${filterForm}
-${company ? `<p class="small">Company: <b>${esc(company)}</b> · <a href="${esc(url.pathname)}">Clear filter</a></p>` : ''}
-</div></section>`;
 
-    results = `<section class="box white results"><h2 class="box-h grey"><span>Newest jobs first<span id="board-count-wrap" hidden> · <b id="board-count"></b> match your search</span></span><span class="box-h-right"><span class="tag tag-new">NEW</span> = posted in the last 6 hours</span></h2>
-<div class="box-b white" id="board-list" aria-live="polite">${needsJs ? '<noscript><p class="empty">Search and these filters need JavaScript. Showing the newest jobs instead.</p></noscript>' : ''}${jobList(rows)}</div>
-<script type="application/json" id="country-names">${JSON.stringify(Object.fromEntries(s.byCountry.map(([c]) => [c, countryName.get(c) ?? c]))).replace(/</g, '\\u003c')}</script>
-<div class="pager" id="board-pager">Newest jobs first</div>
+    bodyHtml = `${searchBox}<div class="board-wrap"><div class="board-main">${results}</div></div>`;
+  } else {
+    // Direct-to-jobs homepage (/ and /jobs/in/<country>):
+    // Title incorporated right above "Newest jobs first", search bar + filters + checkmarks directly below,
+    // so live jobs appear immediately above the fold on open.
+    bodyHtml = `<section class="board-direct" id="board" data-country="${esc(country)}" data-visa="${visa ? 1 : 0}">
+  <div class="board-direct-head">
+    <div class="board-direct-copy">
+      <h1 class="board-direct-h1">${esc(heading)}</h1>
+      <div class="board-direct-sub">
+        <h2 class="board-newest-label">Newest jobs first<span id="board-count-wrap" hidden> · <b id="board-count"></b> match</span></h2>
+        <span class="board-sub-dot" aria-hidden="true">·</span>
+        <span class="board-legend"><span class="tag tag-new">NEW</span> = last 6h</span>
+        ${s.updated ? `<span class="board-sub-dot board-upd-dot" aria-hidden="true">·</span><span class="board-updated">Updated ${esc(ago(s.updated))}</span>` : ''}
+      </div>
+    </div>
+    <div class="board-direct-stat">${newToday(s.new24h)}</div>
+  </div>
+  <div class="board-direct-controls">
+    ${filterForm}
+    ${company ? `<p class="small board-company-chip">Company: <b>${esc(company)}</b> · <a href="${esc(url.pathname)}">Clear filter</a></p>` : ''}
+  </div>
+  <div class="board-direct-list" id="board-list" aria-live="polite">${needsJs ? '<noscript><p class="empty">Search and these filters need JavaScript. Showing the newest jobs instead.</p></noscript>' : ''}${jobList(rows)}</div>
+  <script type="application/json" id="country-names">${JSON.stringify(Object.fromEntries(s.byCountry.map(([c]) => [c, countryName.get(c) ?? c]))).replace(/</g, '\\u003c')}</script>
+  <div class="pager" id="board-pager">${pagerHtml}</div>
 </section>`;
   }
 
@@ -119,7 +135,7 @@ ${company ? `<p class="small">Company: <b>${esc(company)}</b> · <a href="${esc(
     description: `${isHome ? 'Jobs abroad' : heading} straight from company careers pages, checked every 15 minutes — ${fmt(s.new24h)} new in the last 24 hours, often before they reach LinkedIn or Indeed. Filter by visa sponsorship, country, remote work and salary.`,
     path: path + (path === '/' && country ? `?country=${country}` : ''),
     active: visa && !country ? '/jobs/visa-sponsorship' : '/',
-    body: `${searchBox}<div class="board-wrap"><div class="board-main">${results}</div></div>`,
+    body: bodyHtml,
     scripts: ['/js/board.js'],
     noindex: Boolean(q || company || days || salary || remote),
     jsonLd: isHome

@@ -388,37 +388,56 @@ if (pop && Date.now() > hiddenUntil()) {
 }
 
 // ---------------------------------------------------------------------------
-// Lightweight Scroll-Reveal for Boxes (GPU-only opacity + translateY, fire-once)
+// Lightweight Scroll-Reveal & Viewport-Gated Card Animations (zero layout thrash)
 // ---------------------------------------------------------------------------
 const REVEAL_SEL = '.job-card, .visa-strip-card, .dest-card, .route-card, .kpi-card, .market-panel, .cv-pillar, .book-chap, .review-card, .spread-frame, .explorer a, .market-grid > .box, .jd-article, .jd-visa-strip, .jd-apply-footer, .guide-side > .box, .apply-bottom, .route';
+const ANIM_CARD_SEL = '.job-card, .visa-strip-card';
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 if (!reduceMotion && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver(
+  const revealIo = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         entry.target.classList.add('mv-in');
-        io.unobserve(entry.target);
+        revealIo.unobserve(entry.target);
       }
     },
-    { rootMargin: '0px 0px -24px 0px', threshold: 0.04 }
+    { rootMargin: '0px 0px -16px 0px', threshold: 0.02 }
+  );
+
+  // Only run infinite shimmer animations on job cards currently inside the viewport
+  const visIo = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        entry.target.classList.toggle('in-view', entry.isIntersecting);
+      }
+    },
+    { rootMargin: '60px 0px', threshold: 0.01 }
   );
 
   const wireReveals = () => {
-    const cutoff = window.innerHeight * 0.96;
-    document.querySelectorAll<HTMLElement>(REVEAL_SEL).forEach((el) => {
+    const els = document.querySelectorAll<HTMLElement>(REVEAL_SEL);
+    els.forEach((el, idx) => {
       if (el.dataset.mvRevealWired) return;
       el.dataset.mvRevealWired = '1';
-      if (el.getBoundingClientRect().top > cutoff) {
+      // Keep the first 6 cards immediately visible with zero layout reads so initial paint & LCP stay instant
+      if (idx >= 6) {
         el.classList.add('mv-reveal');
-        io.observe(el);
+        revealIo.observe(el);
       }
+    });
+    document.querySelectorAll<HTMLElement>(ANIM_CARD_SEL).forEach((card) => {
+      if (card.dataset.mvVisWired) return;
+      card.dataset.mvVisWired = '1';
+      visIo.observe(card);
     });
   };
 
   wireReveals();
   document.addEventListener('mv:rendered', wireReveals);
+} else {
+  document.querySelectorAll<HTMLElement>(ANIM_CARD_SEL).forEach((card) => card.classList.add('in-view'));
 }
 
 // ---------------------------------------------------------------------------

@@ -16,7 +16,7 @@ type VisaRouteBrief = {
   routeCount: number;
 };
 
-const PAGE = 50;
+const PAGE = 30;
 const CACHE_KEY = 'mv:jobs';
 const CACHE_MS = 10 * 60_000;
 
@@ -47,24 +47,60 @@ function place(r: BoardRow): string {
   return parts.join(', ') + (r[5] ? ' · remote' : '');
 }
 
-async function load(): Promise<BoardRow[]> {
-  try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    if (raw) {
-      const c = JSON.parse(raw) as { at: number; data: BoardList };
-      if (Date.now() - c.at < CACHE_MS && c.data?.jobs) return c.data.jobs;
+const scheduleIdle = (fn: () => void, timeout = 2000) => {
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
+  if (typeof w.requestIdleCallback === 'function') w.requestIdleCallback(fn, { timeout });
+  else window.setTimeout(fn, 900);
+};
+
+let loadingPromise: Promise<BoardRow[]> | null = null;
+let loaded = false;
+let searchHay: string[] | null = null;
+
+function load(): Promise<BoardRow[]> {
+  if (loaded) return Promise.resolve(rows);
+  if (loadingPromise) return loadingPromise;
+  loadingPromise = (async () => {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const c = JSON.parse(raw) as { at: number; data: BoardList };
+        if (Date.now() - c.at < CACHE_MS && c.data?.jobs) {
+          rows = c.data.jobs;
+          searchHay = null;
+          loaded = true;
+          return rows;
+        }
+      }
+    } catch {
+      /* private mode / full storage */
     }
-  } catch {
-    /* private mode / full storage */
-  }
-  const res = await fetch('/api/jobs.json');
-  const data = (await res.json()) as BoardList;
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
-  } catch {
-    /* too big for this browser's storage — fine */
-  }
-  return data.jobs ?? [];
+    const res = await fetch('/api/jobs.json');
+    const data = (await res.json()) as BoardList;
+    rows = data.jobs ?? [];
+    searchHay = null;
+    loaded = true;
+    scheduleIdle(() => {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }));
+      } catch {
+        /* too big for this browser's storage — fine */
+      }
+    }, 4000);
+    return rows;
+  })().finally(() => {
+    loadingPromise = null;
+  });
+  return loadingPromise;
+}
+
+function getSearchHay(): string[] {
+  if (searchHay && searchHay.length === rows.length) return searchHay;
+  searchHay = rows.map((r) => {
+    const route = r[3] ? visaRoutes[r[3]]?.visaName ?? '' : '';
+    return norm(`${r[1]} ${r[2]} ${r[4]} ${names[r[3]] ?? ''} ${r[5] ? 'remote' : ''} ${route}`);
+  });
+  return searchHay;
 }
 
 type Filters = { q: string; country: string; days: number; visa: boolean; remote: boolean; salary: boolean; company: string };
@@ -83,23 +119,33 @@ function read(): Filters {
 }
 
 function apply(f: Filters): BoardRow[] {
-  const words = norm(f.q).split(/\s+/).filter(Boolean);
+  const words = f.q ? norm(f.q).split(/\s+/).filter(Boolean) : [];
+  const hay = words.length ? getSearchHay() : null;
   const since = f.days ? Date.now() / 1000 - f.days * 86400 : 0;
   const company = f.company.toLowerCase();
-  return rows.filter((r) => {
-    if (f.country && r[3] !== f.country) return false;
-    if (f.visa && r[6] !== 1) return false;
-    if (f.remote && !(r[5] === 1 || r[8] === 'remote')) return false;
-    if (f.salary && r[9] !== 1) return false;
-    if (since && r[7] < since) return false;
-    if (company && r[2].toLowerCase() !== company) return false;
-    if (words.length) {
-      const route = r[3] ? visaRoutes[r[3]]?.visaName ?? '' : '';
-      const hay = norm(`${r[1]} ${r[2]} ${r[4]} ${names[r[3]] ?? ''} ${r[5] ? 'remote' : ''} ${route}`);
-      for (const w of words) if (!hay.includes(w)) return false;
+  const out: BoardRow[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (f.country && r[3] !== f.country) continue;
+    if (f.visa && r[6] !== 1) continue;
+    if (f.remote && !(r[5] === 1 || r[8] === 'remote')) continue;
+    if (f.salary && r[9] !== 1) continue;
+    if (since && r[7] < since) continue;
+    if (company && r[2].toLowerCase() !== company) continue;
+    if (hay) {
+      const h = hay[i];
+      let ok = true;
+      for (let w = 0; w < words.length; w++) {
+        if (!h.includes(words[w])) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
     }
-    return true;
-  });
+    out.push(r);
+  }
+  return out;
 }
 
 function isNew(sec: number): boolean {
@@ -248,23 +294,70 @@ function render() {
 
 if (board && form && list && pager) {
   let timer = 0;
+  let userInteracted = false;
+
+  const setLoading = (busy: boolean) => {
+    if (syncEl) syncEl.hidden = !busy;
+  };
+
+  const syncFreshCounter = () => {
+    if (!rows.length) return;
+    const dayCutoff = Date.now() / 1000 - 86400;
+    const freshCount = isVisaStrip
+      ? rows.filter((x) => x[6] === 1).length
+      : rows.filter((x) => x[7] >= dayCutoff).length;
+    document.dispatchEvent(new CustomEvent('mv:count-update', { detail: { value: freshCount } }));
+  };
+
+  const ensureLoadedAndRender = (showSpinner = true) => {
+    if (loaded) {
+      render();
+      return;
+    }
+    if (showSpinner) setLoading(true);
+    load()
+      .then(() => {
+        syncFreshCounter();
+        render();
+      })
+      .catch(() => {
+        /* the server-rendered list stays */
+      })
+      .finally(() => setLoading(false));
+  };
+
   const again = () => {
+    userInteracted = true;
     page = 1;
     clearTimeout(timer);
-    timer = window.setTimeout(render, 120);
+    timer = window.setTimeout(() => ensureLoadedAndRender(true), 120);
   };
+
+  // Warm the dataset as soon as the user focuses/hovers the filter bar
+  const warm = () => {
+    if (!loaded && !loadingPromise) {
+      load()
+        .then(() => syncFreshCounter())
+        .catch(() => {});
+    }
+  };
+  form.addEventListener('focusin', warm, { once: true, passive: true });
+  form.addEventListener('pointerdown', warm, { once: true, passive: true });
+
   form.addEventListener('input', again);
   form.addEventListener('change', again);
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    userInteracted = true;
     page = 1;
-    render();
+    ensureLoadedAndRender(true);
   });
 
   // Wire corridor quick-filter buttons on Visa Jobs page
   board.addEventListener('click', (e) => {
     const cBtn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-corridor]');
     if (!cBtn) return;
+    userInteracted = true;
     const code = cBtn.dataset.corridor ?? '';
     const sel = form.querySelector('#f-country') as unknown as HTMLSelectElement | null;
     if (sel) {
@@ -274,35 +367,40 @@ if (board && form && list && pager) {
     }
     syncCorridorButtons(code);
     page = 1;
-    render();
+    ensureLoadedAndRender(true);
   });
 
   pager.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-page]');
     if (!b || b.disabled) return;
+    userInteracted = true;
     page = Number(b.dataset.page);
-    render();
+    ensureLoadedAndRender(true);
     board.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  const setLoading = (busy: boolean) => {
-    if (syncEl) syncEl.hidden = !busy;
-  };
-  setLoading(true);
-  load()
-    .then((r) => {
-      rows = r;
-      if (rows.length) {
-        const dayCutoff = Date.now() / 1000 - 86400;
-        const freshCount = isVisaStrip
-          ? rows.filter((x) => x[6] === 1).length
-          : rows.filter((x) => x[7] >= dayCutoff).length;
-        document.dispatchEvent(new CustomEvent('mv:count-update', { detail: { value: freshCount } }));
-        render();
-      }
-    })
-    .catch(() => {
-      /* the server-rendered list stays */
-    })
-    .finally(() => setLoading(false));
+  const initFilters = read();
+  const needsClientFilter = Boolean(initFilters.q || initFilters.days || initFilters.salary || initFilters.company || page > 1);
+  if (needsClientFilter) {
+    ensureLoadedAndRender(true);
+  } else {
+    // Keep the server-rendered cards untouched for instant first paint; prefetch JSON silently during idle time.
+    scheduleIdle(() => {
+      load()
+        .then(() => {
+          syncFreshCounter();
+          if (userInteracted) return;
+          const found = apply(read());
+          const pages = Math.max(1, Math.ceil(found.length / PAGE));
+          const btn = (label: string, to: number, off: boolean) =>
+            `<button type="button" class="btn" data-page="${to}"${off ? ' disabled' : ''}>${label}</button>`;
+          if (found.length) {
+            pager.innerHTML = `${btn('« Previous', 0, true)}<span>Page 1</span>${btn('Next »', 2, pages <= 1)}`;
+          }
+        })
+        .catch(() => {
+          /* SSR list stays */
+        });
+    }, 2400);
+  }
 }

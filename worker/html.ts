@@ -207,11 +207,14 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ''}
 <link rel="icon" href="/favicon.png?v=${BUILD}" type="image/png">
 <link rel="shortcut icon" href="/favicon.png?v=${BUILD}" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${BUILD}">
+<link rel="preload" as="style" href="/retro.min.css?v=${BUILD}">
+<link rel="stylesheet" href="/retro.min.css?v=${BUILD}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Mono:wght@700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Mono:wght@700&display=swap"></noscript>
 ${THEME_INIT}
-<link rel="stylesheet" href="/retro.css?v=${BUILD}">
 ${ld}
 </head>
 <body>
@@ -220,7 +223,7 @@ ${GLASS_DEFS}
 <header class="site-head">
   <div class="head-inner">
     <a class="logo" href="/" aria-label="madevisa home">
-      <span class="logo-emblem"><img src="${BRAND_EMBLEM}" alt="" width="44" height="44" referrerpolicy="no-referrer"></span>
+      <span class="logo-emblem"><img src="${BRAND_EMBLEM}" alt="" width="44" height="44" decoding="async" fetchpriority="high" referrerpolicy="no-referrer"></span>
       <span class="logo-word">madevisa</span>
     </a>
     <nav class="site-nav" aria-label="Main">${nav}</nav>
@@ -249,7 +252,7 @@ ${GLASS_DEFS}
     <div class="foot-grid">
       <div class="foot-brand-col">
         <a class="foot-logo" href="/" aria-label="madevisa home">
-          <img src="${BRAND_EMBLEM}" alt="" width="40" height="40" referrerpolicy="no-referrer">
+          <img src="${BRAND_EMBLEM}" alt="" width="40" height="40" loading="lazy" decoding="async" referrerpolicy="no-referrer">
           <span class="foot-word">madevisa</span>
         </a>
         <p class="foot-headline">Skip the recruiter maze.<br>Apply straight at the source.</p>
