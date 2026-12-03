@@ -1,6 +1,7 @@
 // The jobs board: downloads the whole list once (~250 KB compressed), then filters,
 // searches and pages it in the browser — instant, and no database reads per search.
 
+import { jobCircleFlags } from '../shared/flags';
 import { jobPath, type BoardList, type BoardRow } from '../shared/jobs';
 
 const PAGE = 50;
@@ -108,14 +109,9 @@ function badges(r: BoardRow): string {
 }
 
 const CARD_ICONS = {
-  new: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z"/></svg>',
-  visa: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>',
-  remote: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>',
-  job: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
   copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
   arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
 };
-const TONES = ['t-indigo', 't-sky', 't-amber', 't-mint'];
 
 function render() {
   if (!form || !list || !pager) return;
@@ -132,17 +128,16 @@ function render() {
 
   list.innerHTML = slice.length
     ? `<ul class="joblist">${slice
-        .map((r, idx) => {
+        .map((r) => {
           const href = jobPath({ id: r[0], title: r[1], company: r[2] });
           const fresh = isNew(r[7]);
           const hasVisa = r[6] === 1;
           const isRemote = r[5] === 1 || r[8] === 'remote';
           const tags = badges(r);
-          const tone = fresh ? 't-rose' : hasVisa ? 't-mint' : isRemote ? 't-sky' : TONES[idx % TONES.length];
-          const ico = fresh ? CARD_ICONS.new : hasVisa ? CARD_ICONS.visa : isRemote ? CARD_ICONS.remote : CARD_ICONS.job;
+          const cLabel = r[3] ? names[r[3]] ?? r[3] : '';
           return `<li class="job-card${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
   <div class="jc-top">
-    <span class="jc-badge-ico ${tone}" aria-hidden="true">${ico}</span>
+    ${jobCircleFlags(r[3], isRemote, cLabel, 40)}
     <div class="jc-top-r">${tags ? `<div class="jc-tags">${tags}</div>` : ''}<span class="jc-corner" aria-hidden="true">↗</span></div>
   </div>
   <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(r[1])}</a></h3>

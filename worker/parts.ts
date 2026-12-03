@@ -2,6 +2,7 @@
 
 import { allCountries } from '../fetcher/lib/countries';
 import { visaGuides } from '../content/visa/index';
+import { jobCircleFlags } from '../shared/flags';
 import { jobPath, slugify } from '../shared/jobs';
 import { ago, esc, fmt, icon } from './html';
 import type { ListRow } from './db';
@@ -41,31 +42,24 @@ export function badges(j: { visa: string | null; remote: number; arrangement?: s
 }
 
 const CARD_ICONS = {
-  new: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-12h-7l0-8Z"/></svg>',
-  visa: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>',
-  remote: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>',
-  job: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
   copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
   arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
 };
 
-const TONES = ['t-indigo', 't-sky', 't-amber', 't-mint'] as const;
-
-/** Unnumbered 2-column job cards modeled after clean SaaS tool cards: pastel icon, Space Mono title, 2-line meta, outlined pill CTA & dual circular icon buttons. */
+/** Unnumbered 2-column job cards with circular country & remote badges, large Space Mono titles, 2-line meta, outlined pill CTA & dual circular icon buttons. */
 export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
   if (!rows.length) return '<p class="empty">No jobs here yet. The list refreshes every day.</p>';
   return `<ul class="joblist">${rows
-    .map((j, idx) => {
+    .map((j) => {
       const fresh = isNewJob(j.posted_at, now);
       const hasVisa = j.visa === 'offered';
       const isRemote = Boolean(j.remote || j.arrangement === 'remote');
       const tags = badges(j, now);
       const href = jobPath(j);
-      const tone = fresh ? 't-rose' : hasVisa ? 't-mint' : isRemote ? 't-sky' : TONES[idx % TONES.length];
-      const ico = fresh ? CARD_ICONS.new : hasVisa ? CARD_ICONS.visa : isRemote ? CARD_ICONS.remote : CARD_ICONS.job;
+      const cLabel = j.country ? countryName.get(j.country) ?? j.country : '';
       return `<li class="job-card${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
   <div class="jc-top">
-    <span class="jc-badge-ico ${tone}" aria-hidden="true">${ico}</span>
+    ${jobCircleFlags(j.country, isRemote, cLabel, 40)}
     <div class="jc-top-r">${tags ? `<div class="jc-tags">${tags}</div>` : ''}<span class="jc-corner" aria-hidden="true">↗</span></div>
   </div>
   <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>

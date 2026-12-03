@@ -4,13 +4,9 @@
 
 import { ago, BRAND_EMBLEM, esc, fmt, icon, layout } from '../html';
 import { newest, stats, type Env } from '../db';
-import { countryName, countryOptions, countrySlug, guideByCode, jobList, newToday } from '../parts';
-import { flag } from '../flags';
-import { visaGuides } from '../../content/visa/index';
+import { countryName, countryOptions, jobList, newToday } from '../parts';
 
 type Preset = { visa?: boolean; country?: string };
-
-export const pane = (title: string, body: string) => `<section class="xp-pane"><h2 class="xp-pane-h">${title}</h2><div class="xp-pane-b">${body}</div></section>`;
 
 export async function board(env: Env, url: URL, preset: Preset = {}): Promise<Response> {
   const p = url.searchParams;
@@ -53,34 +49,13 @@ ${company ? `<p class="small">Company: <b>${esc(company)}</b> · <a href="${esc(
 <div class="pager" id="board-pager">Newest jobs first</div>
 </section>`;
 
-  const guide = country ? guideByCode.get(country) : undefined;
-  const visaList = visaGuides
-    .slice(0, 12)
-    .map((g) => `<li>${flag(g.code, 21)}<a href="/destinations/${g.slug}">${esc(g.name)}</a></li>`)
-    .join('');
-  const paneIco = (ico: Parameters<typeof icon>[0], title: string, body: string) =>
-    `<section class="xp-pane"><h2 class="xp-pane-h">${icon(ico, 19)}<span>${title}</span></h2><div class="xp-pane-b">${body}</div></section>`;
-  const side = [
-    guide
-      ? paneIco('globe', `Working in ${esc(guide.name)}`, `<p>${flag(guide.code, 36)}</p><p>${esc(guide.blurb)}</p><p><a href="/destinations/${guide.slug}">Visa routes for ${esc(guide.name)} »</a></p>`)
-      : '',
-    paneIco('visa', 'Visa sponsorship', `<p><span class="tag tag-visa">VISA</span> means the ad itself says the company sponsors or supports a work visa. Most ads say nothing either way — ask the company.</p><p><a href="/jobs/visa-sponsorship">Only visa-sponsored jobs »</a></p>`),
-    paneIco('cv', 'Your CV match', `<p>Add your CV once — every job page then shows how well you fit. It stays in your browser.</p><p><a href="/cv-match">Add my CV »</a></p>`),
-    paneIco('globe', 'Work visas by country', `<ul class="flag-list">${visaList}</ul><p><a href="/destinations">All ${visaGuides.length} countries »</a></p>`),
-    paneIco('chart', 'Busiest countries', `<ul class="flag-list">${s.byCountry
-      .filter(([c]) => countryName.has(c))
-      .slice(0, 8)
-      .map(([c, n]) => `<li>${flag(c, 21)}<a href="/jobs/in/${countrySlug(c)}">${esc(countryName.get(c))}</a> <span class="small">${fmt(n)}</span></li>`)
-      .join('')}</ul>`),
-  ].join('');
-
   const path = url.pathname;
   return layout({
     title: isHome ? 'MadeVisa — Jobs abroad straight from company careers pages, updated every 15 minutes' : `${heading} — fresh jobs, updated every 15 minutes | MadeVisa`,
     description: `${isHome ? 'Jobs abroad' : heading} straight from company careers pages, checked every 15 minutes — ${fmt(s.new24h)} new in the last 24 hours, often before they reach LinkedIn or Indeed. Filter by visa sponsorship, country, remote work and salary.`,
     path: path + (path === '/' && country ? `?country=${country}` : ''),
     active: visa && !country ? '/jobs/visa-sponsorship' : '/',
-    body: `${searchBox}<div class="board-wrap"><div class="board-main">${results}</div><aside class="board-side xp-side">${side}</aside></div>`,
+    body: `${searchBox}<div class="board-wrap"><div class="board-main">${results}</div></div>`,
     scripts: ['/js/board.js'],
     noindex: Boolean(q || company || days || salary || remote),
     jsonLd: isHome

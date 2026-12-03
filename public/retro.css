@@ -1105,10 +1105,16 @@ button:disabled, .btn[aria-disabled='true'] {
 }
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
 
-/* ------------------------------------------------------------------ Full-Width Two-Column Layout */
-.portal, .board-wrap, .job-wrap, .guide-wrap {
+/* ------------------------------------------------------------------ Full-Width Layout */
+.portal, .job-wrap, .guide-wrap {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(320px, 24vw, 390px);
+  gap: 24px;
+  align-items: start;
+}
+.board-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -1122,7 +1128,7 @@ button:disabled, .btn[aria-disabled='true'] {
   overflow: hidden;
 }
 .results .box-b {
-  padding: 22px 24px 26px;
+  padding: 24px 26px 28px;
   background: var(--surface-subtle);
   min-width: 0;
   max-width: 100%;
@@ -1134,7 +1140,7 @@ button:disabled, .btn[aria-disabled='true'] {
   list-style: none;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: 22px;
   width: 100%;
   min-width: 0;
 }
@@ -1142,8 +1148,8 @@ button:disabled, .btn[aria-disabled='true'] {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 24px 26px 22px;
+  gap: 15px;
+  padding: 26px 28px 24px;
   border-radius: 24px;
   min-width: 0;
   max-width: 100%;
@@ -1208,25 +1214,49 @@ html[data-theme='dark'] .job-card.is-new::before {
   gap: 8px 12px;
   min-width: 0;
 }
-.jc-badge-ico {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+.jc-flags {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.cflag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
   flex: none;
+  vertical-align: middle;
 }
-.jc-badge-ico.t-mint { background: #dcfce7; color: #0f766e; }
-.jc-badge-ico.t-rose { background: #fee2e2; color: #dc2626; }
-.jc-badge-ico.t-sky { background: #dbeafe; color: #1951fc; }
-.jc-badge-ico.t-indigo { background: #e0e7ff; color: #4338ca; }
-.jc-badge-ico.t-amber { background: #fef3c7; color: #b45309; }
-html[data-theme='dark'] .jc-badge-ico.t-mint { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
-html[data-theme='dark'] .jc-badge-ico.t-rose { background: rgba(239, 68, 68, 0.20); color: #fca5a5; }
-html[data-theme='dark'] .jc-badge-ico.t-sky { background: rgba(55, 129, 252, 0.22); color: #93c5fd; }
-html[data-theme='dark'] .jc-badge-ico.t-indigo { background: rgba(129, 140, 248, 0.20); color: #c7d2fe; }
-html[data-theme='dark'] .jc-badge-ico.t-amber { background: rgba(245, 158, 11, 0.20); color: #fcd34d; }
+.jc-flags .cflag + .cflag {
+  margin-left: -10px;
+  box-shadow: 0 0 0 2.5px var(--surface);
+}
+.cflag-remote {
+  background: #dbeafe;
+  color: #1951fc;
+  border: 1.5px solid rgba(25, 81, 252, 0.24);
+}
+html[data-theme='dark'] .cflag-remote {
+  background: rgba(55, 129, 252, 0.24);
+  color: #93c5fd;
+  border-color: rgba(147, 197, 253, 0.30);
+}
+.cflag-global {
+  background: var(--surface-subtle);
+  color: var(--ink-2);
+  border: 1.5px solid var(--border-subtle);
+}
+.cflag-code {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1.5px solid var(--border-subtle);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
 
 .jc-top-r {
   display: flex;
@@ -1259,10 +1289,10 @@ html[data-theme='dark'] .jc-badge-ico.t-amber { background: rgba(245, 158, 11, 0
 .jc-title {
   margin: 4px 0 0;
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: clamp(22px, 1.75vw, 26px);
   font-weight: 700;
-  line-height: 1.32;
-  letter-spacing: -0.03em;
+  line-height: 1.26;
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 .jl-t {
@@ -2177,7 +2207,7 @@ html[data-theme='dark'] .foot-signoff {
   .job-card { padding: 20px 20px 18px; gap: 12px; border-radius: 20px; }
   .jc-top { gap: 6px 10px; }
   .jc-tags { justify-content: flex-end; }
-  .jc-title { font-size: 17.5px; }
+  .jc-title { font-size: 20px; }
   .jc-desc { font-size: 14px; }
   .jc-pill-btn { min-height: 38px; padding: 0 18px; font-size: 13px; }
   .job-hero-card { padding: 20px 18px; }
