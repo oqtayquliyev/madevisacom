@@ -8,7 +8,7 @@ const THEME_KEY = 'mv:theme';
 function syncThemeMeta() {
   const isDark = document.documentElement.dataset.theme === 'dark';
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (meta) meta.content = isDark ? '#08090c' : '#f8f9fa';
+  if (meta) meta.content = isDark ? '#000000' : '#ffffff';
   document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(isDark));
   });
@@ -128,10 +128,10 @@ function enhanceSelect(sel: HTMLSelectElement) {
       btn.title = fullLabel;
       btn.setAttribute('aria-label', `Country: ${fullLabel}`);
       if (code) {
-        const flagHtml = circleFlag(code, 24, fullLabel) || circleWorld(24, fullLabel);
+        const flagHtml = circleFlag(code, 28, fullLabel) || circleWorld(28, fullLabel);
         labelSpan.innerHTML = `${flagHtml}<span class="gs-code">${code}</span>`;
       } else {
-        labelSpan.innerHTML = circleWorld(24, 'All countries');
+        labelSpan.innerHTML = circleWorld(28, 'All countries');
       }
       return;
     }
@@ -157,7 +157,7 @@ function enhanceSelect(sel: HTMLSelectElement) {
       if (isFlagSelect) {
         const iconSpan = document.createElement('span');
         iconSpan.className = 'glass-opt-flag';
-        iconSpan.innerHTML = opt.value ? circleFlag(opt.value, 20, text) || circleWorld(20, text) : circleWorld(20, 'All countries');
+        iconSpan.innerHTML = opt.value ? circleFlag(opt.value, 22, text) || circleWorld(22, text) : circleWorld(22, 'All countries');
         main.appendChild(iconSpan);
       }
       const txt = document.createElement('span');
@@ -356,4 +356,38 @@ if (pop && Date.now() > hiddenUntil()) {
       setTimeout(() => (pop.hidden = true), 300);
     }
   });
+}
+
+// ---------------------------------------------------------------------------
+// Lightweight Scroll-Reveal for Boxes (GPU-only opacity + translateY, fire-once)
+// ---------------------------------------------------------------------------
+const REVEAL_SEL = '.job-card, .explorer a, .market-grid > .box, .job-side > .box, .guide-side > .box, .apply-bottom, .route';
+const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+if (!reduceMotion && 'IntersectionObserver' in window) {
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('mv-in');
+        io.unobserve(entry.target);
+      }
+    },
+    { rootMargin: '0px 0px -24px 0px', threshold: 0.04 }
+  );
+
+  const wireReveals = () => {
+    const cutoff = window.innerHeight * 0.96;
+    document.querySelectorAll<HTMLElement>(REVEAL_SEL).forEach((el) => {
+      if (el.dataset.mvRevealWired) return;
+      el.dataset.mvRevealWired = '1';
+      if (el.getBoundingClientRect().top > cutoff) {
+        el.classList.add('mv-reveal');
+        io.observe(el);
+      }
+    });
+  };
+
+  wireReveals();
+  document.addEventListener('mv:rendered', wireReveals);
 }

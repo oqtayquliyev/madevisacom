@@ -41,12 +41,10 @@ export function badges(j: { visa: string | null; remote: number; arrangement?: s
   return b.join('');
 }
 
-const CARD_ICONS = {
-  copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-  arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>',
-};
+const COPY_ICON =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
 
-/** Unnumbered 2-column job cards with varied dreamy gradient tones, prominent position title at top, company below, and inline circular flag next to city/country. */
+/** Unnumbered 2-column job cards with varied dreamy gradient tones, prominent position title at top, company below, inline flag/remote icon, and single strong View role CTA. */
 export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
   if (!rows.length) return '<p class="empty">No jobs here yet. The list refreshes every day.</p>';
   return `<ul class="joblist">${rows
@@ -60,18 +58,15 @@ export function jobList(rows: ListRow[], _start = 0, now = Date.now()): string {
       return `<li class="job-card tone-${idx % 6}${fresh ? ' is-new' : ''}${hasVisa ? ' has-visa' : ''}">
   <div class="jc-head">
     <h3 class="jc-title"><a class="jl-t" href="${esc(href)}">${esc(j.title)}</a></h3>
-    <div class="jc-top-r">${tags ? `<div class="jc-tags">${tags}</div>` : ''}<span class="jc-corner" aria-hidden="true">↗</span></div>
+    ${tags ? `<div class="jc-top-r"><div class="jc-tags">${tags}</div></div>` : ''}
   </div>
   <div class="jc-meta">
     <p class="jc-company"><b class="jc-co">${esc(j.company)}</b> <span class="jc-dot" aria-hidden="true">·</span> <span class="jc-when">${esc(ago(j.posted_at, now))}</span></p>
-    <p class="jc-loc">${jobCircleFlags(j.country, isRemote, cLabel, 19)}<span class="jc-place">${esc(placeOf(j))}</span></p>
+    <p class="jc-loc">${jobCircleFlags(j.country, isRemote, cLabel, 22)}<span class="jc-place">${esc(placeOf(j))}</span></p>
   </div>
   <div class="jc-actions">
     <a class="jc-pill-btn" href="${esc(href)}">View role</a>
-    <div class="jc-ico-group">
-      <button type="button" class="jc-ico-btn" data-copy="${esc(href)}" title="Copy job link" aria-label="Copy link for ${esc(j.title)}">${CARD_ICONS.copy}</button>
-      <a class="jc-ico-btn" href="${esc(href)}" title="Open role" aria-label="Open ${esc(j.title)}">${CARD_ICONS.arrow}</a>
-    </div>
+    <button type="button" class="jc-ico-btn" data-copy="${esc(href)}" title="Copy job link" aria-label="Copy link for ${esc(j.title)}">${COPY_ICON}</button>
   </div>
 </li>`;
     })

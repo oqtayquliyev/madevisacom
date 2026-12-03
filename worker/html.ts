@@ -115,12 +115,12 @@ export function win(title: string, body: string, o: WinOpts = {}): string {
   const H = o.heading ?? 'h2';
   const tone = o.inactive ? ' grey' : '';
   const status = o.status?.length ? `<p class="box-foot">${o.status.join(' &nbsp;·&nbsp; ')}</p>` : '';
-  return `<section class="box${tone} ${o.cls ?? ''}"${o.id ? ` id="${o.id}"` : ''}><${H} class="box-h"><span>${o.icon ? icon(o.icon, 20) : ''}${title}</span></${H}>
+  return `<section class="box${tone} ${o.cls ?? ''}"${o.id ? ` id="${o.id}"` : ''}><${H} class="box-h"><span>${o.icon ? icon(o.icon, 22) : ''}${title}</span></${H}>
 ${o.toolbar ? `<div class="box-bar">${o.toolbar}</div>` : ''}<div class="box-b">${body}</div>${status}</section>`;
 }
 
 export function dialog(title: string, ico: IconName, text: string, buttons = '', cls = ''): string {
-  return `<section class="box note ${cls}"><h2 class="box-h"><span>${title}</span></h2><div class="box-b"><div class="msg">${icon(ico, 28)}<div>${text}</div></div>${buttons ? `<div class="dialog-buttons">${buttons}</div>` : ''}</div></section>`;
+  return `<section class="box note ${cls}"><h2 class="box-h"><span>${title}</span></h2><div class="box-b"><div class="msg">${icon(ico, 24)}<div>${text}</div></div>${buttons ? `<div class="dialog-buttons">${buttons}</div>` : ''}</div></section>`;
 }
 
 export const button = (label: string, href: string, cls = '') => `<a class="btn ${cls}" href="${esc(href)}">${label}</a>`;
@@ -202,7 +202,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.description)}">
 <meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(img)}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f8f9fa">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico?v=${BUILD}" sizes="any">
 <link rel="icon" href="/favicon.png?v=${BUILD}" type="image/png">
 <link rel="shortcut icon" href="/favicon.png?v=${BUILD}" type="image/png">
