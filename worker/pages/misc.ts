@@ -137,7 +137,7 @@ export function book(): Response {
         <p class="small book-note">Enter $0 on Gumroad to download immediately — or pay what you want to help keep MadeVisa free and independent.</p>
       </div>
       <div class="book-cover-stage">
-        <img class="book-hero-cover" src="/book-cover.webp" alt="Book cover: ${esc(BOOK_TITLE)}" width="340" referrerpolicy="no-referrer">
+        <img class="book-hero-cover" src="/book-cover.webp" alt="Book cover: ${esc(BOOK_TITLE)}" width="480" referrerpolicy="no-referrer">
       </div>
     </div>
   </section>
