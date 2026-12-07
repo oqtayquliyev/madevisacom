@@ -149,8 +149,8 @@ const BRAND_PALETTE = [
 const BRAND_GRADIENTS = [
   { name: 'Midnight Horizon', css: 'linear-gradient(135deg, #070913 0%, #162454 55%, #1951FC 100%)', usage: 'Hero cover & keynote spreads' },
   { name: 'Emerald Current', css: 'linear-gradient(135deg, #04251D 0%, #059669 100%)', usage: 'Search & live freshness systems' },
-  { name: 'Ultraviolet Flow', css: 'linear-gradient(135deg, #1A1038 0%, #6D28D9 65%, #EC4899 100%)', usage: 'Candidate journey & CV intelligence' },
-  { name: 'Sunrise Coral', css: 'linear-gradient(135deg, #FFEDD5 0%, #FDBA74 50%, #F43F5E 100%)', usage: 'Future experiments & callouts' },
+  { name: 'Ultraviolet Flow', css: 'linear-gradient(135deg, #1A1038 0%, #6D28D9 65%, #BE185D 100%)', usage: 'Candidate journey & CV intelligence' },
+  { name: 'Sunrise Coral', css: 'linear-gradient(135deg, #9A3412 0%, #EA580C 52%, #E11D48 100%)', usage: 'Future experiments & callouts' },
 ];
 
 const esc = (s: unknown) =>
@@ -1016,7 +1016,7 @@ if (root && bootstrapEl) {
                 baEvidence
                   ? `<div class="sc-ba-img-wrap">
                       <img src="${esc(baEvidence.fileData)}" alt="After: ${esc(baEvidence.title)}" class="sc-ba-after">
-                      <div class="sc-ba-before-clip" style="width:${baSplit}%">
+                      <div class="sc-ba-before-clip" style="clip-path:inset(0 ${100 - baSplit}% 0 0)">
                         <img src="${esc(baEvidence.beforeData)}" alt="Before: ${esc(baEvidence.title)}">
                       </div>
                       <div class="sc-ba-divider" style="left:${baSplit}%"></div>
@@ -1025,21 +1025,40 @@ if (root && bootstrapEl) {
                     </div>`
                   : `<div class="sc-ba-img-wrap sc-ba-mock-wrap">
                       <div class="sc-ba-mock mock-after">
-                        <span class="sc-mono-kicker">AFTER · REDESIGNED LIVE INTERFACE</span>
-                        <h4>Senior Product Designer — Search</h4>
-                        <div class="sc-ba-meta-clean">Spain · On-site · €90.4k–€143.1k · Customer Architects · jobs.elastic.co</div>
-                        <div class="sc-ba-ctas">
-                          <span class="ghost">Copy link</span>
-                          <span class="ghost">More at Elastic</span>
-                          <span class="primary">Apply directly ↗</span>
+                        <div class="sc-ba-col">
+                          <span class="sc-mono-kicker">AFTER · REDESIGNED LIVE INTERFACE</span>
+                          <h4>Senior Product Designer — Search</h4>
+                          <div class="sc-ba-meta-clean">Uncluttered editorial hierarchy · Boilerplate disclaimers removed · Unified monochrome metadata icons</div>
+                        </div>
+                        <div class="sc-ba-col">
+                          <div class="sc-ba-spec-box">
+                            <div class="sc-ba-spec-row"><span>Location &amp; Mode</span><strong>Spain · On-site</strong></div>
+                            <div class="sc-ba-spec-row"><span>Compensation</span><strong>€90,400 – €143,100 EUR</strong></div>
+                            <div class="sc-ba-spec-row"><span>Team &amp; ATS</span><strong>Customer Architects · jobs.elastic.co</strong></div>
+                          </div>
+                          <div class="sc-ba-ctas">
+                            <span class="ghost">Copy link</span>
+                            <span class="ghost">More at Elastic</span>
+                            <span class="primary">Apply directly ↗</span>
+                          </div>
                         </div>
                       </div>
-                      <div class="sc-ba-before-clip" style="width:${baSplit}%">
+                      <div class="sc-ba-before-clip" style="clip-path:inset(0 ${100 - baSplit}% 0 0)">
                         <div class="sc-ba-mock mock-before">
-                          <span class="sc-mono-kicker">BEFORE · EARLIER CLUTTERED LAYOUT</span>
-                          <h4>Senior Product Designer — Search</h4>
-                          <p>Role overview: Not stated — the ad doesn’t say. Ask the company before applying. MadeVisa doesn’t issue visas or act as an immigration adviser...</p>
-                          <div class="sc-ba-ctas-old"><span>Apply</span><span>Copy</span><span>More</span></div>
+                          <div class="sc-ba-col">
+                            <span class="sc-mono-kicker">BEFORE · EARLIER CLUTTERED LAYOUT</span>
+                            <h4>Senior Product Designer — Search</h4>
+                            <p>Role overview: Not stated — the ad doesn’t say. Ask the company before applying. MadeVisa doesn’t issue visas or act as an immigration adviser...</p>
+                            <div class="sc-ba-ctas-old"><span>Apply</span><span>Copy</span><span>More</span></div>
+                          </div>
+                          <div class="sc-ba-col">
+                            <div class="sc-ba-old-box">
+                              <strong>Old Metadata Sidebar</strong>
+                              <span>• Mixed icon tint colors across rows</span>
+                              <span>• Uneven button sizing &amp; hierarchy</span>
+                              <span>• Repetitive legal disclaimers above fold</span>
+                            </div>
+                          </div>
                         </div>
                       </div>
                       <div class="sc-ba-divider" style="left:${baSplit}%"></div>
@@ -1306,7 +1325,7 @@ if (root && bootstrapEl) {
               <p>Every section stays synced with Cloudflare D1, powered by live Gemini product analysis, and sanitized for external portfolio sharing.</p>
             </div>
             <div class="sc-finale-actions">
-              <button type="button" class="sc-cta sc-cta-dark" data-global-present>Launch 14-Slide Deck</button>
+              <button type="button" class="sc-cta sc-cta-bright" data-global-present>Launch 14-Slide Deck</button>
               <a class="sc-cta sc-cta-blue" href="/admin/ux-case-study/export/indeed-pdf" target="_blank" rel="noopener">Export Visual PDF ↗</a>
               <button type="button" class="sc-cta sc-cta-outline-dark" data-download-md>Download Markdown</button>
             </div>
@@ -1997,7 +2016,7 @@ if (root && bootstrapEl) {
       baSplit = Number(t.value) || 50;
       const clip = root.querySelector<HTMLElement>('.sc-ba-before-clip');
       const div = root.querySelector<HTMLElement>('.sc-ba-divider');
-      if (clip) clip.style.width = `${baSplit}%`;
+      if (clip) clip.style.clipPath = `inset(0 ${100 - baSplit}% 0 0)`;
       if (div) div.style.left = `${baSplit}%`;
       return;
     }
