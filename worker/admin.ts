@@ -187,10 +187,10 @@ export async function admin(req: Request, env: Env): Promise<Response> {
       return handleUxApi(req, env, subPath);
     }
     if (path === '/admin/ux-case-study/export/indeed-pdf') {
-      return renderIndeedExportPage(env);
+      return renderIndeedExportPage(env, '/admin/ux-case-study', false);
     }
     if (path === '/admin/ux-case-study') {
-      return renderUxCaseStudyPage(env, who.email);
+      return renderUxCaseStudyPage(env, { isAdmin: true, whoEmail: who.email });
     }
 
     const d = await data(env);

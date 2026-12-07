@@ -1,8 +1,8 @@
-// MadeVisa Admin — UX Case Study & Design Evidence Center (backend router, D1 persistence, Figma sync, and PDF export).
-// Every route in this module is invoked ONLY after Cloudflare Access authentication in worker/admin.ts succeeds.
+// MadeVisa UX Case Study & Design Evidence Center (public read-only showcase + Cloudflare Access-gated admin API, D1 persistence, Figma sync, and PDF export).
+// All admin mutations (/admin/api/ux/*) and admin-mode editing are invoked ONLY after Cloudflare Access authentication in worker/admin.ts succeeds.
 
 import type { Env } from './db';
-import { esc, BRAND_EMBLEM } from './html';
+import { esc, BRAND_EMBLEM, SITE } from './html';
 import { BUILD } from './build-id';
 import {
   PRODUCT_INVENTORY,
@@ -959,16 +959,62 @@ export async function handleUxApi(req: Request, env: Env, subPath: string): Prom
   }
 }
 
-export async function renderUxCaseStudyPage(env: Env, whoEmail: string): Promise<Response> {
-  const state = await loadWorkspaceState(env);
+export async function renderUxCaseStudyPage(
+  env: Env,
+  opts: { isAdmin: boolean; whoEmail?: string }
+): Promise<Response> {
+  const fullState = await loadWorkspaceState(env);
+  const isAdmin = opts.isAdmin;
+
+  // On public view, strip internal admin capabilities, author notes, and owner email.
+  const publicSections: Record<string, StoredSection> = {};
+  for (const [slug, sec] of Object.entries(fullState.sections)) {
+    const cleanContent = { ...(sec.content ?? {}) };
+    if (!isAdmin) delete cleanContent.authorNotes;
+    publicSections[slug] = { ...sec, content: cleanContent };
+  }
+
+  const bootstrapState = isAdmin
+    ? fullState
+    : {
+        ...fullState,
+        sections: publicSections,
+        missingEvidenceChecklist: [],
+        capabilities: { geminiConfigured: false, figmaConfigured: false, databaseType: 'Cloudflare D1' },
+      };
+
+  const brandHref = isAdmin ? '/admin' : '/';
+  const brandTitle = isAdmin ? 'Back to Admin Overview' : 'Back to MadeVisa';
+  const pdfHref = isAdmin ? '/admin/ux-case-study/export/indeed-pdf' : '/ux-case-study/export/indeed-pdf';
+  const pageTitle = 'MadeVisa — UX Case Study & Brand Showcase';
+  const pageDesc =
+    'Interactive UX design case study, product architecture, live interface previews, and digital brand guidelines for MadeVisa — an international job discovery and work-visa platform.';
+  const canonical = `${SITE}/ux-case-study`;
+  const ogImage = `${SITE}/og-logo.png`;
 
   const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>MadeVisa — UX Case Study &amp; Brand Showcase</title>
+<meta name="robots" content="${isAdmin ? 'noindex, nofollow' : 'index, follow'}">
+<title>${pageTitle}</title>
+<meta name="description" content="${esc(pageDesc)}">
+${
+  isAdmin
+    ? ''
+    : `<link rel="canonical" href="${esc(canonical)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MadeVisa">
+<meta property="og:title" content="${pageTitle}">
+<meta property="og:description" content="${esc(pageDesc)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta property="og:image" content="${esc(ogImage)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${pageTitle}">
+<meta name="twitter:description" content="${esc(pageDesc)}">
+<meta name="twitter:image" content="${esc(ogImage)}">`
+}
 <link rel="icon" href="/favicon.ico?v=${BUILD}" sizes="any">
 <link rel="icon" href="/favicon.png?v=${BUILD}" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${BUILD}">
@@ -980,7 +1026,7 @@ export async function renderUxCaseStudyPage(env: Env, whoEmail: string): Promise
 <body class="showcase-body">
 <header class="sc-topbar">
   <div class="sc-topbar-inner">
-    <a href="/admin" class="sc-brand" title="Back to Admin Overview">
+    <a href="${brandHref}" class="sc-brand" title="${brandTitle}">
       <img src="${BRAND_EMBLEM}" alt="MadeVisa emblem" width="32" height="32" referrerpolicy="no-referrer">
       <span>madevisa</span>
     </a>
@@ -992,34 +1038,38 @@ export async function renderUxCaseStudyPage(env: Env, whoEmail: string): Promise
       <a href="#ch-10">10 Metrics</a>
     </nav>
     <div class="sc-topbar-actions">
+      ${isAdmin ? '<a class="sc-btn sc-btn-ghost" href="/ux-case-study" target="_blank" rel="noopener">Public Page ↗</a>' : ''}
       <button type="button" class="sc-btn sc-btn-ghost" data-global-present>Present 14 Slides</button>
-      <button type="button" class="sc-btn sc-btn-studio" data-open-studio>Studio &amp; AI</button>
-      <a class="sc-btn sc-btn-primary" href="/admin/ux-case-study/export/indeed-pdf" target="_blank" rel="noopener">Export PDF ↗</a>
+      ${isAdmin ? '<button type="button" class="sc-btn sc-btn-studio" data-open-studio>Studio &amp; AI</button>' : ''}
+      <a class="sc-btn sc-btn-primary" href="${pdfHref}" target="_blank" rel="noopener">Export PDF ↗</a>
     </div>
   </div>
 </header>
 
-<div id="ux-app" class="sc-root" data-owner-email="${esc(whoEmail)}">
+<div id="ux-app" class="sc-root" data-mode="${isAdmin ? 'admin' : 'public'}">
   <div class="sc-loading">Loading MadeVisa UX Case Study &amp; Brand Showcase…</div>
 </div>
 
-<script id="ux-bootstrap" type="application/json">${safeJsonForScript(state)}</script>
+<script id="ux-bootstrap" type="application/json">${safeJsonForScript(bootstrapState)}</script>
 <script src="/js/uxadmin.js?v=${BUILD}" defer></script>
 </body>
 </html>`;
 
-  return new Response(html, {
-    status: 200,
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Robots-Tag': 'noindex',
-    },
-  });
+  const headers: Record<string, string> = {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': isAdmin ? 'no-store' : 'public, max-age=60',
+  };
+  if (isAdmin) headers['X-Robots-Tag'] = 'noindex';
+
+  return new Response(html, { status: 200, headers });
 }
 
 // Sanitized Print / Save-as-PDF Editorial Showcase & 14-Slide Indeed Portfolio Export (strips private admin email and internal ops details).
-export async function renderIndeedExportPage(env: Env): Promise<Response> {
+export async function renderIndeedExportPage(
+  env: Env,
+  backHref = '/ux-case-study',
+  isPublic = true
+): Promise<Response> {
   const state = await loadWorkspaceState(env);
   const t = state.liveMetrics.totals;
   const generatedDate = new Date().toISOString().slice(0, 10);
@@ -1070,7 +1120,9 @@ export async function renderIndeedExportPage(env: Env): Promise<Response> {
           </div>`
         )
         .join('')}</div>`
-    : '<p class="pdf-muted">Additional manual external metrics can be logged in the Studio drawer with dates and verified sources.</p>';
+    : isPublic
+      ? ''
+      : '<p class="pdf-muted">Additional manual external metrics can be logged in the Studio drawer with dates and verified sources.</p>';
 
   const html = `<!doctype html>
 <html lang="en">
@@ -1163,7 +1215,7 @@ export async function renderIndeedExportPage(env: Env): Promise<Response> {
 <div class="toolbar">
   <strong>MadeVisa UX Case Study &amp; Brand Showcase · Indeed Portfolio Export</strong>
   <div class="toolbar-actions">
-    <a class="tbtn" href="/admin/ux-case-study">← Back to Showcase</a>
+    <a class="tbtn" href="${esc(backHref)}">← Back to Showcase</a>
     <button type="button" class="tbtn primary" onclick="window.print()">Print / Save Visual PDF</button>
   </div>
 </div>
@@ -1218,7 +1270,7 @@ export async function renderIndeedExportPage(env: Env): Promise<Response> {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-store',
+      'Cache-Control': isPublic ? 'public, max-age=60' : 'no-store',
       'X-Robots-Tag': 'noindex',
     },
   });

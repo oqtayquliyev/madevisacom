@@ -164,6 +164,8 @@ const bootstrapEl = document.getElementById('ux-bootstrap');
 
 if (root && bootstrapEl) {
   let state: WorkspaceState = JSON.parse(bootstrapEl.textContent || '{}');
+  const isAdmin = root.dataset.mode === 'admin';
+  const pdfHref = isAdmin ? '/admin/ux-case-study/export/indeed-pdf' : '/ux-case-study/export/indeed-pdf';
 
   // Interactive Presentation State
   let activeTier: 'all' | 'live' | 'previous' | 'planned' = 'all';
@@ -295,7 +297,7 @@ if (root && bootstrapEl) {
             <div class="sc-hero-actions">
               <a href="#ch-05" class="sc-cta sc-cta-bright">Explore Live Product ↓</a>
               <button type="button" class="sc-cta sc-cta-outline" data-global-present>Launch 14-Slide Deck</button>
-              <button type="button" class="sc-cta sc-cta-subtle" data-open-studio="ai">Run Gemini Analysis</button>
+              ${isAdmin ? '<button type="button" class="sc-cta sc-cta-subtle" data-open-studio="ai">Run Gemini Analysis</button>' : `<a href="${pdfHref}" target="_blank" rel="noopener" class="sc-cta sc-cta-subtle">Export Visual PDF ↗</a>`}
             </div>
           </div>
 
@@ -360,7 +362,7 @@ if (root && bootstrapEl) {
               <h2 class="sc-display">One open window into global careers and work visas.</h2>
               <p class="sc-editorial-quote">“Finding a job in another country shouldn’t require creating ten accounts just to discover whether an employer sponsors visas.”</p>
               <p class="sc-body-lg">${esc(ov.roleAndOwnership || 'Designed and built solo from zero to production: information architecture, visual design system, client-side search engine, browser-local CV matching, programmatic country SEO, and Cloudflare D1 data pipelines.')}</p>
-              <button type="button" class="sc-inline-edit" data-edit-slug="overview">Edit Vision &amp; Overview in Studio →</button>
+              ${isAdmin ? '<button type="button" class="sc-inline-edit" data-edit-slug="overview">Edit Vision &amp; Overview in Studio →</button>' : ''}
             </div>
 
             <div class="sc-vision-art">
@@ -1008,7 +1010,7 @@ if (root && bootstrapEl) {
                 <span class="sc-mono-kicker">Interactive Comparison · Drag Slider</span>
                 <h3>${baEvidence ? esc(baEvidence.title) : 'Iteration Spotlight: Job Detail & Hierarchy Redesign'}</h3>
               </div>
-              <button type="button" class="sc-inline-edit-dark" data-open-studio="evidence">Upload Before / After Screenshot →</button>
+              ${isAdmin ? '<button type="button" class="sc-inline-edit-dark" data-open-studio="evidence">Upload Before / After Screenshot →</button>' : ''}
             </div>
 
             <div class="sc-ba-stage">
@@ -1089,10 +1091,14 @@ if (root && bootstrapEl) {
                           <p><strong>Problem:</strong> ${esc(d.problem)}</p>
                           <p><strong>Alternatives Considered:</strong> ${esc(d.alternatives)}</p>
                           <p><strong>Planned Evolution:</strong> ${esc(d.improvements)}</p>
-                          ${d.aiSuggestions ? `<div class="sc-ai-critique"><strong>Gemini UX Critique:</strong><pre>${esc(d.aiSuggestions)}</pre></div>` : ''}
-                          <div class="sc-dec-actions">
-                            <button type="button" class="sc-cta sc-cta-outline" data-critique-dec="${esc(d.id)}">Run Gemini UX Critique</button>
-                          </div>
+                          ${d.aiSuggestions ? `<div class="sc-ai-critique"><strong>UX Critique Notes:</strong><pre>${esc(d.aiSuggestions)}</pre></div>` : ''}
+                          ${
+                            isAdmin
+                              ? `<div class="sc-dec-actions">
+                                  <button type="button" class="sc-cta sc-cta-outline" data-critique-dec="${esc(d.id)}">Run Gemini UX Critique</button>
+                                </div>`
+                              : ''
+                          }
                         </div>`
                       : ''
                   }
@@ -1107,7 +1113,7 @@ if (root && bootstrapEl) {
               <ul>
                 ${handoffList
                   .map(
-                    (c, idx) => `<li><label><input type="checkbox" data-check-group="handoffChecklist" data-check-idx="${idx}" ${c.done ? 'checked' : ''}><span>${esc(c.item)}</span></label></li>`
+                    (c, idx) => `<li><label><input type="checkbox" ${isAdmin ? `data-check-group="handoffChecklist" data-check-idx="${idx}"` : 'disabled'} ${c.done ? 'checked' : ''}><span>${esc(c.item)}</span></label></li>`
                   )
                   .join('')}
               </ul>
@@ -1117,7 +1123,7 @@ if (root && bootstrapEl) {
               <ul>
                 ${qaList
                   .map(
-                    (c, idx) => `<li><label><input type="checkbox" data-check-group="qaChecklist" data-check-idx="${idx}" ${c.done ? 'checked' : ''}><span>${esc(c.item)}</span></label></li>`
+                    (c, idx) => `<li><label><input type="checkbox" ${isAdmin ? `data-check-group="qaChecklist" data-check-idx="${idx}"` : 'disabled'} ${c.done ? 'checked' : ''}><span>${esc(c.item)}</span></label></li>`
                   )
                   .join('')}
               </ul>
@@ -1174,7 +1180,7 @@ if (root && bootstrapEl) {
               ? `<div class="sc-country-bars">
                   <div class="sc-ds-row-head">
                     <span class="sc-mono-kicker">Verified Live Country Distribution (Cloudflare D1)</span>
-                    <button type="button" class="sc-inline-edit-dark" data-refresh-state>Refresh Live D1 ↻</button>
+                    ${isAdmin ? '<button type="button" class="sc-inline-edit-dark" data-refresh-state>Refresh Live D1 ↻</button>' : ''}
                   </div>
                   <div class="sc-bars-grid">
                     ${(m.topCountries ?? [])
@@ -1212,68 +1218,78 @@ if (root && bootstrapEl) {
           }
 
           <div class="sc-honest-note">
-            <strong>Measurement Integrity Disclosure:</strong> Outbound Apply CTR, client-side search query volume, and Google Search Console clicks are not currently tracked in D1 and are intentionally left unfabricated. You can log verified external metrics with dates &amp; sources anytime in the Studio drawer.
+            <strong>Measurement Integrity Disclosure:</strong> Outbound Apply CTR, client-side search query volume, and Google Search Console clicks are not currently tracked in D1 and are intentionally left unfabricated.${isAdmin ? ' You can log verified external metrics with dates &amp; sources anytime in the Studio drawer.' : ''}
           </div>
 
-          <div class="sc-gallery-block">
-            <div class="sc-ds-row-head">
-              <div>
-                <span class="sc-mono-kicker">Visual Evidence Gallery &amp; Figma Artifacts</span>
-                <h3>Uploaded Screenshots, Annotations &amp; Linked Design Files (${state.evidence.length + state.figmaLinks.length})</h3>
-              </div>
-              <div class="sc-sec-actions">
-                <button type="button" class="sc-cta sc-cta-outline" data-open-studio="evidence">+ Upload Screenshot / Evidence</button>
-                <button type="button" class="sc-cta sc-cta-subtle" data-open-studio="figma">Link Figma File</button>
-              </div>
-            </div>
+          ${
+            isAdmin || state.evidence.length > 0 || state.figmaLinks.length > 0
+              ? `<div class="sc-gallery-block">
+                  <div class="sc-ds-row-head">
+                    <div>
+                      <span class="sc-mono-kicker">Visual Evidence Gallery &amp; Figma Artifacts</span>
+                      <h3>Uploaded Screenshots, Annotations &amp; Linked Design Files (${state.evidence.length + state.figmaLinks.length})</h3>
+                    </div>
+                    ${
+                      isAdmin
+                        ? `<div class="sc-sec-actions">
+                            <button type="button" class="sc-cta sc-cta-outline" data-open-studio="evidence">+ Upload Screenshot / Evidence</button>
+                            <button type="button" class="sc-cta sc-cta-subtle" data-open-studio="figma">Link Figma File</button>
+                          </div>`
+                        : ''
+                    }
+                  </div>
 
-            ${
-              state.evidence.length
-                ? `<div class="sc-ev-gallery">
-                    ${state.evidence
-                      .map(
-                        (e) => `<figure class="sc-ev-tile">
-                          ${
-                            e.fileData && e.fileMime.startsWith('image/')
-                              ? `<div class="sc-ev-img" data-open-lightbox="${esc(e.id)}">
-                                  <img src="${esc(e.fileData)}" alt="${esc(e.title)}">
-                                  ${e.annotations.map((a, i) => `<span class="sc-pin" style="left:${a.x}%;top:${a.y}%" title="${esc(a.label)}">${i + 1}</span>`).join('')}
-                                </div>`
-                              : `<div class="sc-ev-placeholder">${esc(e.category.toUpperCase())}</div>`
-                          }
-                          <figcaption>
-                            <strong>${esc(e.title)}</strong>
-                            <span>${esc(e.category)} · ${esc(e.verificationStatus)}${e.evidenceDate ? ` · ${esc(e.evidenceDate)}` : ''}</span>
-                            <div class="sc-ev-tile-actions">
-                              ${e.fileData && e.fileMime.startsWith('image/') ? `<button type="button" data-open-annot="${esc(e.id)}">Annotate (${e.annotations.length})</button>` : ''}
-                              ${e.sourceUrl ? `<a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener">Source ↗</a>` : ''}
-                            </div>
-                          </figcaption>
-                        </figure>`
-                      )
-                      .join('')}
-                  </div>`
-                : `<div class="sc-ev-empty">
-                    <p>No custom screenshots uploaded yet — your live MadeVisa site is already embedded above, and you can upload high-res desktop/mobile captures, Figma frames, or Before/After images here to annotate with UX callout pins.</p>
-                    <button type="button" class="sc-cta sc-cta-bright" data-open-studio="evidence">Upload First Screenshot</button>
-                  </div>`
-            }
+                  ${
+                    state.evidence.length
+                      ? `<div class="sc-ev-gallery">
+                          ${state.evidence
+                            .map(
+                              (e) => `<figure class="sc-ev-tile">
+                                ${
+                                  e.fileData && e.fileMime.startsWith('image/')
+                                    ? `<div class="sc-ev-img" data-open-lightbox="${esc(e.id)}">
+                                        <img src="${esc(e.fileData)}" alt="${esc(e.title)}">
+                                        ${e.annotations.map((a, i) => `<span class="sc-pin" style="left:${a.x}%;top:${a.y}%" title="${esc(a.label)}">${i + 1}</span>`).join('')}
+                                      </div>`
+                                    : `<div class="sc-ev-placeholder">${esc(e.category.toUpperCase())}</div>`
+                                }
+                                <figcaption>
+                                  <strong>${esc(e.title)}</strong>
+                                  <span>${esc(e.category)} · ${esc(e.verificationStatus)}${e.evidenceDate ? ` · ${esc(e.evidenceDate)}` : ''}</span>
+                                  <div class="sc-ev-tile-actions">
+                                    ${isAdmin && e.fileData && e.fileMime.startsWith('image/') ? `<button type="button" data-open-annot="${esc(e.id)}">Annotate (${e.annotations.length})</button>` : ''}
+                                    ${e.sourceUrl ? `<a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener">Source ↗</a>` : ''}
+                                  </div>
+                                </figcaption>
+                              </figure>`
+                            )
+                            .join('')}
+                        </div>`
+                      : isAdmin
+                        ? `<div class="sc-ev-empty">
+                            <p>No custom screenshots uploaded yet — your live MadeVisa site is already embedded above, and you can upload high-res desktop/mobile captures, Figma frames, or Before/After images here to annotate with UX callout pins.</p>
+                            <button type="button" class="sc-cta sc-cta-bright" data-open-studio="evidence">Upload First Screenshot</button>
+                          </div>`
+                        : ''
+                  }
 
-            ${
-              state.figmaLinks.length
-                ? `<div class="sc-figma-strip">
-                    ${state.figmaLinks
-                      .map(
-                        (f) => `<a class="sc-figma-chip" href="${esc(f.figmaUrl)}" target="_blank" rel="noopener">
-                          <strong>${esc(f.fileName)} ↗</strong>
-                          <span>${esc(f.componentName || f.sectionSlug)}</span>
-                        </a>`
-                      )
-                      .join('')}
-                  </div>`
-                : ''
-            }
-          </div>
+                  ${
+                    state.figmaLinks.length
+                      ? `<div class="sc-figma-strip">
+                          ${state.figmaLinks
+                            .map(
+                              (f) => `<a class="sc-figma-chip" href="${esc(f.figmaUrl)}" target="_blank" rel="noopener">
+                                <strong>${esc(f.fileName)} ↗</strong>
+                                <span>${esc(f.componentName || f.sectionSlug)}</span>
+                              </a>`
+                            )
+                            .join('')}
+                        </div>`
+                      : ''
+                  }
+                </div>`
+              : ''
+          }
         </div>
       </section>
     `;
@@ -1326,7 +1342,7 @@ if (root && bootstrapEl) {
             </div>
             <div class="sc-finale-actions">
               <button type="button" class="sc-cta sc-cta-bright" data-global-present>Launch 14-Slide Deck</button>
-              <a class="sc-cta sc-cta-blue" href="/admin/ux-case-study/export/indeed-pdf" target="_blank" rel="noopener">Export Visual PDF ↗</a>
+              <a class="sc-cta sc-cta-blue" href="${pdfHref}" target="_blank" rel="noopener">Export Visual PDF ↗</a>
               <button type="button" class="sc-cta sc-cta-outline-dark" data-download-md>Download Markdown</button>
             </div>
           </div>
@@ -1340,7 +1356,7 @@ if (root && bootstrapEl) {
   // ---------------------------------------------------------------------------
 
   function renderStudioDrawer(): string {
-    if (!studioOpen) return '';
+    if (!isAdmin || !studioOpen) return '';
     const sec = state.sections[editorSlug];
     const content = sec?.content ?? {};
     const an = state.sections.analysis?.content ?? {};
@@ -1537,7 +1553,7 @@ if (root && bootstrapEl) {
           </div>
           <div class="sc-present-controls">
             <span>${String(presentIdx + 1).padStart(2, '0')} / ${slides.length}</span>
-            <a class="sc-btn sc-btn-primary" href="/admin/ux-case-study/export/indeed-pdf" target="_blank" rel="noopener">Export PDF ↗</a>
+            <a class="sc-btn sc-btn-primary" href="${pdfHref}" target="_blank" rel="noopener">Export PDF ↗</a>
             <button type="button" class="sc-close-btn" data-close-present aria-label="Exit presentation">✕</button>
           </div>
         </div>
@@ -1584,7 +1600,7 @@ if (root && bootstrapEl) {
       }
     }
 
-    if (annotatingEvId) {
+    if (isAdmin && annotatingEvId) {
       const ev = state.evidence.find((e) => e.id === annotatingEvId);
       if (ev && ev.fileData) {
         out += `<div class="sc-modal-bg" data-close-annot>
@@ -1659,7 +1675,7 @@ if (root && bootstrapEl) {
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const openStudio = t.closest<HTMLElement>('[data-open-studio]');
-    if (openStudio) {
+    if (openStudio && isAdmin) {
       const tab = openStudio.dataset.openStudio as typeof studioTab;
       if (tab && ['ai', 'evidence', 'metrics', 'figma', 'editor'].includes(tab)) studioTab = tab;
       studioOpen = true;
@@ -1754,7 +1770,7 @@ if (root && bootstrapEl) {
       return;
     }
 
-    const critiqueBtn = target.closest<HTMLElement>('[data-critique-dec]');
+    const critiqueBtn = isAdmin ? target.closest<HTMLElement>('[data-critique-dec]') : null;
     if (critiqueBtn) {
       const id = critiqueBtn.dataset.critiqueDec!;
       const dec = state.decisions.find((d) => d.id === id);
@@ -1772,7 +1788,7 @@ if (root && bootstrapEl) {
       return;
     }
 
-    const editSlugBtn = target.closest<HTMLElement>('[data-edit-slug]');
+    const editSlugBtn = isAdmin ? target.closest<HTMLElement>('[data-edit-slug]') : null;
     if (editSlugBtn) {
       editorSlug = editSlugBtn.dataset.editSlug || 'overview';
       studioTab = 'editor';
@@ -1799,7 +1815,7 @@ if (root && bootstrapEl) {
       return;
     }
 
-    if (target.closest('[data-run-analysis]')) {
+    if (isAdmin && target.closest('[data-run-analysis]')) {
       await withBusy('Running live Gemini Product Analysis…', async () => {
         await api('/analyze', { method: 'POST', body: '{}' });
         await refreshState();
@@ -1904,7 +1920,7 @@ if (root && bootstrapEl) {
       return;
     }
 
-    const openAn = target.closest<HTMLElement>('[data-open-annot]');
+    const openAn = isAdmin ? target.closest<HTMLElement>('[data-open-annot]') : null;
     if (openAn) {
       annotatingEvId = openAn.dataset.openAnnot || null;
       studioOpen = false;
@@ -2046,7 +2062,7 @@ if (root && bootstrapEl) {
       render();
       return;
     }
-    if (t.dataset.checkGroup) {
+    if (isAdmin && t.dataset.checkGroup) {
       const group = t.dataset.checkGroup;
       const idx = Number(t.dataset.checkIdx);
       const sec = state.sections.handoff;
@@ -2059,6 +2075,7 @@ if (root && bootstrapEl) {
   });
 
   root.addEventListener('submit', async (e) => {
+    if (!isAdmin) return;
     const form = e.target as HTMLFormElement;
     if (form.id === 'ux-evidence-form') {
       e.preventDefault();

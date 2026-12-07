@@ -14,6 +14,7 @@ import { textPages } from '../content/pages';
 import { visaGuides } from '../content/visa/index';
 import { sync } from './sync';
 import { admin } from './admin';
+import { renderIndeedExportPage, renderUxCaseStudyPage } from './ux-case-study';
 import { SITE } from './html';
 import { BUILD } from './build-id';
 
@@ -53,7 +54,7 @@ export default {
     }
 
     // Short-lived edge cache for pages and data: most visitors never touch the database.
-    const cacheable = path !== '/status';
+    const cacheable = path !== '/status' && path !== '/ux-case-study' && path !== '/ux-case-study/export/indeed-pdf';
     const cache = (caches as unknown as { default: Cache }).default;
     const key = new Request(`${url.toString()}${url.search ? '&' : '?'}__b=${BUILD}`, { method: 'GET' });
     if (cacheable) {
@@ -98,6 +99,9 @@ async function route(path: string, url: URL, env: Env): Promise<Response> {
   if (path === '/status') return Response.redirect(`${url.origin}/admin`, 302);
   if (path === '/cv-match') return cvMatch();
   if (path === '/book') return book();
+  if (path === '/ux-case-study') return renderUxCaseStudyPage(env, { isAdmin: false });
+  if (path === '/ux-case-study/export/indeed-pdf') return renderIndeedExportPage(env, '/ux-case-study', true);
+  if (path === '/case-study' || path === '/ux-case-studies') return Response.redirect(`${url.origin}/ux-case-study`, 301);
 
   if (path === '/api/jobs.json') return blobResponse(env, 'jobs', 'application/json');
   if (path === '/api/stats.json') return blobResponse(env, 'stats', 'application/json');
@@ -141,6 +145,7 @@ function sitemapPages(): Response {
     ['/job-market', 'daily', '0.85'],
     ['/cv-match', 'monthly', '0.7'],
     ['/book', 'monthly', '0.7'],
+    ['/ux-case-study', 'weekly', '0.8'],
     ...Object.keys(textPages).map((s): [string, string, string] => [`/${s}`, 'monthly', '0.4']),
   ];
   return xml(`<?xml version="1.0" encoding="UTF-8"?>

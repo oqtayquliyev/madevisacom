@@ -147,6 +147,7 @@ export const NAV: { href: string; label: string; icon: IconName; short: string }
 const COMPANY_LINKS: { href: string; label: string }[] = [
   { href: '/about', label: 'About MadeVisa' },
   { href: '/how-it-works', label: 'How it works' },
+  { href: '/ux-case-study', label: 'UX Case Study' },
   { href: '/editorial-policy', label: 'Editorial policy' },
   { href: '/contact', label: 'Contact' },
 ];
