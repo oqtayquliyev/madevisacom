@@ -1,8 +1,9 @@
-// MadeVisa Admin — Interactive 12-Tab UX Case Study & Design Evidence Center.
-// Communicates strictly with authenticated /admin/api/ux/* routes and persists all data to Cloudflare D1.
+// MadeVisa — Continuous Art-Directed UX Case Study & Digital Brand Showcase
+// One long scrollable presentation (Chapters 01–11) + Live MadeVisa product previews +
+// Interactive Search Sandbox + Visual Brand Guidelines + Before/After Slider +
+// Slide-Over Studio Drawer preserving 100% of Gemini AI, D1 persistence, Evidence Library, Figma & PDF export.
 
 type SectionStatus = 'analyzed' | 'evidence_available' | 'needs_review' | 'missing_evidence' | 'ready';
-
 type Annotation = { id: string; x: number; y: number; label: string; note: string };
 
 type EvidenceItem = {
@@ -102,48 +103,95 @@ type WorkspaceState = {
   capabilities: { geminiConfigured: boolean; figmaConfigured: boolean; databaseType: string };
 };
 
-const TABS = [
-  { id: 'overview', label: 'Overview', slug: 'overview' },
-  { id: 'analysis', label: 'AI Product Analysis', slug: 'analysis' },
-  { id: 'research', label: 'UX Research', slug: 'research' },
-  { id: 'search', label: 'Search & Discovery', slug: 'search' },
-  { id: 'journey', label: 'Candidate Journey', slug: 'journey' },
-  { id: 'design-system', label: 'Design System', slug: 'design-system' },
-  { id: 'decisions', label: 'Design Decisions', slug: 'decisions' },
-  { id: 'handoff', label: 'Dev & Handoff', slug: 'handoff' },
-  { id: 'analytics', label: 'Analytics & Metrics', slug: 'analytics' },
-  { id: 'experiments', label: 'Experiments', slug: 'experiments' },
-  { id: 'evidence', label: 'Evidence Library', slug: '' },
-  { id: 'presentation', label: 'Presentation Builder', slug: '' },
+const BRAND_EMBLEM = '/assets/aistudio/Multicolored_Twisted_Loop_Emblem_1_ce7a51d1.png';
+
+const CHAPTERS = [
+  { num: '01', id: 'ch-01', label: 'The Vision' },
+  { num: '02', id: 'ch-02', label: 'The Problem' },
+  { num: '03', id: 'ch-03', label: 'Product Strategy' },
+  { num: '04', id: 'ch-04', label: 'Architecture' },
+  { num: '05', id: 'ch-05', label: 'Job Discovery' },
+  { num: '06', id: 'ch-06', label: 'Search & Filtering' },
+  { num: '07', id: 'ch-07', label: 'Candidate UX' },
+  { num: '08', id: 'ch-08', label: 'Design System' },
+  { num: '09', id: 'ch-09', label: 'Implementation' },
+  { num: '10', id: 'ch-10', label: 'Results & Metrics' },
+  { num: '11', id: 'ch-11', label: 'Future Opportunities' },
 ] as const;
 
-const STATUS_META: Record<SectionStatus, { label: string; cls: string }> = {
-  analyzed: { label: 'Analyzed', cls: 'st-analyzed' },
-  evidence_available: { label: 'Evidence available', cls: 'st-evidence' },
-  needs_review: { label: 'Needs review', cls: 'st-review' },
-  missing_evidence: { label: 'Missing evidence', cls: 'st-missing' },
-  ready: { label: 'Ready to publish', cls: 'st-ready' },
-};
+const LIVE_SCREENS = [
+  { id: 'home', label: 'Homepage Board', path: '/', caption: 'Direct-to-jobs board · Live 24h counter, equal-height search & filters, notched freshness cards.' },
+  { id: 'visa', label: 'Visa Sponsorship Hub', path: '/jobs/visa-sponsorship', caption: 'Visa Strip cards mapping each sponsored role to its national work visa & PR pathway.' },
+  { id: 'market', label: 'Job Market Intelligence', path: '/job-market', caption: 'Calm solid infographics tracking live hiring velocity, countries & sponsorship rates.' },
+  { id: 'visas', label: 'Work Visa Guides', path: '/destinations', caption: '21 structured country work-visa directories paired directly with live sponsored jobs.' },
+  { id: 'cv', label: 'In-Browser CV Match', path: '/cv-match', caption: '100% browser-local PDF/DOCX/ODT skill matcher with zero file uploads.' },
+] as const;
+
+const DEMO_SANDBOX_JOBS = [
+  { title: 'Senior Product Designer — Search', company: 'Elastic', city: 'Berlin', country: 'DE', countryName: 'Germany', visa: true, remote: true, salary: '€95k–€130k', hoursAgo: 3, route: 'EU Blue Card' },
+  { title: 'Staff UX Designer — Candidate Discovery', company: 'Adyen', city: 'Amsterdam', country: 'NL', countryName: 'Netherlands', visa: true, remote: false, salary: '€105k–€138k', hoursAgo: 5, route: 'Highly Skilled Migrant' },
+  { title: 'Design Systems Engineer', company: 'Linear-scale FinTech', city: 'Zürich', country: 'CH', countryName: 'Switzerland', visa: true, remote: false, salary: 'CHF 145k', hoursAgo: 18, route: 'B Work Permit' },
+  { title: 'Frontend Staff Engineer (TypeScript)', company: 'Stripe', city: 'Dublin', country: 'IE', countryName: 'Ireland', visa: true, remote: true, salary: '€120k–€155k', hoursAgo: 26, route: 'Critical Skills Permit' },
+  { title: 'Product Designer — Core Marketplace', company: 'Wise', city: 'London', country: 'GB', countryName: 'United Kingdom', visa: true, remote: false, salary: '£88k–£112k', hoursAgo: 52, route: 'Skilled Worker Visa' },
+  { title: 'UX Researcher — International Growth', company: 'N26', city: 'Barcelona', country: 'ES', countryName: 'Spain', visa: false, remote: true, salary: '', hoursAgo: 96, route: 'Highly Qualified Permit' },
+];
+
+const BRAND_PALETTE = [
+  { name: 'Electric Cobalt', hex: '#1951FC', role: 'Primary brand action, links & active focus', darkText: false },
+  { name: 'Obsidian Ink', hex: '#0A0A0C', role: 'Primary display typography & dark canvas', darkText: false },
+  { name: 'Emerald Signal', hex: '#059669', role: 'Live 24h velocity & verified sponsorship', darkText: false },
+  { name: 'Urgency Crimson', hex: '#DC2626', role: 'NEW (<6h) freshness marker in light & dark', darkText: false },
+  { name: 'Studio Violet', hex: '#6D28D9', role: 'Candidate experience & editorial contrast', darkText: false },
+  { name: 'Warm Alabaster', hex: '#FAF8F4', role: 'Editorial monograph surface & reading calm', darkText: true },
+  { name: 'Solar Amber', hex: '#F59E0B', role: 'Hypothesis & concept distinction highlight', darkText: true },
+];
+
+const BRAND_GRADIENTS = [
+  { name: 'Midnight Horizon', css: 'linear-gradient(135deg, #070913 0%, #162454 55%, #1951FC 100%)', usage: 'Hero cover & keynote spreads' },
+  { name: 'Emerald Current', css: 'linear-gradient(135deg, #04251D 0%, #059669 100%)', usage: 'Search & live freshness systems' },
+  { name: 'Ultraviolet Flow', css: 'linear-gradient(135deg, #1A1038 0%, #6D28D9 65%, #EC4899 100%)', usage: 'Candidate journey & CV intelligence' },
+  { name: 'Sunrise Coral', css: 'linear-gradient(135deg, #FFEDD5 0%, #FDBA74 50%, #F43F5E 100%)', usage: 'Future experiments & callouts' },
+];
 
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const fmt = (n: number) => (Number(n) || 0).toLocaleString('en-US');
+const norm = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 const root = document.getElementById('ux-app');
 const bootstrapEl = document.getElementById('ux-bootstrap');
 
 if (root && bootstrapEl) {
   let state: WorkspaceState = JSON.parse(bootstrapEl.textContent || '{}');
-  let activeTab: string = new URLSearchParams(location.search).get('tab') || 'overview';
-  if (!TABS.some((t) => t.id === activeTab)) activeTab = 'overview';
 
+  // Interactive Presentation State
+  let activeTier: 'all' | 'live' | 'previous' | 'planned' = 'all';
+  let activeArchIdx = 0;
+  let activeLiveScreen = 0;
+  let liveViewport: 'desktop' | 'tablet' | 'mobile' = 'desktop';
   let activeJourneyIdx = 0;
-  let activeSlideIdx = 0;
-  let presentMode = false;
-  let evidenceFilter = 'all';
-  let searchAuditFilter = 'all';
-  let annotatingEvidenceId: string | null = null;
+  let activeGridCols: 12 | 8 | 4 = 12;
+  let baSplit = 52;
+  let expandedDecisionId: string | null = null;
+
+  // Interactive Search Sandbox State
+  let sbQuery = '';
+  let sbCountry = '';
+  let sbVisa = false;
+  let sbRemote = false;
+  let sbSalary = false;
+  let sbDays = 0;
+
+  // Modals, Lightbox, Annotator, Presentation & Studio Drawer
+  let studioOpen = false;
+  let studioTab: 'ai' | 'evidence' | 'metrics' | 'figma' | 'editor' = 'ai';
+  let editorSlug = 'overview';
+  let presentOpen = false;
+  let presentIdx = 0;
+  let lightboxEvId: string | null = null;
+  let annotatingEvId: string | null = null;
+
   let busyMessage: string | null = null;
   let toast: { text: string; tone: 'ok' | 'err' } | null = null;
   let toastTimer = 0;
@@ -155,7 +203,7 @@ if (root && bootstrapEl) {
     toastTimer = window.setTimeout(() => {
       toast = null;
       render();
-    }, 5000);
+    }, 4500);
   }
 
   async function api<T = any>(path: string, opts: RequestInit = {}): Promise<T> {
@@ -186,35 +234,6 @@ if (root && bootstrapEl) {
     }
   }
 
-  function statusBadge(status: SectionStatus): string {
-    const m = STATUS_META[status] ?? STATUS_META.needs_review;
-    return `<span class="ux-badge ${m.cls}">${esc(m.label)}</span>`;
-  }
-
-  function statusSelect(slug: string, current: SectionStatus): string {
-    return `<select class="ux-select ux-status-sel" data-section-status="${esc(slug)}" aria-label="Section status">
-      ${(Object.keys(STATUS_META) as SectionStatus[])
-        .map((k) => `<option value="${k}"${k === current ? ' selected' : ''}>${esc(STATUS_META[k].label)}</option>`)
-        .join('')}
-    </select>`;
-  }
-
-  function sectionToolbar(slug: string, title: string, subtitle: string): string {
-    const sec = state.sections[slug];
-    const aiLabel = state.capabilities.geminiConfigured ? 'Draft / Refine with Gemini' : 'Run Gemini Writer';
-    return `<div class="ux-sec-head">
-      <div>
-        <h2>${esc(title)}</h2>
-        <p class="muted">${esc(subtitle)}</p>
-      </div>
-      <div class="ux-sec-actions">
-        ${sec ? statusSelect(slug, sec.status) : ''}
-        <button type="button" class="btn ghost" data-ai-section="${esc(slug)}">${esc(aiLabel)}</button>
-        <button type="button" class="btn primary" data-save-section="${esc(slug)}">Save Changes</button>
-      </div>
-    </div>`;
-  }
-
   function readFileAsDataUrl(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
       if (file.size > 2 * 1024 * 1024) {
@@ -228,1075 +247,321 @@ if (root && bootstrapEl) {
     });
   }
 
+  function downloadMarkdown() {
+    const t = state.liveMetrics.totals;
+    const lines: string[] = [
+      '# MadeVisa — UX Case Study & Design Showcase (Indeed Portfolio)',
+      '',
+      `> Exported ${new Date().toISOString().slice(0, 10)} · Verified Live D1 Supply: ${fmt(t.liveJobs)} jobs · ${fmt(t.visaJobs)} visa-sponsored · ${fmt(t.companies)} employers · ${fmt(t.countries)} countries.`,
+      '',
+    ];
+    for (const s of state.indeedDeck) {
+      lines.push(`## ${String(s.number).padStart(2, '0')}. ${s.title} (${s.tag})`);
+      lines.push(`*${s.subtitle}*`);
+      lines.push('');
+      lines.push(`**${s.headline}**`);
+      lines.push('');
+      for (const b of s.bullets) lines.push(`- ${b}`);
+      lines.push('');
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'MadeVisa-UX-Case-Study-Indeed.md';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    showToast('Downloaded Markdown case study.');
+  }
+
   // ---------------------------------------------------------------------------
-  // Tab Renderers
+  // Chapter Builders (01 through 11 + Hero Cover)
   // ---------------------------------------------------------------------------
 
-  function renderOverviewTab(): string {
+  function renderHero(): string {
     const ov = state.sections.overview?.content ?? {};
     const t = state.liveMetrics.totals;
-    const readyCount = Object.values(state.sections).filter((s) => s.status === 'ready' || s.status === 'evidence_available').length;
 
     return `
-      <div class="ux-grid-top">
-        <div class="card ux-completeness-card">
-          <div class="ux-comp-head">
-            <div>
-              <span class="ux-eyebrow">Indeed UX/UI Application Readiness</span>
-              <h2>Case Study Completeness</h2>
+      <section class="sc-hero" id="top">
+        <div class="sc-container sc-hero-grid">
+          <div class="sc-hero-copy">
+            <div class="sc-hero-meta">
+              <span>UX Case Study &amp; Brand Showcase</span>
+              <span aria-hidden="true">·</span>
+              <span>Prepared for Indeed UX/UI Design</span>
             </div>
-            <div class="ux-comp-score">${state.completeness}%</div>
-          </div>
-          <div class="ux-progress"><div class="ux-progress-bar" style="width:${state.completeness}%"></div></div>
-          <div class="ux-comp-meta">
-            <span>${readyCount} / ${state.sectionMeta.length} sections with evidence or ready</span>
-            <span>${state.evidence.length} evidence artifacts</span>
-            <span>${state.decisions.length} logged decisions</span>
-            <span>14-slide Indeed deck ready</span>
-          </div>
-          <div class="ux-quick-actions">
-            <button type="button" class="btn primary" data-run-analysis>Run AI Product Analysis</button>
-            <button type="button" class="btn ghost" data-build-deck>Refresh Indeed 14-Slide Deck</button>
-            <button type="button" class="btn ghost" data-jump-tab="presentation">Open Presentation Builder →</button>
-            <a class="btn ghost" href="/admin/ux-case-study/export/indeed-pdf" target="_blank" rel="noopener">Export PDF Deck ↗</a>
-          </div>
-        </div>
-
-        <div class="card ux-supply-card">
-          <span class="ux-eyebrow">Verified Live Product Signals (${esc(state.capabilities.databaseType)})</span>
-          <div class="ux-mini-kpis">
-            <div><b>${fmt(t.liveJobs)}</b><span>Live jobs</span></div>
-            <div><b>${fmt(t.visaJobs)}</b><span>Visa sponsored</span></div>
-            <div><b>${fmt(t.companies)}</b><span>Employers</span></div>
-            <div><b>${fmt(t.countries)}</b><span>Countries</span></div>
-            <div><b>${fmt(t.visaGuideCount)}</b><span>Visa guides</span></div>
-            <div><b>0</b><span>Candidate accounts (by design)</span></div>
-          </div>
-          <p class="muted small">Window: ${esc(state.liveMetrics.dateRange.windowLabel)} · Every metric is queried directly from D1; untracked behavioral metrics are marked Unavailable.</p>
-        </div>
-      </div>
-
-      <section class="card">
-        <div class="card-h">
-          <h2>Case Study Section Status Matrix</h2>
-          <span class="muted small">Click any section to inspect, attach evidence, or edit</span>
-        </div>
-        <div class="ux-matrix">
-          ${state.sectionMeta
-            .map((m) => {
-              const sec = state.sections[m.slug];
-              const evCount = state.evidence.filter((e) => e.sectionSlug === m.slug).length;
-              return `<button type="button" class="ux-matrix-row" data-jump-tab="${esc(m.tabId)}">
-                <div class="ux-matrix-main">
-                  <strong>${esc(m.title)}</strong>
-                  <span>${esc(m.description)}</span>
-                </div>
-                <div class="ux-matrix-right">
-                  <span class="ux-chip">${evCount} evidence</span>
-                  ${sec?.aiGenerated ? '<span class="ux-chip ux-chip-ai">AI drafted</span>' : ''}
-                  ${statusBadge(sec?.status ?? m.defaultStatus)}
-                </div>
-              </button>`;
-            })
-            .join('')}
-        </div>
-      </section>
-
-      <section class="card" data-editor-form="overview">
-        ${sectionToolbar('overview', 'A. Product Overview', 'Core positioning, problem statement, end-to-end ownership, and technology scope for your portfolio.')}
-        <div class="ux-form-grid">
-          <label class="ux-field ux-span-2"><span>Case Study Headline</span><input type="text" name="headline" value="${esc(ov.headline)}"></label>
-          <label class="ux-field ux-span-2"><span>Product Introduction</span><textarea name="summary" rows="3">${esc(ov.summary)}</textarea></label>
-          <label class="ux-field"><span>Problem Statement</span><textarea name="problemStatement" rows="3">${esc(ov.problemStatement)}</textarea></label>
-          <label class="ux-field"><span>Target Audience</span><textarea name="targetAudience" rows="3">${esc(ov.targetAudience)}</textarea></label>
-          <label class="ux-field"><span>Business Objectives</span><textarea name="businessObjectives" rows="3">${esc(ov.businessObjectives)}</textarea></label>
-          <label class="ux-field"><span>My Role &amp; End-to-End Ownership</span><textarea name="roleAndOwnership" rows="3">${esc(ov.roleAndOwnership)}</textarea></label>
-          <label class="ux-field ux-span-2"><span>Product Scope &amp; Technologies Used</span><textarea name="scopeAndStack" rows="2">${esc(ov.scopeAndStack)}</textarea></label>
-          <label class="ux-field ux-span-2"><span>Author Guidance for Gemini (optional)</span><input type="text" name="authorNotes" value="${esc(ov.authorNotes)}" placeholder="e.g., Emphasize solo speed, zero-account UX trade-offs, and cross-border complexity"></label>
-        </div>
-      </section>
-    `;
-  }
-
-  function renderAnalysisTab(): string {
-    const an = state.sections.analysis?.content ?? {};
-    const verified: string[] = Array.isArray(an.verifiedItems) ? an.verifiedItems : [];
-    const inferred: string[] = Array.isArray(an.inferredItems) ? an.inferredItems : [];
-    const missing: string[] = Array.isArray(an.missingItems) ? an.missingItems : [];
-
-    return `
-      <section class="card">
-        <div class="ux-sec-head">
-          <div>
-            <h2>1. AI Product Analysis Engine</h2>
-            <p class="muted">Audits all MadeVisa pages, search &amp; filter mechanics, D1 schema, responsive layouts, SEO, and admin flows — separating verified facts from hypotheses and missing evidence.</p>
-          </div>
-          <div class="ux-sec-actions">
-            ${statusSelect('analysis', state.sections.analysis?.status ?? 'analyzed')}
-            <button type="button" class="btn primary" data-run-analysis>Run Live Gemini Product Analysis</button>
-          </div>
-        </div>
-
-        <div class="ux-truth-grid">
-          <div class="ux-truth-col truth-verified">
-            <h3>Verified Functionality</h3>
-            <p class="small muted">Observed directly in MadeVisa code &amp; live Cloudflare D1</p>
-            <ul>${verified.map((x) => `<li>${esc(x)}</li>`).join('') || '<li>Run analysis to populate.</li>'}</ul>
-          </div>
-          <div class="ux-truth-col truth-inferred">
-            <h3>Inferred / AI Hypotheses</h3>
-            <p class="small muted">Reasoned UX hypotheses — not yet validated by user tests</p>
-            <ul>${inferred.map((x) => `<li>${esc(x)}</li>`).join('') || '<li>Run analysis to populate.</li>'}</ul>
-          </div>
-          <div class="ux-truth-col truth-missing">
-            <h3>Missing Evidence &amp; Platform Gaps</h3>
-            <p class="small muted">Explicitly absent features, analytics, or design artifacts</p>
-            <ul>${missing.map((x) => `<li>${esc(x)}</li>`).join('') || '<li>None listed.</li>'}</ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="card" data-editor-form="analysis">
-        <div class="card-h">
-          <h2>Structured 7-Part Product Breakdown</h2>
-          <button type="button" class="btn primary" data-save-section="analysis">Save Edits</button>
-        </div>
-        <div class="ux-form-grid">
-          <label class="ux-field"><span>1. What MadeVisa Does</span><textarea name="whatItDoes" rows="3">${esc(an.whatItDoes)}</textarea></label>
-          <label class="ux-field"><span>2. What Problem It Solves</span><textarea name="problemSolved" rows="3">${esc(an.problemSolved)}</textarea></label>
-          <label class="ux-field"><span>3. Target Users</span><textarea name="targetUsers" rows="3">${esc(an.targetUsers)}</textarea></label>
-          <label class="ux-field"><span>4. Main User Journeys</span><textarea name="mainJourneys" rows="3">${esc(an.mainJourneys)}</textarea></label>
-          <label class="ux-field"><span>5. Key Product Features</span><textarea name="keyFeatures" rows="3">${esc(an.keyFeatures)}</textarea></label>
-          <label class="ux-field"><span>6. Technical Architecture (High Level)</span><textarea name="techArchitecture" rows="3">${esc(an.techArchitecture)}</textarea></label>
-          <label class="ux-field ux-span-2"><span>7. My Actual Contribution (Solo End-to-End Ownership)</span><textarea name="creatorContribution" rows="2">${esc(an.creatorContribution)}</textarea></label>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-h">
-          <h2>Audited Application Surface Map (${state.inventory.routes.length} Routes)</h2>
-          <span class="ux-badge st-ready">Verified in worker/index.ts</span>
-        </div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Route</th><th>Surface Name</th><th>Type</th><th>Code Reference</th></tr></thead>
-            <tbody>
-              ${state.inventory.routes
-                .map((r: any) => `<tr><td><code>${esc(r.path)}</code></td><td><strong>${esc(r.name)}</strong></td><td>${esc(r.type)}</td><td class="muted small">${esc(r.codeRef)}</td></tr>`)
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    `;
-  }
-
-  function renderResearchTab(): string {
-    const res = state.sections.research?.content ?? {};
-    const personas: any[] = Array.isArray(res.personas) ? res.personas : [];
-    const verifiedObs: string[] = Array.isArray(res.verifiedObservations) ? res.verifiedObservations : [];
-    const hyps: string[] = Array.isArray(res.hypotheses) ? res.hypotheses : [];
-
-    return `
-      <section class="card" data-editor-form="research">
-        ${sectionToolbar('research', 'B. UX Research & Product Thinking', 'Strictly separates verified codebase/supply observations from AI-generated candidate hypotheses.')}
-
-        <div class="ux-callout ux-callout-warn">
-          <strong>Research Integrity Guardrail:</strong> Personas and behavioral hypotheses below are labeled <em>AI Hypothesis</em> unless backed by uploaded interview/usability artifacts in the Evidence Library.
-        </div>
-
-        <h3 class="ux-subh">Candidate Personas (Evidence-Grounded Hypotheses)</h3>
-        <div class="ux-cards-2">
-          ${personas
-            .map(
-              (p) => `<div class="ux-subcard">
-                <div class="ux-subcard-top">
-                  <strong>${esc(p.name)}</strong>
-                  <span class="ux-badge ${p.tag === 'verified' ? 'st-ready' : 'st-review'}">${p.tag === 'verified' ? 'Verified Research' : 'AI Hypothesis'}</span>
-                </div>
-                <p class="small">${esc(p.profile)}</p>
-                <p class="small"><strong>Goals:</strong> ${esc(p.goals)}</p>
-                <p class="small"><strong>Pain Points:</strong> ${esc(p.painPoints)}</p>
-              </div>`
-            )
-            .join('')}
-        </div>
-
-        <div class="ux-form-grid" style="margin-top:18px;">
-          <label class="ux-field">
-            <span>Verified Product &amp; Supply Observations (1 per line)</span>
-            <textarea name="verifiedObservations_lines" rows="5">${esc(verifiedObs.join('\n'))}</textarea>
-          </label>
-          <label class="ux-field">
-            <span>AI-Generated UX Hypotheses &amp; Opportunity Areas (1 per line)</span>
-            <textarea name="hypotheses_lines" rows="5">${esc(hyps.join('\n'))}</textarea>
-          </label>
-          <label class="ux-field ux-span-2">
-            <span>Employer-Side Scope Note (Verified)</span>
-            <textarea name="employerSideNotes" rows="2">${esc(res.employerSideNotes)}</textarea>
-          </label>
-          <label class="ux-field ux-span-2">
-            <span>Author Research Notes (paste any real user feedback you collected)</span>
-            <textarea name="authorNotes" rows="2" placeholder="Paste real candidate quotes, DMs, or usability notes to ground Gemini's next draft...">${esc(res.authorNotes)}</textarea>
-          </label>
-        </div>
-      </section>
-    `;
-  }
-
-  function renderSearchTab(): string {
-    const sec = state.sections.search?.content ?? {};
-    const mechs: any[] = state.inventory.searchAndFiltering ?? [];
-    const filtered = searchAuditFilter === 'all' ? mechs : mechs.filter((m) => m.status === searchAuditFilter);
-
-    return `
-      <section class="card" data-editor-form="search">
-        ${sectionToolbar('search', 'C & D. Search, Filtering & Job Discovery Experience', 'Deep Indeed-focused documentation of MadeVisa’s search architecture, filters, job cards, detail pages, and edge states.')}
-
-        <div class="ux-form-grid">
-          <label class="ux-field ux-span-2"><span>Search &amp; Filtering Architecture Narrative</span><textarea name="summary" rows="3">${esc(sec.summary)}</textarea></label>
-          <label class="ux-field"><span>Job Card &amp; Visa Strip Visual Hierarchy</span><textarea name="cardHierarchyRationale" rows="3">${esc(sec.cardHierarchyRationale)}</textarea></label>
-          <label class="ux-field"><span>Job Detail Page &amp; Apply Experience</span><textarea name="detailPageRationale" rows="3">${esc(sec.detailPageRationale)}</textarea></label>
-          <label class="ux-field"><span>Verified UX Strengths (1 per line)</span><textarea name="keyStrengths_lines" rows="4">${esc((sec.keyStrengths ?? []).join('\n'))}</textarea></label>
-          <label class="ux-field"><span>Identified Discovery Gaps &amp; Opportunities (1 per line)</span><textarea name="identifiedGaps_lines" rows="4">${esc((sec.identifiedGaps ?? []).join('\n'))}</textarea></label>
-          <label class="ux-field ux-span-2"><span>Author Notes for Gemini</span><input type="text" name="authorNotes" value="${esc(sec.authorNotes)}" placeholder="e.g., Focus on how client-side JSON filtering achieves sub-150ms latency for international candidates"></label>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-h">
-          <h2>14-Point Search &amp; Filtering Codebase Audit (Indeed Core Competency)</h2>
-          <div class="ux-filter-pills">
-            <button type="button" class="ux-pill-btn ${searchAuditFilter === 'all' ? 'is-on' : ''}" data-search-filter="all">All (${mechs.length})</button>
-            <button type="button" class="ux-pill-btn ${searchAuditFilter === 'verified' ? 'is-on' : ''}" data-search-filter="verified">Verified (${mechs.filter((m) => m.status === 'verified').length})</button>
-            <button type="button" class="ux-pill-btn ${searchAuditFilter === 'missing' ? 'is-on' : ''}" data-search-filter="missing">Missing / Gap (${mechs.filter((m) => m.status === 'missing').length})</button>
-          </div>
-        </div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Search / Filter Capability</th><th>Status</th><th>Actual Implementation</th><th>Indeed Portfolio Angle</th><th>Code Ref</th></tr></thead>
-            <tbody>
-              ${filtered
-                .map(
-                  (m) => `<tr>
-                    <td><strong>${esc(m.aspect)}</strong></td>
-                    <td><span class="ux-badge ${m.status === 'verified' ? 'st-ready' : 'st-missing'}">${m.status === 'verified' ? 'Verified' : 'Not Implemented'}</span></td>
-                    <td>${esc(m.implementation)}</td>
-                    <td class="small">${esc(m.indeedRelevance)}</td>
-                    <td class="muted small"><code>${esc(m.codeRef)}</code></td>
-                  </tr>`
-                )
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    `;
-  }
-
-  function renderJourneyTab(): string {
-    const stages: any[] = state.inventory.candidateJourney ?? [];
-    const active = stages[activeJourneyIdx] ?? stages[0];
-    const sec = state.sections.journey?.content ?? {};
-    const bps: any[] = state.inventory.designSystem?.breakpoints ?? [];
-
-    return `
-      <section class="card">
-        <div class="card-h">
-          <h2>E. Interactive Candidate Journey Flow Diagram</h2>
-          <span class="ux-badge st-ready">Verified End-to-End Flow · Zero Candidate Login</span>
-        </div>
-
-        <div class="ux-flow-diagram" role="list" aria-label="Candidate journey stages">
-          ${stages
-            .map(
-              (st, idx) => `
-              <button type="button" class="ux-flow-node ${idx === activeJourneyIdx ? 'is-active' : ''}" data-journey-idx="${idx}">
-                <span class="ux-flow-step">0${st.step}</span>
-                <strong>${esc(st.label)}</strong>
-                <small>${esc(st.route)}</small>
-              </button>
-              ${idx < stages.length - 1 ? '<span class="ux-flow-arrow" aria-hidden="true">→</span>' : ''}
-            `
-            )
-            .join('')}
-        </div>
-
-        ${
-          active
-            ? `<div class="ux-stage-detail">
-                <div class="ux-stage-head">
-                  <h3>Stage 0${active.step}: ${esc(active.label)}</h3>
-                  <code>${esc(active.codeRef)}</code>
-                </div>
-                <div class="ux-cards-3">
-                  <div class="ux-subcard"><span class="ux-eyebrow">Candidate Goal</span><p>${esc(active.userGoal)}</p></div>
-                  <div class="ux-subcard"><span class="ux-eyebrow">Verified UI Implementation</span><p>${esc(active.actualUi)}</p></div>
-                  <div class="ux-subcard"><span class="ux-eyebrow">Observed Friction / Opportunity</span><p>${esc(active.frictionPoint)}</p></div>
-                </div>
-              </div>`
-            : ''
-        }
-
-        <div class="ux-callout" style="margin-top:16px;">
-          <strong>Verified Missing Account Features (Intentional Trade-Off):</strong>
-          ${(state.inventory.missingPlatformFeatures ?? []).map((x: string) => `<span class="ux-inline-tag">${esc(x.split('(')[0].trim())}</span>`).join(' ')}
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-h">
-          <h2>F. Responsive UX Comparison (Desktop · Tablet · Mobile)</h2>
-          <span class="ux-badge st-analyzed">Audited in public/retro.css</span>
-        </div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Viewport Tier</th><th>Breakpoint</th><th>Grid &amp; Layout Adaptation</th><th>Navigation Behavior</th><th>Search, Filters &amp; Cards</th></tr></thead>
-            <tbody>
-              ${bps
-                .map(
-                  (b) => `<tr>
-                    <td><strong>${esc(b.viewport)}</strong></td>
-                    <td><code>${esc(b.width)}</code></td>
-                    <td>${esc(b.layoutChanges)}</td>
-                    <td>${esc(b.navigationBehavior)}</td>
-                    <td>${esc(b.filterAndCards)}</td>
-                  </tr>`
-                )
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card" data-editor-form="journey">
-        ${sectionToolbar('journey', 'Candidate Journey & Responsive Narrative', 'Editable synthesis for your portfolio narrative and Indeed slides.')}
-        <div class="ux-form-grid">
-          <label class="ux-field ux-span-2"><span>End-to-End Journey Summary</span><textarea name="summary" rows="3">${esc(sec.summary)}</textarea></label>
-          <label class="ux-field"><span>Responsive UX Strategy</span><textarea name="responsiveNarrative" rows="3">${esc(sec.responsiveNarrative)}</textarea></label>
-          <label class="ux-field"><span>Zero-Account Product Trade-Off</span><textarea name="accountTradeoff" rows="3">${esc(sec.accountTradeoff)}</textarea></label>
-        </div>
-      </section>
-    `;
-  }
-
-  function renderDesignSystemTab(): string {
-    const ds = state.inventory.designSystem;
-    const sec = state.sections['design-system']?.content ?? {};
-
-    return `
-      <section class="card">
-        <div class="card-h">
-          <h2>G. Live Visual Component &amp; Token Inventory</h2>
-          <span class="ux-badge st-evidence">Extracted from public/retro.css &amp; public/admin.css</span>
-        </div>
-
-        <h3 class="ux-subh">1. Color Tokens (Light &amp; Dark Mode)</h3>
-        <div class="ux-swatches">
-          ${(ds.colors ?? [])
-            .map(
-              (c: any) => `<div class="ux-swatch">
-                <div class="ux-swatch-pair">
-                  <span style="background:${esc(c.lightValue)}" title="Light: ${esc(c.lightValue)}"></span>
-                  <span style="background:${esc(c.darkValue)}" title="Dark: ${esc(c.darkValue)}"></span>
-                </div>
-                <strong>${esc(c.name)}</strong>
-                <code>${esc(c.lightValue)} / ${esc(c.darkValue)}</code>
-                <small class="muted">${esc(c.usage)}</small>
-              </div>`
-            )
-            .join('')}
-        </div>
-
-        <h3 class="ux-subh">2. Typography System</h3>
-        <div class="ux-cards-2">
-          ${(ds.typography ?? [])
-            .map(
-              (ty: any) => `<div class="ux-subcard">
-                <span class="ux-eyebrow">${esc(ty.role)}</span>
-                <div class="ux-type-specimen" style="font-family:${ty.family.includes('Mono') ? "'Space Mono', monospace" : "'Plus Jakarta Sans', sans-serif"}">
-                  ${esc(ty.family)} — Aa Bb 0123
-                </div>
-                <p class="small muted">Weights: ${esc(ty.weights)} · ${esc(ty.usage)}</p>
-              </div>`
-            )
-            .join('')}
-        </div>
-
-        <h3 class="ux-subh">3. Live Production UI Specimens</h3>
-        <div class="ux-specimens">
-          <div class="ux-spec-box">
-            <span class="ux-eyebrow">Search &amp; Controls Specimen</span>
-            <div class="ux-mock-search">
-              <input type="text" readonly value="Senior UX Designer · Berlin" aria-label="Search bar specimen">
-              <span class="ux-mock-sel">Germany ▾</span>
-              <span class="ux-mock-sel">7d ▾</span>
-            </div>
-            <div class="ux-mock-chips">
-              <span class="ux-tag-new">NEW</span>
-              <span class="ux-tag-visa">VISA</span>
-              <span class="ux-tag-remote">REMOTE</span>
-              <span class="btn primary" style="pointer-events:none">Apply directly</span>
-              <span class="btn ghost" style="pointer-events:none">Copy link</span>
+            <h1 class="sc-hero-title">Designing cross-border job discovery without friction.</h1>
+            <p class="sc-hero-lead">${esc(ov.summary || 'MadeVisa is an international job discovery platform, work-visa directory, and browser-local CV matcher — designed and engineered end-to-end.')}</p>
+            <div class="sc-hero-actions">
+              <a href="#ch-05" class="sc-cta sc-cta-bright">Explore Live Product ↓</a>
+              <button type="button" class="sc-cta sc-cta-outline" data-global-present>Launch 14-Slide Deck</button>
+              <button type="button" class="sc-cta sc-cta-subtle" data-open-studio="ai">Run Gemini Analysis</button>
             </div>
           </div>
 
-          <div class="ux-spec-box">
-            <span class="ux-eyebrow">Notched Job Card Specimen</span>
-            <div class="ux-mock-card">
-              <div class="ux-mock-notch"><b>3h</b><small>ago</small></div>
-              <div class="ux-mock-chips"><span class="ux-tag-new">NEW</span><span class="ux-tag-visa">VISA</span></div>
-              <div class="ux-mock-title">Senior Product Designer — Search</div>
-              <div class="muted small">Acme Global · Berlin, Germany · remote</div>
-            </div>
-          </div>
-        </div>
-
-        <h3 class="ux-subh">4. Audited Component Inventory &amp; Known Inconsistencies</h3>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Component</th><th>Category</th><th>States Covered</th><th>Documented UI Debt / Inconsistency</th><th>Code Ref</th></tr></thead>
-            <tbody>
-              ${(ds.components ?? [])
-                .map(
-                  (c: any) => `<tr>
-                    <td><strong>${esc(c.name)}</strong><div class="small muted">${esc(c.implementation)}</div></td>
-                    <td><span class="ux-chip">${esc(c.category)}</span></td>
-                    <td class="small">${esc(c.states)}</td>
-                    <td class="small">${esc(c.inconsistencyNote)}</td>
-                    <td class="muted small"><code>${esc(c.codeRef)}</code></td>
-                  </tr>`
-                )
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card" data-editor-form="design-system">
-        ${sectionToolbar('design-system', 'Design System Narrative & Governance', 'Explain how tokens scale and how remaining UI debt will be consolidated.')}
-        <div class="ux-form-grid">
-          <label class="ux-field ux-span-2"><span>Design System Summary</span><textarea name="summary" rows="3">${esc(sec.summary)}</textarea></label>
-          <label class="ux-field ux-span-2"><span>Governance &amp; Consolidation Plan</span><textarea name="governanceNotes" rows="3">${esc(sec.governanceNotes)}</textarea></label>
-        </div>
-      </section>
-    `;
-  }
-
-  function renderDecisionsTab(): string {
-    const imgEvidence = state.evidence.filter((e) => e.fileData && e.fileMime.startsWith('image/'));
-    const evMap = new Map(state.evidence.map((e) => [e.id, e]));
-
-    return `
-      <section class="card">
-        <div class="ux-sec-head">
-          <div>
-            <h2>H. Design Decisions &amp; Iterations Log</h2>
-            <p class="muted">Document real product trade-offs, attach Before/After screenshots from your Evidence Library, and run Gemini UX critiques.</p>
-          </div>
-          <div class="ux-sec-actions">
-            ${statusSelect('decisions', state.sections.decisions?.status ?? 'needs_review')}
-          </div>
-        </div>
-
-        <div class="ux-decisions-list">
-          ${state.decisions
-            .map((d) => {
-              const bef = d.beforeEvidenceId ? evMap.get(d.beforeEvidenceId) : undefined;
-              const aft = d.afterEvidenceId ? evMap.get(d.afterEvidenceId) : undefined;
-              return `<article class="ux-decision-card">
-                <div class="ux-subcard-top">
-                  <div>
-                    <span class="ux-eyebrow">${esc(d.feature || 'Core UX')}</span>
-                    <h3>${esc(d.title)}</h3>
-                  </div>
-                  <div class="ux-sec-actions">
-                    ${statusBadge(d.status)}
-                    <button type="button" class="btn ghost" data-critique-decision="${esc(d.id)}">AI UX Critique</button>
-                    <button type="button" class="btn ghost ux-danger" data-delete-decision="${esc(d.id)}">Delete</button>
-                  </div>
-                </div>
-                <div class="ux-cards-2">
-                  <div>
-                    <p class="small"><strong>Problem:</strong> ${esc(d.problem)}</p>
-                    <p class="small"><strong>Original Decision:</strong> ${esc(d.originalDecision)}</p>
-                    <p class="small"><strong>Alternatives Considered:</strong> ${esc(d.alternatives)}</p>
-                  </div>
-                  <div>
-                    <p class="small"><strong>Rationale:</strong> ${esc(d.rationale)}</p>
-                    <p class="small"><strong>Next Improvements:</strong> ${esc(d.improvements)}</p>
-                  </div>
-                </div>
-                ${
-                  bef?.fileData || aft?.fileData
-                    ? `<div class="ux-ba-grid">
-                        <figure>${bef?.fileData ? `<img src="${esc(bef.fileData)}" alt="Before: ${esc(bef.title)}">` : '<div class="ux-ba-empty">No Before screenshot attached</div>'}<figcaption>Before${bef ? `: ${esc(bef.title)}` : ''}</figcaption></figure>
-                        <figure>${aft?.fileData ? `<img src="${esc(aft.fileData)}" alt="After: ${esc(aft.title)}">` : '<div class="ux-ba-empty">No After screenshot attached</div>'}<figcaption>After${aft ? `: ${esc(aft.title)}` : ''}</figcaption></figure>
-                      </div>`
-                    : ''
-                }
-                ${d.aiSuggestions ? `<div class="ux-ai-box"><strong>Gemini UX Critique &amp; Suggestions:</strong><pre>${esc(d.aiSuggestions)}</pre></div>` : ''}
-              </article>`;
-            })
-            .join('')}
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-h"><h2>Add New Design Decision / Iteration</h2></div>
-        <form id="ux-decision-form" class="ux-form-grid">
-          <label class="ux-field"><span>Decision Title *</span><input type="text" name="title" required placeholder="e.g., Simplified Visa Strip Card Hierarchy"></label>
-          <label class="ux-field"><span>Feature / Page</span><input type="text" name="feature" placeholder="e.g., /jobs/visa-sponsorship"></label>
-          <label class="ux-field"><span>Problem Identified</span><textarea name="problem" rows="2"></textarea></label>
-          <label class="ux-field"><span>Original Design Decision</span><textarea name="originalDecision" rows="2"></textarea></label>
-          <label class="ux-field"><span>Alternatives Considered</span><textarea name="alternatives" rows="2"></textarea></label>
-          <label class="ux-field"><span>Rationale for Final Choice</span><textarea name="rationale" rows="2"></textarea></label>
-          <label class="ux-field ux-span-2"><span>Planned Future Improvements</span><textarea name="improvements" rows="2"></textarea></label>
-          <label class="ux-field">
-            <span>Before Screenshot (from Evidence Library)</span>
-            <select name="beforeEvidenceId">
-              <option value="">— None —</option>
-              ${imgEvidence.map((e) => `<option value="${esc(e.id)}">${esc(e.title)}</option>`).join('')}
-            </select>
-          </label>
-          <label class="ux-field">
-            <span>After Screenshot (from Evidence Library)</span>
-            <select name="afterEvidenceId">
-              <option value="">— None —</option>
-              ${imgEvidence.map((e) => `<option value="${esc(e.id)}">${esc(e.title)}</option>`).join('')}
-            </select>
-          </label>
-          <div class="ux-span-2"><button type="submit" class="btn primary">Save Design Decision</button></div>
-        </form>
-      </section>
-    `;
-  }
-
-  function renderHandoffTab(): string {
-    const sec = state.sections.handoff?.content ?? {};
-    const handoffList: { item: string; done: boolean }[] = Array.isArray(sec.handoffChecklist) ? sec.handoffChecklist : [];
-    const qaList: { item: string; done: boolean }[] = Array.isArray(sec.qaChecklist) ? sec.qaChecklist : [];
-
-    return `
-      <section class="card">
-        <div class="card-h">
-          <h2>I. Production Architecture &amp; Engineering Alignment</h2>
-          <span class="ux-badge st-ready">Verified Solo End-to-End Delivery</span>
-        </div>
-
-        <div class="ux-arch-flow">
-          <div class="ux-arch-box"><span>Ingestion</span><strong>GitHub Actions (15m)</strong><small>fetcher/run.ts -> ATS APIs</small></div>
-          <span class="ux-flow-arrow">→</span>
-          <div class="ux-arch-box"><span>Storage</span><strong>Cloudflare D1 SQLite</strong><small>jobs · blobs · runs · ux_*</small></div>
-          <span class="ux-flow-arrow">→</span>
-          <div class="ux-arch-box"><span>Edge SSR</span><strong>Cloudflare Worker</strong><small>HTML SSR + 5m Edge Cache + SEO</small></div>
-          <span class="ux-flow-arrow">→</span>
-          <div class="ux-arch-box"><span>Browser UX</span><strong>esbuild TypeScript</strong><small>Instant Filter + Local CV Match</small></div>
-        </div>
-
-        <div class="ux-cards-2" style="margin-top:18px;">
-          <div class="ux-subcard">
-            <div class="card-h"><h3>Developer Handoff Checklist</h3><span class="small muted">${handoffList.filter((i) => i.done).length}/${handoffList.length}</span></div>
-            <ul class="ux-checklist">
-              ${handoffList
-                .map(
-                  (c, idx) => `<li><label><input type="checkbox" data-check-group="handoffChecklist" data-check-idx="${idx}" ${c.done ? 'checked' : ''}><span>${esc(c.item)}</span></label></li>`
-                )
-                .join('')}
-            </ul>
-          </div>
-          <div class="ux-subcard">
-            <div class="card-h"><h3>Design QA Checklist</h3><span class="small muted">${qaList.filter((i) => i.done).length}/${qaList.length}</span></div>
-            <ul class="ux-checklist">
-              ${qaList
-                .map(
-                  (c, idx) => `<li><label><input type="checkbox" data-check-group="qaChecklist" data-check-idx="${idx}" ${c.done ? 'checked' : ''}><span>${esc(c.item)}</span></label></li>`
-                )
-                .join('')}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="card" data-editor-form="handoff">
-        ${sectionToolbar('handoff', 'Ownership & Cross-Functional Readiness Narrative', 'Be transparent about solo ownership while showing readiness to partner with Indeed engineers.')}
-        <div class="ux-form-grid">
-          <label class="ux-field ux-span-2"><span>Verified Solo Ownership Scope</span><textarea name="ownershipModel" rows="3">${esc(sec.ownershipModel)}</textarea></label>
-          <label class="ux-field ux-span-2"><span>Engineering Collaboration &amp; Handoff Practice</span><textarea name="collaborationReadiness" rows="3">${esc(sec.collaborationReadiness)}</textarea></label>
-        </div>
-      </section>
-    `;
-  }
-
-  function renderAnalyticsTab(): string {
-    const m = state.liveMetrics;
-    const t = m.totals;
-    const maxCountry = Math.max(1, ...(m.topCountries ?? []).map((c: any) => c.total));
-    const maxPlat = Math.max(1, ...(m.platforms ?? []).map((p: any) => p.total));
-
-    return `
-      <section class="card">
-        <div class="ux-sec-head">
-          <div>
-            <h2>J. Verified Product Analytics &amp; Supply Outcomes</h2>
-            <p class="muted">Source: <strong>${esc(m.dataSource)}</strong> · Date range: <strong>${esc(m.dateRange.windowLabel)}</strong></p>
-          </div>
-          <div class="ux-sec-actions">
-            ${statusSelect('analytics', state.sections.analytics?.status ?? 'evidence_available')}
-            <button type="button" class="btn ghost" data-refresh-state>Refresh Live D1 Data</button>
-          </div>
-        </div>
-
-        <div class="kpis" style="margin-top:12px;">
-          <div class="kpi"><span class="kpi-l">Live Jobs (D1)</span><span class="kpi-v">${fmt(t.liveJobs)}</span><span class="kpi-s">+${fmt(t.new7d)} posted in 7d</span></div>
-          <div class="kpi"><span class="kpi-l">Visa Sponsorship</span><span class="kpi-v">${fmt(t.visaJobs)}</span><span class="kpi-s">${m.percentages.visaRate}% explicitly offered</span></div>
-          <div class="kpi"><span class="kpi-l">Remote Roles</span><span class="kpi-v">${fmt(t.remoteJobs)}</span><span class="kpi-s">${m.percentages.remoteRate}% of supply</span></div>
-          <div class="kpi"><span class="kpi-l">Salary Disclosed</span><span class="kpi-v">${fmt(t.salaryShown)}</span><span class="kpi-s">${m.percentages.salaryRate}% transparent pay</span></div>
-          <div class="kpi"><span class="kpi-l">Employers / Countries</span><span class="kpi-v">${fmt(t.companies)}</span><span class="kpi-s">across ${fmt(t.countries)} countries</span></div>
-          <div class="kpi"><span class="kpi-l">Ingestion Runs</span><span class="kpi-v">${fmt(t.runsRecorded)}</span><span class="kpi-s">${t.visaGuideCount} country visa guides</span></div>
-        </div>
-
-        <div class="grid2" style="margin-top:18px;">
-          <div class="ux-subcard">
-            <div class="card-h"><h3>Top Countries by Live Jobs</h3><span class="small muted">Solid bars · D1 verified</span></div>
-            <div class="ux-hbar-list">
-              ${(m.topCountries ?? [])
-                .slice(0, 8)
-                .map(
-                  (c: any) => `<div class="ux-hbar-row">
-                    <span class="ux-hbar-label">${esc(c.name)}</span>
-                    <div class="ux-hbar-track"><div class="ux-hbar-fill" style="width:${Math.max(4, Math.round((c.total / maxCountry) * 100))}%"></div></div>
-                    <span class="ux-hbar-val">${fmt(c.total)} <small class="muted">(${fmt(c.visa)} visa)</small></span>
-                  </div>`
-                )
-                .join('') || '<p class="muted small">No country rows in this local D1 database yet.</p>'}
-            </div>
-          </div>
-
-          <div class="ux-subcard">
-            <div class="card-h"><h3>ATS Platform Distribution</h3><span class="small muted">Direct employer feeds</span></div>
-            <div class="ux-hbar-list">
-              ${(m.platforms ?? [])
-                .slice(0, 8)
-                .map(
-                  (p: any) => `<div class="ux-hbar-row">
-                    <span class="ux-hbar-label">${esc(p.label)}</span>
-                    <div class="ux-hbar-track"><div class="ux-hbar-fill ux-hbar-emerald" style="width:${Math.max(4, Math.round((p.total / maxPlat) * 100))}%"></div></div>
-                    <span class="ux-hbar-val">${fmt(p.total)} <small class="muted">(${fmt(p.companies)} co.)</small></span>
-                  </div>`
-                )
-                .join('') || '<p class="muted small">No platform rows in this local D1 database yet.</p>'}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-h">
-          <h2>Explicitly Unavailable / Untracked Metrics (Never Fabricated)</h2>
-          <span class="ux-badge st-missing">Transparent Disclosure</span>
-        </div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Metric</th><th>Status</th><th>Why It Is Unavailable</th><th>How to Measure / Enter</th></tr></thead>
-            <tbody>
-              ${(m.unavailableMetrics ?? [])
-                .map(
-                  (u: any) => `<tr>
-                    <td><strong>${esc(u.metric)}</strong></td>
-                    <td><span class="ux-badge st-missing">${esc(u.status)}</span></td>
-                    <td class="small">${esc(u.reason)}</td>
-                    <td class="small muted">${esc(u.recommendedSource)}</td>
-                  </tr>`
-                )
-                .join('')}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-h">
-          <h2>Verified Manual Metrics Log (e.g., Search Console, Cloudflare Analytics, Lighthouse)</h2>
-          <span class="small muted">${state.manualMetrics.length} logged</span>
-        </div>
-        ${
-          state.manualMetrics.length
-            ? `<div class="tbl-wrap" style="margin-bottom:16px;"><table>
-                <thead><tr><th>Metric</th><th>Value</th><th>Date Range</th><th>Verified Source</th><th>Notes</th><th></th></tr></thead>
-                <tbody>
-                  ${state.manualMetrics
-                    .map(
-                      (mm) => `<tr>
-                        <td><strong>${esc(mm.name)}</strong></td>
-                        <td><strong>${esc(mm.value)}</strong> ${esc(mm.unit)}</td>
-                        <td class="small">${esc(mm.dateRange || '—')}</td>
-                        <td class="small">${esc(mm.source)}</td>
-                        <td class="small muted">${esc(mm.notes)}</td>
-                        <td><button type="button" class="btn ghost ux-danger" data-delete-metric="${esc(mm.id)}">Remove</button></td>
-                      </tr>`
-                    )
-                    .join('')}
-                </tbody>
-              </table></div>`
-            : '<p class="muted small" style="margin-bottom:14px;">No manual external metrics recorded yet. Only enter real numbers with exact source and date range.</p>'
-        }
-        <form id="ux-metric-form" class="ux-form-grid">
-          <label class="ux-field"><span>Metric Name *</span><input type="text" name="name" required placeholder="e.g., Mobile Lighthouse Performance"></label>
-          <label class="ux-field"><span>Value *</span><input type="text" name="value" required placeholder="e.g., 96"></label>
-          <label class="ux-field"><span>Unit</span><input type="text" name="unit" placeholder="e.g., / 100, clicks, ms"></label>
-          <label class="ux-field"><span>Date Range</span><input type="text" name="dateRange" placeholder="e.g., Nov 1–30, 2026"></label>
-          <label class="ux-field"><span>Verified Data Source *</span><input type="text" name="source" required placeholder="e.g., Google Search Console / PageSpeed Insights"></label>
-          <label class="ux-field"><span>Context Notes</span><input type="text" name="notes" placeholder="Optional methodology or segment"></label>
-          <div class="ux-span-2"><button type="submit" class="btn primary">Log Verified Metric</button></div>
-        </form>
-      </section>
-    `;
-  }
-
-  function renderExperimentsTab(): string {
-    const sec = state.sections.experiments?.content ?? {};
-    const proposals: any[] = Array.isArray(sec.proposals) ? sec.proposals : [];
-
-    return `
-      <section class="card">
-        <div class="ux-sec-head">
-          <div>
-            <h2>K. Proposed UX Experiments &amp; Roadmap</h2>
-            <p class="muted">Every item below is explicitly labeled as a <strong>Proposed Experiment</strong> (not a completed A/B test) to showcase hypothesis-driven UX thinking for Indeed.</p>
-          </div>
-          <div class="ux-sec-actions">
-            ${statusSelect('experiments', state.sections.experiments?.status ?? 'needs_review')}
-            <button type="button" class="btn ghost" data-ai-section="experiments">Generate More with Gemini</button>
-          </div>
-        </div>
-
-        <div class="ux-exp-grid">
-          ${proposals
-            .map(
-              (exp, idx) => `<article class="ux-exp-card">
-                <div class="ux-subcard-top">
-                  <h3>${esc(exp.title)}</h3>
-                  <div class="ux-sec-actions">
-                    <span class="ux-badge st-review">${esc(exp.status || 'Proposed — Not Yet Executed')}</span>
-                    <button type="button" class="btn ghost ux-danger" data-delete-exp="${idx}">Remove</button>
-                  </div>
-                </div>
-                <dl class="ux-exp-dl">
-                  <div><dt>Problem</dt><dd>${esc(exp.problem)}</dd></div>
-                  <div><dt>Hypothesis</dt><dd>${esc(exp.hypothesis)}</dd></div>
-                  <div><dt>Proposed UX Change</dt><dd>${esc(exp.proposedChange)}</dd></div>
-                  <div><dt>Expected Impact</dt><dd>${esc(exp.expectedImpact)}</dd></div>
-                  <div><dt>Primary Metric</dt><dd><strong>${esc(exp.primaryMetric)}</strong></dd></div>
-                  <div><dt>Secondary Metric</dt><dd>${esc(exp.secondaryMetric)}</dd></div>
-                  <div><dt>Validation Method</dt><dd>${esc(exp.validationMethod)}</dd></div>
-                </dl>
-              </article>`
-            )
-            .join('')}
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-h"><h2>Add Proposed UX Experiment</h2></div>
-        <form id="ux-exp-form" class="ux-form-grid">
-          <label class="ux-field ux-span-2"><span>Experiment Title *</span><input type="text" name="title" required placeholder="e.g., Sticky Mobile Filter Bar on Country SEO Pages"></label>
-          <label class="ux-field"><span>Problem</span><textarea name="problem" rows="2" required></textarea></label>
-          <label class="ux-field"><span>Hypothesis</span><textarea name="hypothesis" rows="2" required></textarea></label>
-          <label class="ux-field"><span>Proposed UX Change</span><textarea name="proposedChange" rows="2" required></textarea></label>
-          <label class="ux-field"><span>Expected Impact</span><textarea name="expectedImpact" rows="2"></textarea></label>
-          <label class="ux-field"><span>Primary Metric</span><input type="text" name="primaryMetric" required placeholder="e.g., Filter-to-job-click conversion rate"></label>
-          <label class="ux-field"><span>Secondary Metric</span><input type="text" name="secondaryMetric" placeholder="e.g., Bounce rate / scroll depth"></label>
-          <label class="ux-field ux-span-2"><span>Validation Method</span><input type="text" name="validationMethod" placeholder="e.g., 14-day 50/50 split test + 5 unmoderated usability tests"></label>
-          <div class="ux-span-2"><button type="submit" class="btn primary">Add Proposed Experiment</button></div>
-        </form>
-      </section>
-    `;
-  }
-
-  function renderEvidenceTab(): string {
-    const items =
-      evidenceFilter === 'all'
-        ? state.evidence
-        : state.evidence.filter((e) => e.category === evidenceFilter || e.sectionSlug === evidenceFilter);
-
-    const annotItem = annotatingEvidenceId ? state.evidence.find((e) => e.id === annotatingEvidenceId) : null;
-
-    return `
-      <div class="ux-grid-2-wide">
-        <section class="card">
-          <div class="card-h">
-            <h2>Upload Design Evidence Artifact</h2>
-            <span class="small muted">Screenshots (PNG/JPG/WebP), Figma exports, PDFs, URLs, Before/After</span>
-          </div>
-          <form id="ux-evidence-form" class="ux-form-grid">
-            <label class="ux-field"><span>Title *</span><input type="text" name="title" required placeholder="e.g., Search Bar & Filter Row (Desktop 1440px)"></label>
-            <label class="ux-field">
-              <span>Category</span>
-              <select name="category">
-                <option value="screenshot">UI Screenshot</option>
-                <option value="before_after">Before / After Comparison</option>
-                <option value="figma">Figma Export / Frame</option>
-                <option value="research">Research / Usability Note</option>
-                <option value="metric">Analytics / Lighthouse Export</option>
-                <option value="code_ref">Code / Architecture Ref</option>
-                <option value="pdf">PDF Document</option>
-              </select>
-            </label>
-            <label class="ux-field">
-              <span>Attach to Case Study Section</span>
-              <select name="sectionSlug">
-                ${state.sectionMeta.map((m) => `<option value="${esc(m.slug)}">${esc(m.title)}</option>`).join('')}
-              </select>
-            </label>
-            <label class="ux-field">
-              <span>Verification Status</span>
-              <select name="verificationStatus">
-                <option value="verified">Verified Evidence</option>
-                <option value="needs_review">Needs Review</option>
-                <option value="inferred">Hypothesis / Concept</option>
-              </select>
-            </label>
-            <label class="ux-field"><span>Related Feature</span><input type="text" name="relatedFeature" placeholder="e.g., Job Cards, Filter Bar, CV Match"></label>
-            <label class="ux-field"><span>Date</span><input type="date" name="evidenceDate" value="${new Date().toISOString().slice(0, 10)}"></label>
-            <label class="ux-field ux-span-2"><span>Source URL (optional: live page, Figma URL, PR, doc)</span><input type="url" name="sourceUrl" placeholder="https://madevisa.com/... or https://www.figma.com/design/..."></label>
-            <label class="ux-field"><span>Primary Image / PDF (max 2 MB)</span><input type="file" name="primaryFile" accept="image/png,image/jpeg,image/webp,application/pdf"></label>
-            <label class="ux-field"><span>Optional "Before" Image (for Before/After)</span><input type="file" name="beforeFile" accept="image/png,image/jpeg,image/webp"></label>
-            <label class="ux-field ux-span-2"><span>Description / UX Context</span><textarea name="description" rows="2" placeholder="What does this artifact prove for the Indeed case study?"></textarea></label>
-            <div class="ux-span-2 ux-sec-actions">
-              <button type="submit" class="btn primary">Save to Evidence Library</button>
-              <button type="button" class="btn ghost" data-ai-organize>Auto-Organize Evidence with Gemini</button>
-            </div>
-          </form>
-        </section>
-
-        <section class="card">
-          <div class="card-h">
-            <h2>Figma Integration &amp; Missing Evidence Checklist</h2>
-            <span class="ux-badge ${state.capabilities.figmaConfigured ? 'st-ready' : 'st-review'}">
-              ${state.capabilities.figmaConfigured ? 'Figma REST API Connected' : 'Manual Figma Link Mode'}
-            </span>
-          </div>
-          <p class="small muted">
-            ${
-              state.capabilities.figmaConfigured
-                ? 'FIGMA_ACCESS_TOKEN is active on the server. Linked Figma files automatically fetch real file names and thumbnails.'
-                : 'No Figma API token is configured on the server. You can link Figma design/frame URLs manually below (and optionally add FIGMA_ACCESS_TOKEN as a Worker secret for live metadata sync). We never fabricate Figma data.'
-            }
-          </p>
-
-          <form id="ux-figma-form" class="ux-form-grid" style="margin-top:12px;">
-            <label class="ux-field ux-span-2"><span>Figma File / Frame URL *</span><input type="url" name="figmaUrl" required placeholder="https://www.figma.com/design/..."></label>
-            <label class="ux-field"><span>File / Frame Name</span><input type="text" name="fileName" placeholder="e.g., MadeVisa Design System v2"></label>
-            <label class="ux-field"><span>Linked Component / Frame</span><input type="text" name="componentName" placeholder="e.g., Job Card / Filter Bar"></label>
-            <label class="ux-field">
-              <span>Map to Section</span>
-              <select name="sectionSlug">
-                ${state.sectionMeta.map((m) => `<option value="${esc(m.slug)}">${esc(m.shortTitle)}</option>`).join('')}
-              </select>
-            </label>
-            <label class="ux-field"><span>Notes</span><input type="text" name="notes" placeholder="Optional context"></label>
-            <div class="ux-span-2"><button type="submit" class="btn primary">Link Figma Artifact</button></div>
-          </form>
-
-          ${
-            state.figmaLinks.length
-              ? `<ul class="ux-figma-list">${state.figmaLinks
-                  .map(
-                    (f) => `<li>
-                      <div>
-                        <strong><a href="${esc(f.figmaUrl)}" target="_blank" rel="noopener">${esc(f.fileName)} ↗</a></strong>
-                        <div class="small muted">${esc(f.componentName || f.frameName || 'Linked frame')} · Section: ${esc(f.sectionSlug)} · Status: ${esc(f.status)}</div>
-                      </div>
-                      <button type="button" class="btn ghost ux-danger" data-delete-figma="${esc(f.id)}">Remove</button>
-                    </li>`
-                  )
-                  .join('')}</ul>`
-              : ''
-          }
-
-          <h3 class="ux-subh" style="margin-top:18px;">Missing Evidence Checklist</h3>
-          <ul class="ux-checklist">
-            ${state.missingEvidenceChecklist
-              .map(
-                (item) => `<li class="${item.done ? 'is-done' : ''}">
-                  <span>${item.done ? '✓' : '○'} ${esc(item.label)}</span>
-                </li>`
-              )
-              .join('')}
-          </ul>
-        </section>
-      </div>
-
-      <section class="card">
-        <div class="card-h">
-          <h2>Stored Evidence Library (${items.length})</h2>
-          <div class="ux-filter-pills">
-            ${['all', 'screenshot', 'before_after', 'figma', 'research', 'metric', 'pdf']
-              .map((cat) => `<button type="button" class="ux-pill-btn ${evidenceFilter === cat ? 'is-on' : ''}" data-ev-filter="${cat}">${esc(cat.replace('_', ' '))}</button>`)
-              .join('')}
-          </div>
-        </div>
-
-        ${
-          items.length
-            ? `<div class="ux-ev-grid">
-                ${items
-                  .map(
-                    (e) => `<article class="ux-ev-card">
-                      ${
-                        e.fileData && e.fileMime.startsWith('image/')
-                          ? `<div class="ux-ev-thumb">
-                              <img src="${esc(e.fileData)}" alt="${esc(e.title)}">
-                              ${e.annotations.map((a, i) => `<span class="ux-pin-dot" style="left:${a.x}%;top:${a.y}%" title="${esc(a.label)}: ${esc(a.note)}">${i + 1}</span>`).join('')}
-                            </div>`
-                          : e.fileMime === 'application/pdf'
-                            ? `<div class="ux-ev-pdf">PDF Artifact · ${esc(e.title)}</div>`
-                            : `<div class="ux-ev-pdf">${esc(e.category.toUpperCase())} LINK</div>`
-                      }
-                      <div class="ux-ev-body">
-                        <div class="ux-subcard-top">
-                          <strong>${esc(e.title)}</strong>
-                          <span class="ux-badge ${e.verificationStatus === 'verified' ? 'st-ready' : 'st-review'}">${esc(e.verificationStatus)}</span>
-                        </div>
-                        <p class="small muted">${esc(e.description || 'No description yet.')}</p>
-                        <div class="ux-ev-meta">
-                          <span class="ux-chip">${esc(e.category)}</span>
-                          <span class="ux-chip">Section: ${esc(e.sectionSlug)}</span>
-                          ${e.annotations.length ? `<span class="ux-chip">${e.annotations.length} pins</span>` : ''}
-                          ${e.evidenceDate ? `<span class="small muted">${esc(e.evidenceDate)}</span>` : ''}
-                        </div>
-                        <div class="ux-ev-actions">
-                          ${e.fileData && e.fileMime.startsWith('image/') ? `<button type="button" class="btn ghost" data-annotate-ev="${esc(e.id)}">Annotate Pins (${e.annotations.length})</button>` : ''}
-                          ${e.sourceUrl ? `<a class="btn ghost" href="${esc(e.sourceUrl)}" target="_blank" rel="noopener">Open URL ↗</a>` : ''}
-                          <button type="button" class="btn ghost ux-danger" data-delete-ev="${esc(e.id)}">Delete</button>
-                        </div>
-                      </div>
-                    </article>`
-                  )
-                  .join('')}
-              </div>`
-            : '<p class="muted">No evidence uploaded yet. Upload your MadeVisa desktop/mobile screenshots, before/after comparisons, or Figma exports above to annotate and embed them into your case study.</p>'
-        }
-      </section>
-
-      ${
-        annotItem
-          ? `<div class="ux-modal-backdrop" role="dialog" aria-modal="true" aria-label="Annotate screenshot">
-              <div class="ux-modal">
-                <div class="ux-sec-head">
-                  <div>
-                    <h3>Interactive Screenshot Pin Annotator — ${esc(annotItem.title)}</h3>
-                    <p class="small muted">Click anywhere on the screenshot to drop a numbered UX callout pin, then save.</p>
-                  </div>
-                  <div class="ux-sec-actions">
-                    <button type="button" class="btn primary" data-save-pins="${esc(annotItem.id)}">Save Pins</button>
-                    <button type="button" class="btn ghost" data-close-annotator>Close</button>
-                  </div>
-                </div>
-                <div class="ux-annot-layout">
-                  <div class="ux-annot-stage" id="ux-annot-stage">
-                    <img src="${esc(annotItem.fileData)}" alt="${esc(annotItem.title)}">
-                    ${annotItem.annotations
-                      .map((a, i) => `<span class="ux-pin-dot ux-pin-lg" style="left:${a.x}%;top:${a.y}%" title="${esc(a.label)}">${i + 1}</span>`)
-                      .join('')}
-                  </div>
-                  <div class="ux-annot-list">
-                    <h4>Callout Pins (${annotItem.annotations.length})</h4>
-                    ${
-                      annotItem.annotations.length
-                        ? annotItem.annotations
-                            .map(
-                              (a, i) => `<div class="ux-annot-item">
-                                <div class="ux-subcard-top">
-                                  <strong>#${i + 1} (${a.x}%, ${a.y}%)</strong>
-                                  <button type="button" class="btn ghost ux-danger" data-remove-pin="${i}">×</button>
-                                </div>
-                                <input type="text" value="${esc(a.label)}" placeholder="Pin title" data-pin-field="label" data-pin-idx="${i}">
-                                <textarea rows="2" placeholder="UX callout note" data-pin-field="note" data-pin-idx="${i}">${esc(a.note)}</textarea>
-                              </div>`
-                            )
-                            .join('')
-                        : '<p class="small muted">Click on the image to place your first UX annotation pin.</p>'
-                    }
-                  </div>
-                </div>
+          <div class="sc-hero-stage" aria-label="Live MadeVisa Product Preview">
+            <div class="sc-hero-emblem-ring">
+              <img src="${BRAND_EMBLEM}" alt="MadeVisa multicolored loop emblem" width="68" height="68" referrerpolicy="no-referrer">
+              <div>
+                <strong>madevisa.com</strong>
+                <span>Live Production Interface</span>
               </div>
-            </div>`
-          : ''
-      }
-    `;
-  }
-
-  function renderPresentationTab(): string {
-    const slides = state.indeedDeck ?? [];
-    const slide = slides[activeSlideIdx] ?? slides[0];
-
-    return `
-      <section class="card ${presentMode ? 'ux-present-fullscreen' : ''}">
-        <div class="ux-sec-head">
-          <div>
-            <span class="ux-eyebrow">Indeed-Specific Presentation Profile</span>
-            <h2>Indeed UX Designer Application | MadeVisa Case Study</h2>
-            <p class="muted">14-slide portfolio presentation prioritizing search UX, filtering craft, candidate journey, design systems, and data honesty.</p>
-          </div>
-          <div class="ux-sec-actions">
-            <button type="button" class="btn ghost" data-build-deck>Regenerate Deck with Gemini</button>
-            <button type="button" class="btn ghost" data-download-md>Download Markdown</button>
-            <a class="btn ghost" href="/admin/ux-case-study/export/indeed-pdf" target="_blank" rel="noopener">Export PDF / Print ↗</a>
-            <button type="button" class="btn primary" data-toggle-present>${presentMode ? 'Exit Present Mode (Esc)' : 'Full-Screen Present'}</button>
+            </div>
+            <div class="sc-device-browser">
+              <div class="sc-browser-bar">
+                <span class="sc-browser-url">madevisa.com</span>
+                <a href="/" target="_blank" rel="noopener" class="sc-browser-open">Open live ↗</a>
+              </div>
+              <div class="sc-iframe-shell">
+                <iframe src="/" title="Live MadeVisa Homepage" loading="lazy" tabindex="-1"></iframe>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="ux-deck-shell">
-          <aside class="ux-slide-rail" aria-label="14 slides">
-            ${slides
+        <div class="sc-container sc-hero-strip">
+          <div class="sc-strip-item">
+            <span class="sc-strip-num">${t.liveJobs > 0 ? fmt(t.liveJobs) : 'Live D1'}</span>
+            <span class="sc-strip-label">Indexed jobs · Verified live database</span>
+          </div>
+          <div class="sc-strip-item">
+            <span class="sc-strip-num">3,000+</span>
+            <span class="sc-strip-label">Career pages crawled · Earlier full platform</span>
+          </div>
+          <div class="sc-strip-item">
+            <span class="sc-strip-num">300+</span>
+            <span class="sc-strip-label">Organic candidate signups · Historical milestone</span>
+          </div>
+          <div class="sc-strip-item">
+            <span class="sc-strip-num">21</span>
+            <span class="sc-strip-label">Structured country work-visa guides · Live</span>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderChapter01Vision(): string {
+    const ov = state.sections.overview?.content ?? {};
+    return `
+      <section class="sc-chapter sc-theme-paper" id="ch-01">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">01</span>
+            <div class="sc-ch-meta">
+              <span>The Vision</span>
+              <span aria-hidden="true">·</span>
+              <span>End-to-End Product Ownership</span>
+            </div>
+          </div>
+
+          <div class="sc-split-asym">
+            <div>
+              <h2 class="sc-display">One open window into global careers and work visas.</h2>
+              <p class="sc-editorial-quote">“Finding a job in another country shouldn’t require creating ten accounts just to discover whether an employer sponsors visas.”</p>
+              <p class="sc-body-lg">${esc(ov.roleAndOwnership || 'Designed and built solo from zero to production: information architecture, visual design system, client-side search engine, browser-local CV matching, programmatic country SEO, and Cloudflare D1 data pipelines.')}</p>
+              <button type="button" class="sc-inline-edit" data-edit-slug="overview">Edit Vision &amp; Overview in Studio →</button>
+            </div>
+
+            <div class="sc-vision-art">
+              <div class="sc-emblem-poster">
+                <img src="${BRAND_EMBLEM}" alt="MadeVisa sculptural emblem" width="190" height="190" referrerpolicy="no-referrer">
+                <div class="sc-poster-word">madevisa</div>
+                <div class="sc-poster-sub">Direct employer ATS · Zero login walls · 100% browser-local CV fit</div>
+              </div>
+              <div class="sc-vision-pillars">
+                <div><strong>Radical Speed</strong><span>First paint straight to live jobs — no marketing hero blocking discovery.</span></div>
+                <div><strong>Visa Transparency</strong><span>Surface explicit sponsorship and national visa routes beside every role.</span></div>
+                <div><strong>Candidate Privacy</strong><span>CV parsing runs locally in the browser; resumes never touch a server.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderChapter02Problem(): string {
+    const t = state.liveMetrics.totals;
+    const unstatedPct = t.liveJobs ? Math.round((t.visaUnstated / t.liveJobs) * 100) : 74;
+
+    return `
+      <section class="sc-chapter sc-theme-crimson" id="ch-02">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">02</span>
+            <div class="sc-ch-meta">
+              <span>The Problem</span>
+              <span aria-hidden="true">·</span>
+              <span>Why International Job Search Breaks Down</span>
+            </div>
+          </div>
+
+          <h2 class="sc-display">Cross-border candidates lose weeks to hidden eligibility and stale feeds.</h2>
+
+          <div class="sc-problem-grid">
+            <article class="sc-problem-card">
+              <div class="sc-big-icon" aria-hidden="true">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".7" fill="currentColor"/></svg>
+              </div>
+              <div class="sc-problem-stat">${unstatedPct}%</div>
+              <h3>Sponsorship Ambiguity</h3>
+              <p>Most employer job ads never state whether relocation or visa sponsorship is supported — forcing international candidates to guess or apply blind.</p>
+              <span class="sc-proof-line">${t.liveJobs ? `Verified in D1: ${fmt(t.visaUnstated)} of ${fmt(t.liveJobs)} live jobs leave visa policy unstated` : 'Verified via live ATS ingestion schema'}</span>
+            </article>
+
+            <article class="sc-problem-card">
+              <div class="sc-big-icon" aria-hidden="true">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+              </div>
+              <div class="sc-problem-stat">6h</div>
+              <h3>Freshness Anxiety</h3>
+              <p>On global boards, roles reposted for months look identical to roles opened two hours ago. Early applicants need immediate visual freshness hierarchy.</p>
+              <span class="sc-proof-line">Design response: solid black 3h/2d notch + 6-hour NEW indicator</span>
+            </article>
+
+            <article class="sc-problem-card">
+              <div class="sc-big-icon" aria-hidden="true">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </div>
+              <div class="sc-problem-stat">0</div>
+              <h3>Account &amp; Paywall Fatigue</h3>
+              <p>Traditional relocation boards gate basic filtering behind sign-up walls or subscriptions before candidates can even validate job relevance.</p>
+              <span class="sc-proof-line">Design response: open board with direct links to employer ATS portals</span>
+            </article>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderChapter03Strategy(): string {
+    const tiers = state.inventory.productTiers ?? { live: [], previous: [], planned: [] };
+    const showLive = activeTier === 'all' || activeTier === 'live';
+    const showPrev = activeTier === 'all' || activeTier === 'previous';
+    const showPlan = activeTier === 'all' || activeTier === 'planned';
+
+    return `
+      <section class="sc-chapter sc-theme-cobalt" id="ch-03">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">03</span>
+            <div class="sc-ch-meta">
+              <span>Product Strategy &amp; Evolution</span>
+              <span aria-hidden="true">·</span>
+              <span>Radical Clarity Between Live, Historical &amp; Planned</span>
+            </div>
+          </div>
+
+          <div class="sc-strategy-top">
+            <h2 class="sc-display">Honest scope mapping across three product horizons.</h2>
+            <div class="sc-seg" role="tablist" aria-label="Filter product scope tiers">
+              <button type="button" class="${activeTier === 'all' ? 'is-on' : ''}" data-tier="all">All Horizons</button>
+              <button type="button" class="${activeTier === 'live' ? 'is-on' : ''}" data-tier="live">Live Product</button>
+              <button type="button" class="${activeTier === 'previous' ? 'is-on' : ''}" data-tier="previous">Previously Implemented</button>
+              <button type="button" class="${activeTier === 'planned' ? 'is-on' : ''}" data-tier="planned">Conceptual / Planned</button>
+            </div>
+          </div>
+
+          <div class="sc-tier-columns">
+            ${
+              showLive
+                ? `<div class="sc-tier-col tier-live">
+                    <div class="sc-tier-kicker">LIVE PRODUCT · VERIFIED ON MADEVISA.COM</div>
+                    <h3>Shipped &amp; Active Today</h3>
+                    <ul>
+                      ${tiers.live.map((x: any) => `<li><strong>${esc(x.title)}</strong><span>${esc(x.desc)}</span></li>`).join('')}
+                    </ul>
+                  </div>`
+                : ''
+            }
+            ${
+              showPrev
+                ? `<div class="sc-tier-col tier-prev">
+                    <div class="sc-tier-kicker">PREVIOUSLY IMPLEMENTED FUNCTIONALITY</div>
+                    <h3>Earlier Full-Platform Architecture</h3>
+                    <ul>
+                      ${tiers.previous.map((x: any) => `<li><strong>${esc(x.title)}</strong><span>${esc(x.desc)}</span></li>`).join('')}
+                    </ul>
+                  </div>`
+                : ''
+            }
+            ${
+              showPlan
+                ? `<div class="sc-tier-col tier-plan">
+                    <div class="sc-tier-kicker">CONCEPTUAL OR PLANNED FUNCTIONALITY</div>
+                    <h3>Next-Horizon Experiments</h3>
+                    <ul>
+                      ${tiers.planned.map((x: any) => `<li><strong>${esc(x.title)}</strong><span>${esc(x.desc)}</span></li>`).join('')}
+                    </ul>
+                  </div>`
+                : ''
+            }
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderChapter04Architecture(): string {
+    const nodes: any[] = state.inventory.architecturePipeline ?? [];
+    const selected = nodes[activeArchIdx] ?? nodes[0];
+    const icons = [
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 20V10"/></svg>',
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>',
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/></svg>',
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.5-3.5 4.2-5 7-5s5.5 1.5 7 5"/></svg>',
+    ];
+
+    return `
+      <section class="sc-chapter sc-theme-ink" id="ch-04">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">04</span>
+            <div class="sc-ch-meta">
+              <span>System Architecture</span>
+              <span aria-hidden="true">·</span>
+              <span>Verified End-to-End Data Flow</span>
+            </div>
+          </div>
+
+          <h2 class="sc-display">Engineered for sub-second discovery at edge scale.</h2>
+          <p class="sc-lead-muted">Click any stage in the verified production pipeline to inspect how employer career pages become an instant candidate experience.</p>
+
+          <div class="sc-pipeline" role="list">
+            ${nodes
               .map(
-                (s, idx) => `<button type="button" class="ux-slide-thumb ${idx === activeSlideIdx ? 'is-active' : ''}" data-slide-idx="${idx}">
-                  <span class="ux-slide-num">${String(s.number).padStart(2, '0')}</span>
-                  <span class="ux-slide-name">${esc(s.title)}</span>
-                </button>`
+                (n, idx) => `
+                <button type="button" class="sc-pipe-node ${idx === activeArchIdx ? 'is-active' : ''}" data-arch-idx="${idx}">
+                  <div class="sc-pipe-top">
+                    <span class="sc-pipe-step">${esc(n.step)}</span>
+                    <span class="sc-pipe-ico">${icons[idx] ?? icons[0]}</span>
+                  </div>
+                  <strong>${esc(n.title)}</strong>
+                  <small>${esc(n.tier)}</small>
+                </button>
+                ${idx < nodes.length - 1 ? '<span class="sc-pipe-arrow" aria-hidden="true">→</span>' : ''}
+              `
               )
               .join('')}
-          </aside>
+          </div>
 
           ${
-            slide
-              ? `<div class="ux-slide-stage">
-                  <div class="ux-slide-canvas">
-                    <div class="ux-slide-top">
-                      <span class="ux-slide-kicker">SLIDE ${String(slide.number).padStart(2, '0')} / ${slides.length} · INDEED UX CASE STUDY</span>
-                      <span class="ux-badge ${slide.tag === 'Verified' ? 'st-ready' : slide.tag === 'Proposed' ? 'st-analyzed' : 'st-review'}">${esc(slide.tag)}</span>
-                    </div>
-                    <h2 class="ux-slide-title">${esc(slide.title)}</h2>
-                    <p class="ux-slide-sub">${esc(slide.subtitle)}</p>
-                    <p class="ux-slide-headline">${esc(slide.headline)}</p>
-                    <ul class="ux-slide-bullets">
-                      ${slide.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}
-                    </ul>
-                    <div class="ux-slide-cue"><strong>Visual / Evidence Placement:</strong> ${esc(slide.evidenceCue)}</div>
+            selected
+              ? `<div class="sc-pipe-detail">
+                  <div class="sc-pipe-detail-left">
+                    <span class="sc-mono-kicker">Stage ${esc(selected.step)} · ${esc(selected.tier)}</span>
+                    <h3>${esc(selected.title)}</h3>
+                    <p>${esc(selected.summary)}</p>
                   </div>
-
-                  <div class="ux-slide-nav">
-                    <button type="button" class="btn ghost" data-slide-step="-1" ${activeSlideIdx === 0 ? 'disabled' : ''}>← Previous Slide</button>
-                    <span class="small muted">Slide ${activeSlideIdx + 1} of ${slides.length} (Arrow keys supported)</span>
-                    <button type="button" class="btn ghost" data-slide-step="1" ${activeSlideIdx >= slides.length - 1 ? 'disabled' : ''}>Next Slide →</button>
+                  <div class="sc-pipe-detail-right">
+                    <span class="sc-mono-kicker">Architectural Rationale &amp; Code Reference</span>
+                    <p>${esc(selected.detail)}</p>
+                    <code class="sc-code-ref">${esc(selected.codeRef)}</code>
                   </div>
-
-                  ${
-                    !presentMode
-                      ? `<div class="ux-slide-editor" data-slide-editor="${activeSlideIdx}">
-                          <h4>Edit Slide ${slide.number} &amp; Speaker Notes</h4>
-                          <div class="ux-form-grid">
-                            <label class="ux-field ux-span-2"><span>Headline</span><input type="text" name="headline" value="${esc(slide.headline)}"></label>
-                            <label class="ux-field ux-span-2"><span>Bullets (1 per line)</span><textarea name="bullets" rows="4">${esc(slide.bullets.join('\n'))}</textarea></label>
-                            <label class="ux-field"><span>Evidence Visual Cue</span><input type="text" name="evidenceCue" value="${esc(slide.evidenceCue)}"></label>
-                            <label class="ux-field"><span>Speaker Notes</span><textarea name="speakerNotes" rows="2">${esc(slide.speakerNotes)}</textarea></label>
-                            <div class="ux-span-2"><button type="button" class="btn primary" data-save-deck>Save Slide Deck to D1</button></div>
-                          </div>
-                        </div>`
-                      : `<div class="ux-present-notes"><strong>Speaker Notes:</strong> ${esc(slide.speakerNotes)}</div>`
-                  }
                 </div>`
               : ''
           }
@@ -1305,379 +570,1346 @@ if (root && bootstrapEl) {
     `;
   }
 
-  function renderActiveTab(): string {
-    switch (activeTab) {
-      case 'overview':
-        return renderOverviewTab();
-      case 'analysis':
-        return renderAnalysisTab();
-      case 'research':
-        return renderResearchTab();
-      case 'search':
-        return renderSearchTab();
-      case 'journey':
-        return renderJourneyTab();
-      case 'design-system':
-        return renderDesignSystemTab();
-      case 'decisions':
-        return renderDecisionsTab();
-      case 'handoff':
-        return renderHandoffTab();
-      case 'analytics':
-        return renderAnalyticsTab();
-      case 'experiments':
-        return renderExperimentsTab();
-      case 'evidence':
-        return renderEvidenceTab();
-      case 'presentation':
-        return renderPresentationTab();
-      default:
-        return renderOverviewTab();
+  function renderChapter05Discovery(): string {
+    const scr = LIVE_SCREENS[activeLiveScreen] ?? LIVE_SCREENS[0];
+
+    return `
+      <section class="sc-chapter sc-theme-white" id="ch-05">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">05</span>
+            <div class="sc-ch-meta">
+              <span>Job Discovery · The Live Product</span>
+              <span aria-hidden="true">·</span>
+              <span>Interactive Production Showcase</span>
+            </div>
+          </div>
+
+          <div class="sc-discovery-head">
+            <div>
+              <h2 class="sc-display">The product is the hero.</h2>
+              <p class="sc-body-lg">Switch screens and viewports below to inspect the real, live MadeVisa interfaces running on Cloudflare Workers today.</p>
+            </div>
+            <div class="sc-viewport-switch" role="group" aria-label="Viewport size">
+              <button type="button" class="${liveViewport === 'desktop' ? 'is-on' : ''}" data-vp="desktop">Desktop 1440</button>
+              <button type="button" class="${liveViewport === 'tablet' ? 'is-on' : ''}" data-vp="tablet">Tablet 820</button>
+              <button type="button" class="${liveViewport === 'mobile' ? 'is-on' : ''}" data-vp="mobile">Mobile 390</button>
+            </div>
+          </div>
+
+          <div class="sc-screen-tabs" role="tablist">
+            ${LIVE_SCREENS.map(
+              (s, i) => `<button type="button" class="${i === activeLiveScreen ? 'is-on' : ''}" data-live-screen="${i}">${esc(s.label)}</button>`
+            ).join('')}
+          </div>
+
+          <div class="sc-live-stage vp-${liveViewport}">
+            <div class="sc-stage-chrome">
+              <span class="sc-stage-url">madevisa.com${esc(scr.path)}</span>
+              <span class="sc-stage-cap">${esc(scr.caption)}</span>
+              <a href="${esc(scr.path)}" target="_blank" rel="noopener">Open full screen ↗</a>
+            </div>
+            <div class="sc-stage-frame">
+              <iframe src="${esc(scr.path)}" title="Live MadeVisa — ${esc(scr.label)}" loading="lazy"></iframe>
+            </div>
+          </div>
+
+          <div class="sc-anatomy-grid">
+            <div class="sc-anatomy-visual">
+              <span class="sc-mono-kicker">Card Anatomy · Verified Live Component</span>
+              <div class="sc-hero-jobcard">
+                <div class="sc-card-notch"><b>3h</b><small>ago</small></div>
+                <div class="sc-card-flags">
+                  <span class="sc-badge-red">NEW</span>
+                  <span class="sc-badge-blue">VISA</span>
+                  <span class="sc-badge-green">REMOTE</span>
+                </div>
+                <h3>Senior Product Designer — Search</h3>
+                <p class="sc-card-co">Elastic · Berlin, Germany · remote</p>
+                <div class="sc-card-foot">
+                  <span class="sc-card-cta">View role</span>
+                  <span class="sc-card-copy">Copy link</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sc-anatomy-notes">
+              <div class="sc-note-item"><span>01</span><div><strong>Circular Freshness Notch</strong><p>Solid black circle with crisp white relative time (3h / 2d ago) anchors freshness scanning in milliseconds.</p></div></div>
+              <div class="sc-note-item"><span>02</span><div><strong>Full-Card Hit Target</strong><p>Entire card surface navigates to the role while preserving secondary copy-link precision.</p></div></div>
+              <div class="sc-note-item"><span>03</span><div><strong>Visa Strip Extension</strong><p>On /jobs/visa-sponsorship, cards expand with the country’s required work visa, validity, and PR route.</p></div></div>
+              <div class="sc-note-item"><span>04</span><div><strong>Focused Detail Pages</strong><p>Stripped boilerplate disclaimers; unified grey icons and aligned right-hand primary Apply CTA.</p></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderChapter06Search(): string {
+    const words = sbQuery ? norm(sbQuery).split(/\s+/).filter(Boolean) : [];
+    const results = DEMO_SANDBOX_JOBS.filter((j) => {
+      if (sbCountry && j.country !== sbCountry) return false;
+      if (sbVisa && !j.visa) return false;
+      if (sbRemote && !j.remote) return false;
+      if (sbSalary && !j.salary) return false;
+      if (sbDays && j.hoursAgo > sbDays * 24) return false;
+      if (words.length) {
+        const hay = norm(`${j.title} ${j.company} ${j.city} ${j.countryName} ${j.remote ? 'remote' : ''} ${j.route}`);
+        return words.every((w) => hay.includes(w));
+      }
+      return true;
+    });
+
+    const urlParams = new URLSearchParams();
+    if (sbQuery) urlParams.set('q', sbQuery);
+    if (sbCountry) urlParams.set('country', sbCountry);
+    if (sbDays) urlParams.set('days', String(sbDays));
+    if (sbVisa) urlParams.set('visa', '1');
+    if (sbRemote) urlParams.set('remote', '1');
+    if (sbSalary) urlParams.set('salary', '1');
+    const urlStr = urlParams.toString() ? `/?${urlParams.toString()}` : '/';
+
+    return `
+      <section class="sc-chapter sc-theme-emerald" id="ch-06">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">06</span>
+            <div class="sc-ch-meta">
+              <span>Search &amp; Filtering Experience</span>
+              <span aria-hidden="true">·</span>
+              <span>Core Indeed UX Competency</span>
+            </div>
+          </div>
+
+          <h2 class="sc-display">Instant multi-facet filtering with zero page reloads.</h2>
+          <p class="sc-lead-muted">Test MadeVisa’s real NFKD diacritic-normalized multi-word filtering logic and URL state synchronization right here.</p>
+
+          <div class="sc-sandbox">
+            <div class="sc-sandbox-controls">
+              <input type="text" class="sc-sb-input" id="sb-query" value="${esc(sbQuery)}" placeholder="Try 'zurich', 'design', 'blue card', or 'berlin'…">
+              <select class="sc-sb-select" id="sb-country" aria-label="Filter country">
+                <option value="">All countries</option>
+                <option value="DE"${sbCountry === 'DE' ? ' selected' : ''}>Germany</option>
+                <option value="NL"${sbCountry === 'NL' ? ' selected' : ''}>Netherlands</option>
+                <option value="CH"${sbCountry === 'CH' ? ' selected' : ''}>Switzerland</option>
+                <option value="IE"${sbCountry === 'IE' ? ' selected' : ''}>Ireland</option>
+                <option value="GB"${sbCountry === 'GB' ? ' selected' : ''}>United Kingdom</option>
+                <option value="ES"${sbCountry === 'ES' ? ' selected' : ''}>Spain</option>
+              </select>
+              <select class="sc-sb-select" id="sb-days" aria-label="Filter recency">
+                <option value="0"${sbDays === 0 ? ' selected' : ''}>Any time</option>
+                <option value="1"${sbDays === 1 ? ' selected' : ''}>Last 24h</option>
+                <option value="3"${sbDays === 3 ? ' selected' : ''}>Last 3 days</option>
+                <option value="7"${sbDays === 7 ? ' selected' : ''}>Last 7 days</option>
+              </select>
+            </div>
+
+            <div class="sc-sandbox-toggles">
+              <button type="button" class="sc-sb-toggle ${sbVisa ? 'is-on' : ''}" data-sb-toggle="visa">Visa sponsorship</button>
+              <button type="button" class="sc-sb-toggle ${sbRemote ? 'is-on' : ''}" data-sb-toggle="remote">Remote only</button>
+              <button type="button" class="sc-sb-toggle ${sbSalary ? 'is-on' : ''}" data-sb-toggle="salary">Salary shown</button>
+              <span class="sc-sb-url">URL State: <code>madevisa.com${esc(urlStr)}</code></span>
+            </div>
+
+            <div class="sc-sandbox-results">
+              ${
+                results.length
+                  ? results
+                      .map(
+                        (j) => `<div class="sc-sb-card">
+                          <div class="sc-sb-card-top">
+                            <strong>${esc(j.title)}</strong>
+                            <span class="sc-sb-time">${j.hoursAgo < 24 ? `${j.hoursAgo}h ago` : `${Math.round(j.hoursAgo / 24)}d ago`}</span>
+                          </div>
+                          <div class="sc-sb-sub">${esc(j.company)} · ${esc(j.city)}, ${esc(j.countryName)} · ${esc(j.route)}</div>
+                          <div class="sc-sb-meta">
+                            ${j.visa ? '<span>Visa sponsored</span>' : '<span>Visa unstated</span>'}
+                            ${j.remote ? '<span>Remote</span>' : '<span>On-site</span>'}
+                            ${j.salary ? `<span>${esc(j.salary)}</span>` : ''}
+                          </div>
+                        </div>`
+                      )
+                      .join('')
+                  : `<div class="sc-sb-empty">
+                      <strong>No jobs match this exact filter combination.</strong>
+                      <p>Empty state recovery concept: reset filters in one click instead of forcing manual unchecking.</p>
+                      <button type="button" class="sc-cta sc-cta-bright" data-sb-reset>Reset all filters</button>
+                    </div>`
+              }
+            </div>
+          </div>
+
+          <div class="sc-search-pillars">
+            <div><span class="sc-tier-kicker">LIVE PRODUCT</span><h4>120ms Debounce + Idle Prefetch</h4><p>SSR renders initial 30 jobs immediately while /api/jobs.json prefetches silently in the background and caches 10 minutes locally.</p></div>
+            <div><span class="sc-tier-kicker">LIVE PRODUCT</span><h4>Diacritic-Tolerant Matching</h4><p>Typing "zurich" matches "Zürich" seamlessly via NFKD normalization across role, company, city, country, and visa route.</p></div>
+            <div><span class="sc-tier-kicker">CONCEPTUAL / PLANNED</span><h4>Typeahead &amp; Relevance Ranking</h4><p>Autocomplete suggestions, active dismissible chips, and keyword-aware relevance sorting are mapped as top Indeed-style evolutions.</p></div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderChapter07Candidate(): string {
+    const stages: any[] = state.inventory.candidateJourney ?? [];
+    const active = stages[activeJourneyIdx] ?? stages[0];
+
+    return `
+      <section class="sc-chapter sc-theme-violet" id="ch-07">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">07</span>
+            <div class="sc-ch-meta">
+              <span>Candidate Experience &amp; Feature Deep Dives</span>
+              <span aria-hidden="true">·</span>
+              <span>Live Product + Previously Implemented Concepts</span>
+            </div>
+          </div>
+
+          <h2 class="sc-display">Five frictionless steps from landing to direct apply.</h2>
+
+          <div class="sc-journey-rail">
+            ${stages
+              .map(
+                (st, idx) => `<button type="button" class="sc-j-node ${idx === activeJourneyIdx ? 'is-active' : ''}" data-j-idx="${idx}">
+                  <span>0${st.step}</span>
+                  <strong>${esc(st.label)}</strong>
+                </button>`
+              )
+              .join('')}
+          </div>
+
+          ${
+            active
+              ? `<div class="sc-journey-stage">
+                  <div><span class="sc-mono-kicker">Candidate Goal</span><p>${esc(active.userGoal)}</p></div>
+                  <div><span class="sc-mono-kicker">Verified Live Interface</span><p>${esc(active.actualUi)}</p></div>
+                  <div><span class="sc-mono-kicker">Friction &amp; Next Opportunity</span><p>${esc(active.frictionPoint)}</p></div>
+                </div>`
+              : ''
+          }
+
+          <div class="sc-feature-enlarged">
+            <div class="sc-feat-showcase">
+              <div class="sc-feat-copy">
+                <span class="sc-tier-kicker">LIVE PRODUCT · PRIVACY-FIRST UTILITY</span>
+                <h3>In-Browser CV Skill Matching</h3>
+                <p>Candidates drop a PDF, DOCX, ODT, or RTF resume directly on any job page. Parsing and scoring execute 100% inside the browser using pdf.js and fflate — zero server uploads, zero account creation.</p>
+                <a href="/cv-match" target="_blank" rel="noopener" class="sc-cta sc-cta-bright">Try live CV Match ↗</a>
+              </div>
+              <div class="sc-cv-mockup" aria-label="CV Match interface preview">
+                <div class="sc-cv-score-row">
+                  <div class="sc-cv-ring"><b>84%</b><span>Strong fit</span></div>
+                  <div>
+                    <strong>Senior Product Designer — Search</strong>
+                    <div class="sc-cv-sub">Parsed locally in 190ms · Stored only in browser localStorage</div>
+                  </div>
+                </div>
+                <div class="sc-cv-skills">
+                  <span class="ok">✓ Design Systems</span>
+                  <span class="ok">✓ Search &amp; Filtering UX</span>
+                  <span class="ok">✓ Figma</span>
+                  <span class="ok">✓ Responsive Web</span>
+                  <span class="miss">× German B1 (nice to have)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sc-prev-grid">
+              <article class="sc-prev-card">
+                <span class="sc-tier-kicker">PREVIOUSLY IMPLEMENTED FUNCTIONALITY</span>
+                <h3>3,000+ Company Career Page Aggregator</h3>
+                <p>Earlier platform generation crawled 3,000+ direct corporate career portals with structured company profiles, sponsorship scorecards, and employer hiring signals before consolidating into the zero-overhead Worker pipeline.</p>
+                <div class="sc-mini-wire">
+                  <div><b>3,000+</b><span>Direct portals</span></div>
+                  <div><b>ATS</b><span>Native extraction</span></div>
+                  <div><b>0</b><span>Third-party spam</span></div>
+                </div>
+              </article>
+
+              <article class="sc-prev-card">
+                <span class="sc-tier-kicker">PREVIOUSLY IMPLEMENTED FUNCTIONALITY</span>
+                <h3>Candidate Accounts, Alerts &amp; Visa Plans</h3>
+                <p>Previously shipped full onboarding, saved searches, personalized email alerts, and paid membership tiers — validating 300+ organic signups and 2 paying customers before intentionally simplifying to a zero-login open board.</p>
+                <div class="sc-mini-wire">
+                  <div><b>300+</b><span>Organic signups</span></div>
+                  <div><b>2</b><span>Paying customers</span></div>
+                  <div><b>301 → /</b><span>Now simplified</span></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderChapter08DesignSystem(): string {
+    return `
+      <section class="sc-chapter sc-theme-white" id="ch-08">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">08</span>
+            <div class="sc-ch-meta">
+              <span>Design System &amp; Brand Guidelines</span>
+              <span aria-hidden="true">·</span>
+              <span>Visual Language, Tokens &amp; Live Components</span>
+            </div>
+          </div>
+
+          <h2 class="sc-display">Visual guidelines built for clarity at speed.</h2>
+          <p class="sc-body-lg">Click any color plate to copy its hex code, or interact directly with MadeVisa’s live UI primitives below.</p>
+
+          <div class="sc-ds-block">
+            <div class="sc-ds-label">01 · Logo &amp; Mark System</div>
+            <div class="sc-logo-plates">
+              <div class="sc-logo-plate plate-light">
+                <img src="${BRAND_EMBLEM}" alt="MadeVisa logo on white" width="58" height="58" referrerpolicy="no-referrer">
+                <span>madevisa</span>
+                <small>Primary · Light Canvas</small>
+              </div>
+              <div class="sc-logo-plate plate-dark">
+                <img src="${BRAND_EMBLEM}" alt="MadeVisa logo on obsidian" width="58" height="58" referrerpolicy="no-referrer">
+                <span>madevisa</span>
+                <small>Primary · Obsidian Dark</small>
+              </div>
+              <div class="sc-logo-plate plate-cobalt">
+                <img src="${BRAND_EMBLEM}" alt="MadeVisa logo on cobalt" width="58" height="58" referrerpolicy="no-referrer">
+                <span>madevisa</span>
+                <small>Brand Accent Surface</small>
+              </div>
+              <div class="sc-logo-plate plate-grid">
+                <div class="sc-clearspace">
+                  <img src="${BRAND_EMBLEM}" alt="MadeVisa emblem clearspace" width="66" height="66" referrerpolicy="no-referrer">
+                </div>
+                <small>Clearspace · 1× loop radius</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="sc-ds-block">
+            <div class="sc-ds-label">02 · Brand Color System &amp; Expressive Gradients (Click to Copy)</div>
+            <div class="sc-palette-grid">
+              ${BRAND_PALETTE.map(
+                (c) => `<button type="button" class="sc-color-plate ${c.darkText ? 'is-light' : ''}" style="background:${c.hex}" data-copy-token="${c.hex}">
+                  <strong>${esc(c.name)}</strong>
+                  <code>${c.hex}</code>
+                  <span>${esc(c.role)}</span>
+                </button>`
+              ).join('')}
+            </div>
+            <div class="sc-grad-grid">
+              ${BRAND_GRADIENTS.map(
+                (g) => `<button type="button" class="sc-grad-plate" style="background:${g.css}" data-copy-token="${esc(g.css)}">
+                  <strong>${esc(g.name)}</strong>
+                  <span>${esc(g.usage)}</span>
+                </button>`
+              ).join('')}
+            </div>
+          </div>
+
+          <div class="sc-ds-block">
+            <div class="sc-ds-label">03 · Typography Architecture</div>
+            <div class="sc-type-showcase">
+              <div class="sc-type-row">
+                <div class="sc-type-meta"><strong>Plus Jakarta Sans</strong><span>Display &amp; Product UI · 400–800</span></div>
+                <div class="sc-type-sample sample-jakarta">Global careers, zero guesswork.</div>
+              </div>
+              <div class="sc-type-row">
+                <div class="sc-type-meta"><strong>Fraunces</strong><span>Editorial Pull-Quotes · Optical Serif</span></div>
+                <div class="sc-type-sample sample-fraunces">Clarity turns international ambition into action.</div>
+              </div>
+              <div class="sc-type-row">
+                <div class="sc-type-meta"><strong>Space Mono</strong><span>Job Card Titles &amp; Tabular Telemetry</span></div>
+                <div class="sc-type-sample sample-mono">SENIOR UX DESIGNER · 3h ago · €115,000</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sc-ds-block">
+            <div class="sc-ds-label">04 · Interactive UI Components, Shadows &amp; Iconography</div>
+            <div class="sc-comp-playground">
+              <div class="sc-comp-panel">
+                <h4>Buttons &amp; Actions</h4>
+                <div class="sc-comp-row">
+                  <button type="button" class="sc-ui-btn ui-primary" data-copy-token="Primary Apply CTA">Apply directly ↗</button>
+                  <button type="button" class="sc-ui-btn ui-dark" data-copy-token="Secondary Action">View role</button>
+                  <button type="button" class="sc-ui-btn ui-ghost" data-copy-token="Ghost CTA">Copy link</button>
+                  <button type="button" class="sc-ui-btn ui-ghost" data-copy-token="Company CTA">More at Elastic</button>
+                </div>
+                <h4 style="margin-top:22px;">Search Bar &amp; Inputs</h4>
+                <div class="sc-ui-searchbar">
+                  <input type="text" value="Product Designer · Germany" aria-label="Design system search input specimen">
+                  <select aria-label="Country specimen"><option>All countries</option><option>Germany</option><option>Netherlands</option></select>
+                  <select aria-label="Timeframe specimen"><option>Any time</option><option>Last 24h</option><option>14d</option></select>
+                </div>
+              </div>
+
+              <div class="sc-comp-panel">
+                <h4>Unified Monochrome Iconography</h4>
+                <div class="sc-icon-grid">
+                  <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-5.7 7-11a7 7 0 1 0-14 0c0 5.3 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Location</span></div>
+                  <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Work Mode</span></div>
+                  <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 1.5 5 4.5a2.5 2.5 0 0 1-5 0M12 6v12"/></svg><span>Compensation</span></div>
+                  <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c1-3 3.2-4.5 6-4.5s5 1.5 6 4.5M15 15.2c2.2.3 4 1.6 5 3.8"/></svg><span>Team</span></div>
+                  <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.5.5l2.5-2.5a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.5-.5L4 13a5 5 0 0 0 7 7l1.5-1.5"/></svg><span>Careers Link</span></div>
+                  <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M12 4a12 12 0 0 1 0 16M12 4a12 12 0 0 0 0 16"/><circle cx="12" cy="12" r="9"/></svg><span>Global Visa</span></div>
+                </div>
+                <h4 style="margin-top:22px;">Elevation &amp; Surface Effects</h4>
+                <div class="sc-effects-row">
+                  <div class="sc-eff eff-flat">Flat Surface</div>
+                  <div class="sc-eff eff-glass">Glass Blur Nav</div>
+                  <div class="sc-eff eff-lift">Hover Elevation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sc-ds-block">
+            <div class="sc-ds-row-head">
+              <div class="sc-ds-label" style="margin:0">05 · Responsive Grid Architecture</div>
+              <div class="sc-seg sc-seg-light">
+                <button type="button" class="${activeGridCols === 12 ? 'is-on' : ''}" data-grid-cols="12">Desktop · 12 Col</button>
+                <button type="button" class="${activeGridCols === 8 ? 'is-on' : ''}" data-grid-cols="8">Tablet · 8 Col</button>
+                <button type="button" class="${activeGridCols === 4 ? 'is-on' : ''}" data-grid-cols="4">Mobile · 4 Col</button>
+              </div>
+            </div>
+            <div class="sc-grid-viz" style="grid-template-columns:repeat(${activeGridCols}, 1fr)">
+              ${Array.from({ length: activeGridCols }, (_, i) => `<div><span>${i + 1}</span></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderChapter09Implementation(): string {
+    const baEvidence = state.evidence.find((e) => e.beforeData && e.fileData);
+    const handoff = state.sections.handoff?.content ?? {};
+    const handoffList: { item: string; done: boolean }[] = Array.isArray(handoff.handoffChecklist) ? handoff.handoffChecklist : [];
+    const qaList: { item: string; done: boolean }[] = Array.isArray(handoff.qaChecklist) ? handoff.qaChecklist : [];
+
+    return `
+      <section class="sc-chapter sc-theme-slate" id="ch-09">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">09</span>
+            <div class="sc-ch-meta">
+              <span>Technical Implementation &amp; Iterations</span>
+              <span aria-hidden="true">·</span>
+              <span>Before / After Craft &amp; Engineering Handoff</span>
+            </div>
+          </div>
+
+          <h2 class="sc-display">Every design decision shipped directly in production code.</h2>
+
+          <div class="sc-ba-showcase">
+            <div class="sc-ba-header">
+              <div>
+                <span class="sc-mono-kicker">Interactive Comparison · Drag Slider</span>
+                <h3>${baEvidence ? esc(baEvidence.title) : 'Iteration Spotlight: Job Detail & Hierarchy Redesign'}</h3>
+              </div>
+              <button type="button" class="sc-inline-edit-dark" data-open-studio="evidence">Upload Before / After Screenshot →</button>
+            </div>
+
+            <div class="sc-ba-stage">
+              ${
+                baEvidence
+                  ? `<div class="sc-ba-img-wrap">
+                      <img src="${esc(baEvidence.fileData)}" alt="After: ${esc(baEvidence.title)}" class="sc-ba-after">
+                      <div class="sc-ba-before-clip" style="width:${baSplit}%">
+                        <img src="${esc(baEvidence.beforeData)}" alt="Before: ${esc(baEvidence.title)}">
+                      </div>
+                      <div class="sc-ba-divider" style="left:${baSplit}%"></div>
+                      <span class="sc-ba-tag tag-left">BEFORE</span>
+                      <span class="sc-ba-tag tag-right">AFTER</span>
+                    </div>`
+                  : `<div class="sc-ba-img-wrap sc-ba-mock-wrap">
+                      <div class="sc-ba-mock mock-after">
+                        <span class="sc-mono-kicker">AFTER · REDESIGNED LIVE INTERFACE</span>
+                        <h4>Senior Product Designer — Search</h4>
+                        <div class="sc-ba-meta-clean">Spain · On-site · €90.4k–€143.1k · Customer Architects · jobs.elastic.co</div>
+                        <div class="sc-ba-ctas">
+                          <span class="ghost">Copy link</span>
+                          <span class="ghost">More at Elastic</span>
+                          <span class="primary">Apply directly ↗</span>
+                        </div>
+                      </div>
+                      <div class="sc-ba-before-clip" style="width:${baSplit}%">
+                        <div class="sc-ba-mock mock-before">
+                          <span class="sc-mono-kicker">BEFORE · EARLIER CLUTTERED LAYOUT</span>
+                          <h4>Senior Product Designer — Search</h4>
+                          <p>Role overview: Not stated — the ad doesn’t say. Ask the company before applying. MadeVisa doesn’t issue visas or act as an immigration adviser...</p>
+                          <div class="sc-ba-ctas-old"><span>Apply</span><span>Copy</span><span>More</span></div>
+                        </div>
+                      </div>
+                      <div class="sc-ba-divider" style="left:${baSplit}%"></div>
+                      <span class="sc-ba-tag tag-left">BEFORE</span>
+                      <span class="sc-ba-tag tag-right">AFTER</span>
+                    </div>`
+              }
+              <input type="range" class="sc-ba-range" min="10" max="90" value="${baSplit}" aria-label="Before and after comparison position">
+            </div>
+          </div>
+
+          <div class="sc-decisions-deck">
+            ${state.decisions
+              .map((d) => {
+                const open = expandedDecisionId === d.id;
+                return `<article class="sc-dec-card ${open ? 'is-open' : ''}">
+                  <button type="button" class="sc-dec-head" data-toggle-dec="${esc(d.id)}">
+                    <div>
+                      <span class="sc-mono-kicker">${esc(d.feature || 'Product Decision')}</span>
+                      <h4>${esc(d.title)}</h4>
+                    </div>
+                    <span class="sc-dec-plus">${open ? '−' : '+'}</span>
+                  </button>
+                  <p class="sc-dec-summary">${esc(d.rationale)}</p>
+                  ${
+                    open
+                      ? `<div class="sc-dec-body">
+                          <p><strong>Problem:</strong> ${esc(d.problem)}</p>
+                          <p><strong>Alternatives Considered:</strong> ${esc(d.alternatives)}</p>
+                          <p><strong>Planned Evolution:</strong> ${esc(d.improvements)}</p>
+                          ${d.aiSuggestions ? `<div class="sc-ai-critique"><strong>Gemini UX Critique:</strong><pre>${esc(d.aiSuggestions)}</pre></div>` : ''}
+                          <div class="sc-dec-actions">
+                            <button type="button" class="sc-cta sc-cta-outline" data-critique-dec="${esc(d.id)}">Run Gemini UX Critique</button>
+                          </div>
+                        </div>`
+                      : ''
+                  }
+                </article>`;
+              })
+              .join('')}
+          </div>
+
+          <div class="sc-handoff-grid">
+            <div class="sc-check-panel">
+              <h4>Developer Handoff Readiness (${handoffList.filter((x) => x.done).length}/${handoffList.length})</h4>
+              <ul>
+                ${handoffList
+                  .map(
+                    (c, idx) => `<li><label><input type="checkbox" data-check-group="handoffChecklist" data-check-idx="${idx}" ${c.done ? 'checked' : ''}><span>${esc(c.item)}</span></label></li>`
+                  )
+                  .join('')}
+              </ul>
+            </div>
+            <div class="sc-check-panel">
+              <h4>Production Design QA (${qaList.filter((x) => x.done).length}/${qaList.length})</h4>
+              <ul>
+                ${qaList
+                  .map(
+                    (c, idx) => `<li><label><input type="checkbox" data-check-group="qaChecklist" data-check-idx="${idx}" ${c.done ? 'checked' : ''}><span>${esc(c.item)}</span></label></li>`
+                  )
+                  .join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderChapter10Results(): string {
+    const m = state.liveMetrics;
+    const t = m.totals;
+    const maxCountry = Math.max(1, ...(m.topCountries ?? []).map((c: any) => c.total));
+
+    return `
+      <section class="sc-chapter sc-theme-ocean" id="ch-10">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">10</span>
+            <div class="sc-ch-meta">
+              <span>Results, Evidence &amp; Metrics</span>
+              <span aria-hidden="true">·</span>
+              <span>Live Cloudflare D1 + Dated Historical Milestones</span>
+            </div>
+          </div>
+
+          <h2 class="sc-display">Transparent numbers. Zero invented conversion claims.</h2>
+
+          <div class="sc-metrics-split">
+            <div class="sc-metric-group">
+              <span class="sc-tier-kicker">LIVE DATABASE METRICS · CLOUDFLARE D1 (${esc(m.dateRange.windowLabel)})</span>
+              <div class="sc-big-numbers">
+                <div><b>${fmt(t.liveJobs)}</b><span>Currently indexed live jobs</span></div>
+                <div><b>${fmt(t.visaJobs)}</b><span>Explicit visa sponsorship (${m.percentages.visaRate}%)</span></div>
+                <div><b>${fmt(t.companies)}</b><span>Active employer ATS feeds</span></div>
+                <div><b>${fmt(t.countries)}</b><span>Countries with live roles</span></div>
+              </div>
+            </div>
+
+            <div class="sc-metric-group is-historical">
+              <span class="sc-tier-kicker">HISTORICAL PRODUCT MILESTONES · PREVIOUS FULL PLATFORM (DATED)</span>
+              <div class="sc-big-numbers">
+                <div><b>3,000+</b><span>Company career pages crawled</span></div>
+                <div><b>300+</b><span>Organic candidate signups</span></div>
+                <div><b>2</b><span>Early paying customers</span></div>
+                <div><b>${t.visaGuideCount}</b><span>Country work-visa guides authored</span></div>
+              </div>
+            </div>
+          </div>
+
+          ${
+            (m.topCountries ?? []).length
+              ? `<div class="sc-country-bars">
+                  <div class="sc-ds-row-head">
+                    <span class="sc-mono-kicker">Verified Live Country Distribution (Cloudflare D1)</span>
+                    <button type="button" class="sc-inline-edit-dark" data-refresh-state>Refresh Live D1 ↻</button>
+                  </div>
+                  <div class="sc-bars-grid">
+                    ${(m.topCountries ?? [])
+                      .slice(0, 8)
+                      .map(
+                        (c: any) => `<div class="sc-bar-row">
+                          <span class="sc-bar-name">${esc(c.name)}</span>
+                          <div class="sc-bar-track"><div class="sc-bar-fill" style="width:${Math.max(5, Math.round((c.total / maxCountry) * 100))}%"></div></div>
+                          <span class="sc-bar-val">${fmt(c.total)} jobs · ${fmt(c.visa)} visa</span>
+                        </div>`
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+              : ''
+          }
+
+          ${
+            state.manualMetrics.length
+              ? `<div class="sc-logged-metrics">
+                  <span class="sc-mono-kicker">Additional Verified Metrics Logged in D1</span>
+                  <div class="sc-logged-grid">
+                    ${state.manualMetrics
+                      .map(
+                        (mm) => `<div class="sc-logged-tile">
+                          <b>${esc(mm.value)}${mm.unit ? ` <small>${esc(mm.unit)}</small>` : ''}</b>
+                          <strong>${esc(mm.name)}</strong>
+                          <span>${esc(mm.source)}${mm.dateRange ? ` · ${esc(mm.dateRange)}` : ''}</span>
+                        </div>`
+                      )
+                      .join('')}
+                  </div>
+                </div>`
+              : ''
+          }
+
+          <div class="sc-honest-note">
+            <strong>Measurement Integrity Disclosure:</strong> Outbound Apply CTR, client-side search query volume, and Google Search Console clicks are not currently tracked in D1 and are intentionally left unfabricated. You can log verified external metrics with dates &amp; sources anytime in the Studio drawer.
+          </div>
+
+          <div class="sc-gallery-block">
+            <div class="sc-ds-row-head">
+              <div>
+                <span class="sc-mono-kicker">Visual Evidence Gallery &amp; Figma Artifacts</span>
+                <h3>Uploaded Screenshots, Annotations &amp; Linked Design Files (${state.evidence.length + state.figmaLinks.length})</h3>
+              </div>
+              <div class="sc-sec-actions">
+                <button type="button" class="sc-cta sc-cta-outline" data-open-studio="evidence">+ Upload Screenshot / Evidence</button>
+                <button type="button" class="sc-cta sc-cta-subtle" data-open-studio="figma">Link Figma File</button>
+              </div>
+            </div>
+
+            ${
+              state.evidence.length
+                ? `<div class="sc-ev-gallery">
+                    ${state.evidence
+                      .map(
+                        (e) => `<figure class="sc-ev-tile">
+                          ${
+                            e.fileData && e.fileMime.startsWith('image/')
+                              ? `<div class="sc-ev-img" data-open-lightbox="${esc(e.id)}">
+                                  <img src="${esc(e.fileData)}" alt="${esc(e.title)}">
+                                  ${e.annotations.map((a, i) => `<span class="sc-pin" style="left:${a.x}%;top:${a.y}%" title="${esc(a.label)}">${i + 1}</span>`).join('')}
+                                </div>`
+                              : `<div class="sc-ev-placeholder">${esc(e.category.toUpperCase())}</div>`
+                          }
+                          <figcaption>
+                            <strong>${esc(e.title)}</strong>
+                            <span>${esc(e.category)} · ${esc(e.verificationStatus)}${e.evidenceDate ? ` · ${esc(e.evidenceDate)}` : ''}</span>
+                            <div class="sc-ev-tile-actions">
+                              ${e.fileData && e.fileMime.startsWith('image/') ? `<button type="button" data-open-annot="${esc(e.id)}">Annotate (${e.annotations.length})</button>` : ''}
+                              ${e.sourceUrl ? `<a href="${esc(e.sourceUrl)}" target="_blank" rel="noopener">Source ↗</a>` : ''}
+                            </div>
+                          </figcaption>
+                        </figure>`
+                      )
+                      .join('')}
+                  </div>`
+                : `<div class="sc-ev-empty">
+                    <p>No custom screenshots uploaded yet — your live MadeVisa site is already embedded above, and you can upload high-res desktop/mobile captures, Figma frames, or Before/After images here to annotate with UX callout pins.</p>
+                    <button type="button" class="sc-cta sc-cta-bright" data-open-studio="evidence">Upload First Screenshot</button>
+                  </div>`
+            }
+
+            ${
+              state.figmaLinks.length
+                ? `<div class="sc-figma-strip">
+                    ${state.figmaLinks
+                      .map(
+                        (f) => `<a class="sc-figma-chip" href="${esc(f.figmaUrl)}" target="_blank" rel="noopener">
+                          <strong>${esc(f.fileName)} ↗</strong>
+                          <span>${esc(f.componentName || f.sectionSlug)}</span>
+                        </a>`
+                      )
+                      .join('')}
+                  </div>`
+                : ''
+            }
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderChapter11Future(): string {
+    const proposals: any[] = Array.isArray(state.sections.experiments?.content?.proposals)
+      ? state.sections.experiments.content.proposals
+      : [];
+
+    return `
+      <section class="sc-chapter sc-theme-sunrise" id="ch-11">
+        <div class="sc-container">
+          <div class="sc-ch-head">
+            <span class="sc-ch-num">11</span>
+            <div class="sc-ch-meta">
+              <span>Future Opportunities &amp; Indeed Fit</span>
+              <span aria-hidden="true">·</span>
+              <span>Conceptual / Planned Experiments (Not Yet Executed)</span>
+            </div>
+          </div>
+
+          <h2 class="sc-display">High-leverage experiments ready for scale.</h2>
+          <p class="sc-body-lg">Every proposal below is explicitly marked as a conceptual hypothesis — demonstrating structured experimentation thinking tailored for Indeed’s search &amp; discovery scale.</p>
+
+          <div class="sc-exp-cards">
+            ${proposals
+              .map(
+                (exp, idx) => `<article class="sc-future-card">
+                  <div class="sc-future-top">
+                    <span class="sc-future-idx">EXP 0${idx + 1}</span>
+                    <span class="sc-future-tag">Conceptual · Not Yet Run</span>
+                  </div>
+                  <h3>${esc(exp.title)}</h3>
+                  <p class="sc-future-hyp">${esc(exp.hypothesis)}</p>
+                  <div class="sc-future-meta">
+                    <div><span>Primary Metric</span><strong>${esc(exp.primaryMetric)}</strong></div>
+                    <div><span>Validation</span><strong>${esc(exp.validationMethod)}</strong></div>
+                  </div>
+                </article>`
+              )
+              .join('')}
+          </div>
+
+          <div class="sc-finale-banner">
+            <div>
+              <span class="sc-mono-kicker">Ready to Present to Indeed Design Leadership</span>
+              <h3>Export this showcase or present the 14-slide keynote deck.</h3>
+              <p>Every section stays synced with Cloudflare D1, powered by live Gemini product analysis, and sanitized for external portfolio sharing.</p>
+            </div>
+            <div class="sc-finale-actions">
+              <button type="button" class="sc-cta sc-cta-dark" data-global-present>Launch 14-Slide Deck</button>
+              <a class="sc-cta sc-cta-blue" href="/admin/ux-case-study/export/indeed-pdf" target="_blank" rel="noopener">Export Visual PDF ↗</a>
+              <button type="button" class="sc-cta sc-cta-outline-dark" data-download-md>Download Markdown</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Slide-Over Studio Drawer (Preserves 100% of AI, Evidence, Metrics, Figma & Editing)
+  // ---------------------------------------------------------------------------
+
+  function renderStudioDrawer(): string {
+    if (!studioOpen) return '';
+    const sec = state.sections[editorSlug];
+    const content = sec?.content ?? {};
+    const an = state.sections.analysis?.content ?? {};
+
+    return `
+      <div class="sc-drawer-backdrop" data-close-studio>
+        <aside class="sc-drawer" role="dialog" aria-modal="true" aria-label="Case Study Studio and AI Tools" data-stop-prop>
+          <div class="sc-drawer-head">
+            <div>
+              <span class="sc-mono-kicker">Case Study Studio · Cloudflare D1</span>
+              <h3>AI Analysis, Evidence &amp; Content Controls</h3>
+            </div>
+            <button type="button" class="sc-close-btn" data-close-studio aria-label="Close studio">✕</button>
+          </div>
+
+          <div class="sc-drawer-tabs">
+            <button type="button" class="${studioTab === 'ai' ? 'is-on' : ''}" data-studio-tab="ai">Gemini AI</button>
+            <button type="button" class="${studioTab === 'evidence' ? 'is-on' : ''}" data-studio-tab="evidence">Evidence (${state.evidence.length})</button>
+            <button type="button" class="${studioTab === 'metrics' ? 'is-on' : ''}" data-studio-tab="metrics">Metrics (${state.manualMetrics.length})</button>
+            <button type="button" class="${studioTab === 'figma' ? 'is-on' : ''}" data-studio-tab="figma">Figma (${state.figmaLinks.length})</button>
+            <button type="button" class="${studioTab === 'editor' ? 'is-on' : ''}" data-studio-tab="editor">Edit Copy</button>
+          </div>
+
+          <div class="sc-drawer-body">
+            ${
+              studioTab === 'ai'
+                ? `<div class="sc-drawer-stack">
+                    <div class="sc-status-row">
+                      <span>Case Study Completeness: <strong>${state.completeness}%</strong></span>
+                      <span>${state.capabilities.geminiConfigured ? 'Gemini Server Key Ready' : 'Set GEMINI_API_KEY in Worker secrets'}</span>
+                    </div>
+                    <button type="button" class="sc-cta sc-cta-blue sc-full" data-run-analysis>Run Full Gemini Product Analysis</button>
+                    <button type="button" class="sc-cta sc-cta-dark sc-full" data-build-deck>Regenerate 14-Slide Indeed Deck with Gemini</button>
+                    <button type="button" class="sc-cta sc-cta-outline-dark sc-full" data-ai-organize>Auto-Organize Uploaded Evidence with Gemini</button>
+
+                    <div class="sc-drawer-box">
+                      <h4>Latest Verified vs. Missing Product Audit</h4>
+                      <p class="small"><strong>Verified:</strong> ${(an.verifiedItems ?? []).slice(0, 3).join(' · ') || 'Run analysis to populate.'}</p>
+                      <p class="small"><strong>Missing Evidence:</strong> ${(an.missingItems ?? []).slice(0, 3).join(' · ') || 'None listed.'}</p>
+                    </div>
+                  </div>`
+                : ''
+            }
+
+            ${
+              studioTab === 'evidence'
+                ? `<form id="ux-evidence-form" class="sc-drawer-form">
+                    <label><span>Title *</span><input type="text" name="title" required placeholder="e.g., Homepage Desktop 1440px"></label>
+                    <label><span>Category</span>
+                      <select name="category">
+                        <option value="screenshot">UI Screenshot</option>
+                        <option value="before_after">Before / After</option>
+                        <option value="figma">Figma Export</option>
+                        <option value="research">Research Note</option>
+                        <option value="metric">Analytics Export</option>
+                        <option value="pdf">PDF Document</option>
+                      </select>
+                    </label>
+                    <label><span>Attach to Section</span>
+                      <select name="sectionSlug">
+                        ${state.sectionMeta.map((m) => `<option value="${esc(m.slug)}">${esc(m.shortTitle)}</option>`).join('')}
+                      </select>
+                    </label>
+                    <label><span>Verification Status</span>
+                      <select name="verificationStatus">
+                        <option value="verified">Verified Evidence</option>
+                        <option value="needs_review">Needs Review</option>
+                        <option value="inferred">Concept / Hypothesis</option>
+                      </select>
+                    </label>
+                    <label><span>Date</span><input type="date" name="evidenceDate" value="${new Date().toISOString().slice(0, 10)}"></label>
+                    <label><span>Source URL (optional)</span><input type="url" name="sourceUrl" placeholder="https://madevisa.com/..."></label>
+                    <label><span>Primary Image / PDF (max 2 MB)</span><input type="file" name="primaryFile" accept="image/png,image/jpeg,image/webp,application/pdf"></label>
+                    <label><span>Optional "Before" Image (Comparison Slider)</span><input type="file" name="beforeFile" accept="image/png,image/jpeg,image/webp"></label>
+                    <label><span>Description</span><textarea name="description" rows="2"></textarea></label>
+                    <button type="submit" class="sc-cta sc-cta-blue sc-full">Save to Evidence Library</button>
+                  </form>
+                  ${
+                    state.evidence.length
+                      ? `<div class="sc-drawer-list">${state.evidence
+                          .map(
+                            (e) => `<div class="sc-drawer-item">
+                              <div><strong>${esc(e.title)}</strong><span>${esc(e.category)} · ${e.annotations.length} pins</span></div>
+                              <div>
+                                ${e.fileData && e.fileMime.startsWith('image/') ? `<button type="button" data-open-annot="${esc(e.id)}">Pins</button>` : ''}
+                                <button type="button" class="danger" data-delete-ev="${esc(e.id)}">Delete</button>
+                              </div>
+                            </div>`
+                          )
+                          .join('')}</div>`
+                      : ''
+                  }`
+                : ''
+            }
+
+            ${
+              studioTab === 'metrics'
+                ? `<form id="ux-metric-form" class="sc-drawer-form">
+                    <label><span>Metric Name *</span><input type="text" name="name" required placeholder="e.g., Organic Signups (v1)"></label>
+                    <label><span>Value *</span><input type="text" name="value" required placeholder="e.g., 300+"></label>
+                    <label><span>Unit</span><input type="text" name="unit" placeholder="signups, clicks, ms"></label>
+                    <label><span>Date Range</span><input type="text" name="dateRange" placeholder="e.g., Q1–Q3 2025"></label>
+                    <label><span>Verified Data Source *</span><input type="text" name="source" required placeholder="e.g., Supabase Export / Search Console"></label>
+                    <label><span>Notes</span><input type="text" name="notes" placeholder="Optional context"></label>
+                    <button type="submit" class="sc-cta sc-cta-blue sc-full">Log Verified Metric</button>
+                  </form>
+                  <div class="sc-drawer-list">
+                    ${state.manualMetrics
+                      .map(
+                        (mm) => `<div class="sc-drawer-item">
+                          <div><strong>${esc(mm.name)}: ${esc(mm.value)} ${esc(mm.unit)}</strong><span>${esc(mm.source)} · ${esc(mm.dateRange)}</span></div>
+                          <button type="button" class="danger" data-delete-metric="${esc(mm.id)}">Remove</button>
+                        </div>`
+                      )
+                      .join('')}
+                  </div>`
+                : ''
+            }
+
+            ${
+              studioTab === 'figma'
+                ? `<p class="small" style="margin-top:0">${
+                    state.capabilities.figmaConfigured
+                      ? 'FIGMA_ACCESS_TOKEN active — file metadata syncs live.'
+                      : 'Manual Figma Link Mode (add FIGMA_ACCESS_TOKEN as a Worker secret for live API metadata sync).'
+                  }</p>
+                  <form id="ux-figma-form" class="sc-drawer-form">
+                    <label><span>Figma URL *</span><input type="url" name="figmaUrl" required placeholder="https://www.figma.com/design/..."></label>
+                    <label><span>File / Frame Name</span><input type="text" name="fileName" placeholder="MadeVisa Brand Guidelines"></label>
+                    <label><span>Component / Frame</span><input type="text" name="componentName" placeholder="Job Card / Search Bar"></label>
+                    <label><span>Section</span>
+                      <select name="sectionSlug">
+                        ${state.sectionMeta.map((m) => `<option value="${esc(m.slug)}">${esc(m.shortTitle)}</option>`).join('')}
+                      </select>
+                    </label>
+                    <button type="submit" class="sc-cta sc-cta-blue sc-full">Link Figma Artifact</button>
+                  </form>
+                  <div class="sc-drawer-list">
+                    ${state.figmaLinks
+                      .map(
+                        (f) => `<div class="sc-drawer-item">
+                          <div><strong>${esc(f.fileName)}</strong><span>${esc(f.componentName || f.sectionSlug)}</span></div>
+                          <button type="button" class="danger" data-delete-figma="${esc(f.id)}">Remove</button>
+                        </div>`
+                      )
+                      .join('')}
+                  </div>`
+                : ''
+            }
+
+            ${
+              studioTab === 'editor'
+                ? `<div class="sc-drawer-form" id="ux-copy-editor">
+                    <label><span>Select Section</span>
+                      <select id="ux-editor-slug">
+                        ${state.sectionMeta.map((m) => `<option value="${esc(m.slug)}"${m.slug === editorSlug ? ' selected' : ''}>${esc(m.title)}</option>`).join('')}
+                      </select>
+                    </label>
+                    <label><span>Section Readiness Status</span>
+                      <select id="ux-editor-status">
+                        ${(['analyzed', 'evidence_available', 'needs_review', 'missing_evidence', 'ready'] as SectionStatus[])
+                          .map((st) => `<option value="${st}"${st === (sec?.status ?? 'needs_review') ? ' selected' : ''}>${st.replace('_', ' ')}</option>`)
+                          .join('')}
+                      </select>
+                    </label>
+                    <label><span>Headline / Title</span><input type="text" id="ux-ed-headline" value="${esc(content.headline ?? '')}"></label>
+                    <label><span>Summary Narrative</span><textarea id="ux-ed-summary" rows="4">${esc(content.summary ?? content.whatItDoes ?? '')}</textarea></label>
+                    <label><span>Author Guidance for Gemini</span><textarea id="ux-ed-notes" rows="2" placeholder="Optional angle for Gemini drafting...">${esc(content.authorNotes ?? '')}</textarea></label>
+                    <div class="sc-drawer-btn-row">
+                      <button type="button" class="sc-cta sc-cta-outline-dark" data-ai-draft-current>Draft with Gemini</button>
+                      <button type="button" class="sc-cta sc-cta-blue" data-save-copy-current>Save to D1</button>
+                    </div>
+                  </div>`
+                : ''
+            }
+          </div>
+        </aside>
+      </div>
+    `;
+  }
+
+  function renderPresentationOverlay(): string {
+    if (!presentOpen) return '';
+    const slides = state.indeedDeck ?? [];
+    const s = slides[presentIdx] ?? slides[0];
+    if (!s) return '';
+
+    return `
+      <div class="sc-present-overlay" role="dialog" aria-modal="true" aria-label="14-Slide Indeed Presentation">
+        <div class="sc-present-bar">
+          <div class="sc-present-brand">
+            <img src="${BRAND_EMBLEM}" alt="" width="28" height="28" referrerpolicy="no-referrer">
+            <span>Indeed UX Designer Application · MadeVisa Case Study</span>
+          </div>
+          <div class="sc-present-controls">
+            <span>${String(presentIdx + 1).padStart(2, '0')} / ${slides.length}</span>
+            <a class="sc-btn sc-btn-primary" href="/admin/ux-case-study/export/indeed-pdf" target="_blank" rel="noopener">Export PDF ↗</a>
+            <button type="button" class="sc-close-btn" data-close-present aria-label="Exit presentation">✕</button>
+          </div>
+        </div>
+
+        <div class="sc-present-stage">
+          <div class="sc-present-kicker">Slide ${String(s.number).padStart(2, '0')} · ${esc(s.tag)}</div>
+          <h2>${esc(s.title)}</h2>
+          <p class="sc-present-sub">${esc(s.subtitle)}</p>
+          <p class="sc-present-headline">${esc(s.headline)}</p>
+          <ul>${s.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+          <div class="sc-present-cue"><strong>Visual Placement:</strong> ${esc(s.evidenceCue)}</div>
+          <div class="sc-present-notes"><strong>Speaker Notes:</strong> ${esc(s.speakerNotes)}</div>
+        </div>
+
+        <div class="sc-present-footer">
+          <button type="button" class="sc-cta sc-cta-outline" data-present-step="-1" ${presentIdx === 0 ? 'disabled' : ''}>← Previous</button>
+          <div class="sc-present-dots">
+            ${slides.map((_, i) => `<button type="button" class="${i === presentIdx ? 'is-on' : ''}" data-present-jump="${i}" aria-label="Slide ${i + 1}"></button>`).join('')}
+          </div>
+          <button type="button" class="sc-cta sc-cta-bright" data-present-step="1" ${presentIdx >= slides.length - 1 ? 'disabled' : ''}>Next Slide →</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderLightboxAndAnnotator(): string {
+    let out = '';
+    if (lightboxEvId) {
+      const ev = state.evidence.find((e) => e.id === lightboxEvId);
+      if (ev && ev.fileData) {
+        out += `<div class="sc-modal-bg" data-close-lightbox>
+          <div class="sc-lightbox" data-stop-prop>
+            <div class="sc-lightbox-head">
+              <div><strong>${esc(ev.title)}</strong><span>${esc(ev.category)} · ${esc(ev.verificationStatus)}</span></div>
+              <button type="button" class="sc-close-btn" data-close-lightbox>✕</button>
+            </div>
+            <div class="sc-lightbox-img">
+              <img src="${esc(ev.fileData)}" alt="${esc(ev.title)}">
+              ${ev.annotations.map((a, i) => `<span class="sc-pin sc-pin-lg" style="left:${a.x}%;top:${a.y}%" title="${esc(a.label)}: ${esc(a.note)}">${i + 1}</span>`).join('')}
+            </div>
+            ${ev.description ? `<p class="sc-lightbox-desc">${esc(ev.description)}</p>` : ''}
+          </div>
+        </div>`;
+      }
     }
+
+    if (annotatingEvId) {
+      const ev = state.evidence.find((e) => e.id === annotatingEvId);
+      if (ev && ev.fileData) {
+        out += `<div class="sc-modal-bg" data-close-annot>
+          <div class="sc-annot-modal" data-stop-prop>
+            <div class="sc-lightbox-head">
+              <div><strong>Screenshot Pin Annotator · ${esc(ev.title)}</strong><span>Click anywhere on the screenshot to place numbered UX callout pins</span></div>
+              <div class="sc-sec-actions">
+                <button type="button" class="sc-cta sc-cta-blue" data-save-pins="${esc(ev.id)}">Save Pins</button>
+                <button type="button" class="sc-close-btn" data-close-annot>✕</button>
+              </div>
+            </div>
+            <div class="sc-annot-grid">
+              <div class="sc-annot-stage" id="sc-annot-stage">
+                <img src="${esc(ev.fileData)}" alt="${esc(ev.title)}">
+                ${ev.annotations.map((a, i) => `<span class="sc-pin sc-pin-lg" style="left:${a.x}%;top:${a.y}%">${i + 1}</span>`).join('')}
+              </div>
+              <div class="sc-annot-side">
+                ${
+                  ev.annotations.length
+                    ? ev.annotations
+                        .map(
+                          (a, i) => `<div class="sc-annot-row">
+                            <div class="sc-annot-row-top"><strong>Pin #${i + 1}</strong><button type="button" data-remove-pin="${i}">Remove</button></div>
+                            <input type="text" value="${esc(a.label)}" placeholder="Short callout title" data-pin-field="label" data-pin-idx="${i}">
+                            <textarea rows="2" placeholder="UX insight or annotation note" data-pin-field="note" data-pin-idx="${i}">${esc(a.note)}</textarea>
+                          </div>`
+                        )
+                        .join('')
+                    : '<p class="small">Click directly on the image to place your first UX pin.</p>'
+                }
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }
+    }
+    return out;
   }
 
   function render() {
     if (!root) return;
     root.innerHTML = `
-      <section class="head ux-page-head">
-        <div>
-          <h1>UX Case Study &amp; Design Evidence Center</h1>
-          <p class="muted">AI-powered product audit, evidence library, and Indeed UX/UI Designer presentation builder · Integrated with Cloudflare D1</p>
-        </div>
-        <div class="ux-head-right">
-          <span class="ux-completeness-pill">Completeness: <b>${state.completeness}%</b></span>
-          <span class="ux-badge ${state.capabilities.geminiConfigured ? 'st-ready' : 'st-review'}">${state.capabilities.geminiConfigured ? 'Gemini AI Ready' : 'Gemini Key Needed'}</span>
-        </div>
-      </section>
+      ${toast ? `<div class="sc-toast ${toast.tone === 'err' ? 'is-err' : 'is-ok'}" role="status">${esc(toast.text)}</div>` : ''}
+      ${busyMessage ? `<div class="sc-busy" role="status"><span class="sc-spinner"></span>${esc(busyMessage)}</div>` : ''}
 
-      ${toast ? `<div class="ux-toast ${toast.tone === 'err' ? 'is-err' : 'is-ok'}" role="status">${esc(toast.text)}</div>` : ''}
-      ${busyMessage ? `<div class="ux-busy" role="status"><span class="ux-spinner"></span> ${esc(busyMessage)}</div>` : ''}
+      <aside class="sc-rail" aria-label="Chapter progress">
+        ${CHAPTERS.map((c) => `<a href="#${c.id}" title="${c.num}. ${esc(c.label)}"><span>${c.num}</span><em>${esc(c.label)}</em></a>`).join('')}
+      </aside>
 
-      <nav class="ux-tabs" aria-label="UX Case Study Sections">
-        ${TABS.map((t) => {
-          const sec = t.slug ? state.sections[t.slug] : null;
-          const dotCls = sec ? STATUS_META[sec.status]?.cls ?? '' : '';
-          return `<button type="button" class="ux-tab ${activeTab === t.id ? 'is-active' : ''}" data-tab="${t.id}">
-            ${dotCls ? `<i class="ux-dot ${dotCls}"></i>` : ''}
-            <span>${esc(t.label)}</span>
-          </button>`;
-        }).join('')}
-      </nav>
+      <main class="sc-main">
+        ${renderHero()}
+        ${renderChapter01Vision()}
+        ${renderChapter02Problem()}
+        ${renderChapter03Strategy()}
+        ${renderChapter04Architecture()}
+        ${renderChapter05Discovery()}
+        ${renderChapter06Search()}
+        ${renderChapter07Candidate()}
+        ${renderChapter08DesignSystem()}
+        ${renderChapter09Implementation()}
+        ${renderChapter10Results()}
+        ${renderChapter11Future()}
+      </main>
 
-      <div class="ux-panel">
-        ${renderActiveTab()}
-      </div>
+      ${renderStudioDrawer()}
+      ${renderPresentationOverlay()}
+      ${renderLightboxAndAnnotator()}
     `;
   }
 
-  function collectFormContent(slug: string): Record<string, unknown> {
-    const existing = { ...(state.sections[slug]?.content ?? {}) };
-    const container = root?.querySelector<HTMLElement>(`[data-editor-form="${slug}"]`);
-    if (!container) return existing;
-
-    container.querySelectorAll('[name]').forEach((node) => {
-      const el = node as unknown as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-      const name = el.name;
-      if (name.endsWith('_lines')) {
-        const key = name.slice(0, -6);
-        existing[key] = el.value
-          .split('\n')
-          .map((x: string) => x.trim())
-          .filter(Boolean);
-      } else {
-        existing[name] = el.value.trim();
-      }
-    });
-    return existing;
-  }
-
-  function downloadMarkdown() {
-    const t = state.liveMetrics.totals;
-    const lines: string[] = [
-      '# Indeed UX Designer Application | MadeVisa Case Study',
-      '',
-      `> Exported: ${new Date().toISOString().slice(0, 10)} · Verified Live Supply: ${fmt(t.liveJobs)} jobs, ${fmt(t.visaJobs)} visa-sponsored, ${fmt(t.companies)} companies, ${fmt(t.countries)} countries (Source: ${state.liveMetrics.dataSource}).`,
-      '',
-      '---',
-      '',
-    ];
-    for (const s of state.indeedDeck) {
-      lines.push(`## Slide ${s.number}: ${s.title} [${s.tag}]`);
-      lines.push(`*${s.subtitle}*`);
-      lines.push('');
-      lines.push(`**${s.headline}**`);
-      lines.push('');
-      for (const b of s.bullets) lines.push(`- ${b}`);
-      lines.push('');
-      lines.push(`> Visual Cue: ${s.evidenceCue}`);
-      lines.push('');
+  // Global Header buttons live outside #ux-app
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const openStudio = t.closest<HTMLElement>('[data-open-studio]');
+    if (openStudio) {
+      const tab = openStudio.dataset.openStudio as typeof studioTab;
+      if (tab && ['ai', 'evidence', 'metrics', 'figma', 'editor'].includes(tab)) studioTab = tab;
+      studioOpen = true;
+      render();
+      return;
     }
-    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'Indeed-UX-Case-Study-MadeVisa.md';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-    showToast('Downloaded Markdown case study report.');
-  }
+    if (t.closest('[data-global-present]')) {
+      presentOpen = true;
+      render();
+    }
+  });
 
-  // Event delegation
   root.addEventListener('click', async (e) => {
     const target = e.target as HTMLElement;
 
-    const tabBtn = target.closest<HTMLElement>('[data-tab],[data-jump-tab]');
-    if (tabBtn) {
-      activeTab = tabBtn.dataset.tab || tabBtn.dataset.jumpTab || 'overview';
-      presentMode = false;
-      const u = new URL(location.href);
-      u.searchParams.set('tab', activeTab);
-      history.replaceState(null, '', u.toString());
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-
-    if (target.closest('[data-run-analysis]')) {
-      await withBusy('Running live Gemini Product Analysis against MadeVisa codebase & D1 metrics…', async () => {
-        await api('/analyze', { method: 'POST', body: '{}' });
-        await refreshState();
-        activeTab = 'analysis';
-        showToast('AI Product Analysis completed and saved to D1.');
-      });
-      return;
-    }
-
-    const aiSecBtn = target.closest<HTMLElement>('[data-ai-section]');
-    if (aiSecBtn) {
-      const slug = aiSecBtn.dataset.aiSection!;
-      const content = collectFormContent(slug);
-      await withBusy(`Drafting "${slug}" with Gemini Writing Assistant…`, async () => {
-        await api('/generate-section', {
-          method: 'POST',
-          body: JSON.stringify({ slug, authorNotes: String(content.authorNotes ?? '') }),
-        });
-        await refreshState();
-        showToast('Section updated by Gemini and saved to D1.');
-      });
-      return;
-    }
-
-    const saveSecBtn = target.closest<HTMLElement>('[data-save-section]');
-    if (saveSecBtn) {
-      const slug = saveSecBtn.dataset.saveSection!;
-      const content = collectFormContent(slug);
-      const status = state.sections[slug]?.status ?? 'needs_review';
-      await withBusy('Saving section edits to D1…', async () => {
-        await api('/section', { method: 'PUT', body: JSON.stringify({ slug, status, content }) });
-        await refreshState();
-        showToast('Section saved to D1.');
-      });
-      return;
-    }
-
-    if (target.closest('[data-build-deck]')) {
-      await withBusy('Building 14-slide Indeed presentation deck with Gemini…', async () => {
-        await api('/indeed-deck', { method: 'POST', body: '{}' });
-        await refreshState();
-        activeTab = 'presentation';
-        showToast('14-slide Indeed presentation deck refreshed and saved.');
-      });
-      return;
-    }
-
-    if (target.closest('[data-refresh-state]')) {
-      await withBusy('Refreshing live Cloudflare D1 metrics…', async () => {
-        await refreshState();
-        showToast('Live D1 metrics refreshed.');
-      });
-      return;
-    }
-
-    const sf = target.closest<HTMLElement>('[data-search-filter]');
-    if (sf) {
-      searchAuditFilter = sf.dataset.searchFilter || 'all';
+    const tierBtn = target.closest<HTMLElement>('[data-tier]');
+    if (tierBtn) {
+      activeTier = (tierBtn.dataset.tier as typeof activeTier) || 'all';
       render();
       return;
     }
 
-    const ef = target.closest<HTMLElement>('[data-ev-filter]');
-    if (ef) {
-      evidenceFilter = ef.dataset.evFilter || 'all';
+    const archBtn = target.closest<HTMLElement>('[data-arch-idx]');
+    if (archBtn) {
+      activeArchIdx = Number(archBtn.dataset.archIdx) || 0;
       render();
       return;
     }
 
-    const jNode = target.closest<HTMLElement>('[data-journey-idx]');
-    if (jNode) {
-      activeJourneyIdx = Number(jNode.dataset.journeyIdx) || 0;
+    const liveScr = target.closest<HTMLElement>('[data-live-screen]');
+    if (liveScr) {
+      activeLiveScreen = Number(liveScr.dataset.liveScreen) || 0;
       render();
       return;
     }
 
-    const sThumb = target.closest<HTMLElement>('[data-slide-idx]');
-    if (sThumb) {
-      activeSlideIdx = Number(sThumb.dataset.slideIdx) || 0;
+    const vpBtn = target.closest<HTMLElement>('[data-vp]');
+    if (vpBtn) {
+      liveViewport = (vpBtn.dataset.vp as typeof liveViewport) || 'desktop';
       render();
       return;
     }
 
-    const sStep = target.closest<HTMLElement>('[data-slide-step]');
-    if (sStep) {
-      const delta = Number(sStep.dataset.slideStep) || 0;
-      activeSlideIdx = Math.max(0, Math.min(state.indeedDeck.length - 1, activeSlideIdx + delta));
+    const jBtn = target.closest<HTMLElement>('[data-j-idx]');
+    if (jBtn) {
+      activeJourneyIdx = Number(jBtn.dataset.jIdx) || 0;
       render();
       return;
     }
 
-    if (target.closest('[data-toggle-present]')) {
-      presentMode = !presentMode;
+    const sbTog = target.closest<HTMLElement>('[data-sb-toggle]');
+    if (sbTog) {
+      const key = sbTog.dataset.sbToggle;
+      if (key === 'visa') sbVisa = !sbVisa;
+      if (key === 'remote') sbRemote = !sbRemote;
+      if (key === 'salary') sbSalary = !sbSalary;
       render();
       return;
     }
 
-    if (target.closest('[data-download-md]')) {
-      downloadMarkdown();
+    if (target.closest('[data-sb-reset]')) {
+      sbQuery = '';
+      sbCountry = '';
+      sbVisa = false;
+      sbRemote = false;
+      sbSalary = false;
+      sbDays = 0;
+      render();
       return;
     }
 
-    if (target.closest('[data-save-deck]')) {
-      const ed = root.querySelector<HTMLElement>('[data-slide-editor]');
-      if (ed && state.indeedDeck[activeSlideIdx]) {
-        const s = state.indeedDeck[activeSlideIdx];
-        s.headline = ed.querySelector<HTMLInputElement>('[name="headline"]')?.value.trim() || s.headline;
-        s.bullets = (ed.querySelector<HTMLTextAreaElement>('[name="bullets"]')?.value || '')
-          .split('\n')
-          .map((x) => x.trim())
-          .filter(Boolean);
-        s.evidenceCue = ed.querySelector<HTMLInputElement>('[name="evidenceCue"]')?.value.trim() || s.evidenceCue;
-        s.speakerNotes = ed.querySelector<HTMLTextAreaElement>('[name="speakerNotes"]')?.value.trim() || s.speakerNotes;
-      }
-      await withBusy('Saving 14-slide Indeed deck to D1…', async () => {
-        await api('/section', {
-          method: 'PUT',
-          body: JSON.stringify({ slug: 'indeed_deck', status: 'ready', content: { slides: state.indeedDeck } }),
-        });
-        await refreshState();
-        showToast('Slide deck saved to D1.');
-      });
+    const copyBtn = target.closest<HTMLElement>('[data-copy-token]');
+    if (copyBtn) {
+      const val = copyBtn.dataset.copyToken || '';
+      navigator.clipboard?.writeText(val).catch(() => {});
+      showToast(`Copied: ${val}`);
       return;
     }
 
-    const critiqueBtn = target.closest<HTMLElement>('[data-critique-decision]');
+    const gridBtn = target.closest<HTMLElement>('[data-grid-cols]');
+    if (gridBtn) {
+      activeGridCols = (Number(gridBtn.dataset.gridCols) as 12 | 8 | 4) || 12;
+      render();
+      return;
+    }
+
+    const decBtn = target.closest<HTMLElement>('[data-toggle-dec]');
+    if (decBtn) {
+      const id = decBtn.dataset.toggleDec!;
+      expandedDecisionId = expandedDecisionId === id ? null : id;
+      render();
+      return;
+    }
+
+    const critiqueBtn = target.closest<HTMLElement>('[data-critique-dec]');
     if (critiqueBtn) {
-      const id = critiqueBtn.dataset.critiqueDecision!;
+      const id = critiqueBtn.dataset.critiqueDec!;
       const dec = state.decisions.find((d) => d.id === id);
       if (dec) {
-        await withBusy('Generating Gemini UX critique for this decision…', async () => {
+        await withBusy('Generating Gemini UX critique…', async () => {
           await api('/decisions/suggest', {
             method: 'POST',
             body: JSON.stringify({ id: dec.id, feature: dec.feature || dec.title, problem: dec.problem, originalDecision: dec.originalDecision }),
           });
           await refreshState();
+          expandedDecisionId = id;
           showToast('Gemini UX critique saved.');
         });
       }
       return;
     }
 
-    const delDec = target.closest<HTMLElement>('[data-delete-decision]');
-    if (delDec) {
-      const id = delDec.dataset.deleteDecision!;
-      await withBusy('Deleting design decision…', async () => {
-        await api(`/decisions?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    const editSlugBtn = target.closest<HTMLElement>('[data-edit-slug]');
+    if (editSlugBtn) {
+      editorSlug = editSlugBtn.dataset.editSlug || 'overview';
+      studioTab = 'editor';
+      studioOpen = true;
+      render();
+      return;
+    }
+
+    if (target.closest('[data-close-studio]') && !target.closest('[data-stop-prop]')) {
+      studioOpen = false;
+      render();
+      return;
+    }
+    if (target.closest('.sc-close-btn[data-close-studio]')) {
+      studioOpen = false;
+      render();
+      return;
+    }
+
+    const stTab = target.closest<HTMLElement>('[data-studio-tab]');
+    if (stTab) {
+      studioTab = (stTab.dataset.studioTab as typeof studioTab) || 'ai';
+      render();
+      return;
+    }
+
+    if (target.closest('[data-run-analysis]')) {
+      await withBusy('Running live Gemini Product Analysis…', async () => {
+        await api('/analyze', { method: 'POST', body: '{}' });
         await refreshState();
-        showToast('Design decision deleted.');
+        showToast('AI Product Analysis updated in D1.');
       });
       return;
     }
 
-    const delMet = target.closest<HTMLElement>('[data-delete-metric]');
-    if (delMet) {
-      const id = delMet.dataset.deleteMetric!;
-      await withBusy('Removing manual metric…', async () => {
-        await api(`/metrics?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (target.closest('[data-build-deck]')) {
+      await withBusy('Refreshing 14-slide Indeed deck with Gemini…', async () => {
+        await api('/indeed-deck', { method: 'POST', body: '{}' });
         await refreshState();
-        showToast('Manual metric removed.');
+        showToast('14-slide Indeed presentation refreshed.');
       });
       return;
     }
 
-    const delExp = target.closest<HTMLElement>('[data-delete-exp]');
-    if (delExp) {
-      const idx = Number(delExp.dataset.deleteExp);
-      const proposals = [...(state.sections.experiments?.content?.proposals ?? [])];
-      proposals.splice(idx, 1);
-      await withBusy('Updating proposed experiments…', async () => {
-        await api('/section', {
-          method: 'PUT',
-          body: JSON.stringify({
-            slug: 'experiments',
-            status: state.sections.experiments?.status ?? 'needs_review',
-            content: { ...(state.sections.experiments?.content ?? {}), proposals },
-          }),
-        });
+    if (target.closest('[data-ai-organize]')) {
+      await withBusy('Auto-organizing uploaded evidence with Gemini…', async () => {
+        await api('/evidence/organize', { method: 'POST', body: '{}' });
         await refreshState();
-        showToast('Proposed experiment removed.');
+        showToast('Evidence organized across case study sections.');
+      });
+      return;
+    }
+
+    if (target.closest('[data-refresh-state]')) {
+      await withBusy('Refreshing live Cloudflare D1 supply metrics…', async () => {
+        await refreshState();
+        showToast('Live D1 metrics refreshed.');
+      });
+      return;
+    }
+
+    if (target.closest('[data-ai-draft-current]')) {
+      const notes = (document.getElementById('ux-ed-notes') as HTMLTextAreaElement | null)?.value ?? '';
+      await withBusy(`Drafting "${editorSlug}" with Gemini…`, async () => {
+        await api('/generate-section', { method: 'POST', body: JSON.stringify({ slug: editorSlug, authorNotes: notes }) });
+        await refreshState();
+        showToast('Section updated by Gemini and saved to D1.');
+      });
+      return;
+    }
+
+    if (target.closest('[data-save-copy-current]')) {
+      const existing = { ...(state.sections[editorSlug]?.content ?? {}) };
+      const headline = (document.getElementById('ux-ed-headline') as HTMLInputElement | null)?.value.trim() ?? '';
+      const summary = (document.getElementById('ux-ed-summary') as HTMLTextAreaElement | null)?.value.trim() ?? '';
+      const authorNotes = (document.getElementById('ux-ed-notes') as HTMLTextAreaElement | null)?.value.trim() ?? '';
+      const status = ((document.getElementById('ux-editor-status') as unknown as HTMLSelectElement | null)?.value ?? 'needs_review') as SectionStatus;
+      if (headline) existing.headline = headline;
+      if (editorSlug === 'analysis') existing.whatItDoes = summary;
+      else existing.summary = summary;
+      existing.authorNotes = authorNotes;
+      await withBusy('Saving edits to Cloudflare D1…', async () => {
+        await api('/section', { method: 'PUT', body: JSON.stringify({ slug: editorSlug, status, content: existing }) });
+        await refreshState();
+        showToast('Saved to D1.');
       });
       return;
     }
 
     const delEv = target.closest<HTMLElement>('[data-delete-ev]');
     if (delEv) {
-      const id = delEv.dataset.deleteEv!;
-      await withBusy('Deleting evidence artifact…', async () => {
-        await api(`/evidence?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      await withBusy('Deleting evidence…', async () => {
+        await api(`/evidence?id=${encodeURIComponent(delEv.dataset.deleteEv!)}`, { method: 'DELETE' });
         await refreshState();
-        showToast('Evidence deleted.');
+        showToast('Evidence removed.');
+      });
+      return;
+    }
+
+    const delMet = target.closest<HTMLElement>('[data-delete-metric]');
+    if (delMet) {
+      await withBusy('Removing metric…', async () => {
+        await api(`/metrics?id=${encodeURIComponent(delMet.dataset.deleteMetric!)}`, { method: 'DELETE' });
+        await refreshState();
+        showToast('Metric removed.');
       });
       return;
     }
 
     const delFig = target.closest<HTMLElement>('[data-delete-figma]');
     if (delFig) {
-      const id = delFig.dataset.deleteFigma!;
       await withBusy('Removing Figma link…', async () => {
-        await api(`/figma?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+        await api(`/figma?id=${encodeURIComponent(delFig.dataset.deleteFigma!)}`, { method: 'DELETE' });
         await refreshState();
         showToast('Figma link removed.');
       });
       return;
     }
 
-    if (target.closest('[data-ai-organize]')) {
-      await withBusy('Categorizing uploaded evidence into case study sections with Gemini…', async () => {
-        await api('/evidence/organize', { method: 'POST', body: '{}' });
-        await refreshState();
-        showToast('Evidence auto-organized across case study sections.');
-      });
+    const openLb = target.closest<HTMLElement>('[data-open-lightbox]');
+    if (openLb) {
+      lightboxEvId = openLb.dataset.openLightbox || null;
+      render();
       return;
     }
-
-    const annotBtn = target.closest<HTMLElement>('[data-annotate-ev]');
-    if (annotBtn) {
-      annotatingEvidenceId = annotBtn.dataset.annotateEv || null;
+    if (target.closest('[data-close-lightbox]') && (!target.closest('[data-stop-prop]') || target.closest('.sc-close-btn'))) {
+      lightboxEvId = null;
       render();
       return;
     }
 
-    if (target.closest('[data-close-annotator]')) {
-      annotatingEvidenceId = null;
+    const openAn = target.closest<HTMLElement>('[data-open-annot]');
+    if (openAn) {
+      annotatingEvId = openAn.dataset.openAnnot || null;
+      studioOpen = false;
+      render();
+      return;
+    }
+    if (target.closest('[data-close-annot]') && (!target.closest('[data-stop-prop]') || target.closest('.sc-close-btn'))) {
+      annotatingEvId = null;
       render();
       return;
     }
 
-    const stage = target.closest<HTMLElement>('#ux-annot-stage');
-    if (stage && annotatingEvidenceId && !target.closest('.ux-pin-dot')) {
-      const item = state.evidence.find((ev) => ev.id === annotatingEvidenceId);
-      if (item) {
+    const stage = target.closest<HTMLElement>('#sc-annot-stage');
+    if (stage && annotatingEvId && !target.closest('.sc-pin')) {
+      const ev = state.evidence.find((x) => x.id === annotatingEvId);
+      if (ev) {
         const rect = stage.getBoundingClientRect();
         const x = Math.round(((e.clientX - rect.left) / rect.width) * 1000) / 10;
         const y = Math.round(((e.clientY - rect.top) / rect.height) * 1000) / 10;
-        item.annotations.push({
+        ev.annotations.push({
           id: `pin_${Date.now().toString(36)}`,
           x: Math.max(2, Math.min(98, x)),
           y: Math.max(2, Math.min(98, y)),
-          label: `Callout ${item.annotations.length + 1}`,
+          label: `Callout ${ev.annotations.length + 1}`,
           note: '',
         });
         render();
@@ -1686,10 +1918,10 @@ if (root && bootstrapEl) {
     }
 
     const remPin = target.closest<HTMLElement>('[data-remove-pin]');
-    if (remPin && annotatingEvidenceId) {
-      const item = state.evidence.find((ev) => ev.id === annotatingEvidenceId);
-      if (item) {
-        item.annotations.splice(Number(remPin.dataset.removePin), 1);
+    if (remPin && annotatingEvId) {
+      const ev = state.evidence.find((x) => x.id === annotatingEvId);
+      if (ev) {
+        ev.annotations.splice(Number(remPin.dataset.removePin), 1);
         render();
       }
       return;
@@ -1697,110 +1929,151 @@ if (root && bootstrapEl) {
 
     const savePins = target.closest<HTMLElement>('[data-save-pins]');
     if (savePins) {
-      const id = savePins.dataset.savePins!;
-      const item = state.evidence.find((ev) => ev.id === id);
-      if (item) {
-        await withBusy('Saving screenshot annotations to D1…', async () => {
+      const ev = state.evidence.find((x) => x.id === savePins.dataset.savePins);
+      if (ev) {
+        await withBusy('Saving pin annotations…', async () => {
           await api('/evidence', {
             method: 'POST',
             body: JSON.stringify({
-              id: item.id,
-              title: item.title,
-              description: item.description,
-              category: item.category,
-              evidenceType: item.evidenceType,
-              sourceUrl: item.sourceUrl,
-              relatedFeature: item.relatedFeature,
-              sectionSlug: item.sectionSlug,
-              verificationStatus: item.verificationStatus,
-              evidenceDate: item.evidenceDate,
-              annotations: item.annotations,
+              id: ev.id,
+              title: ev.title,
+              description: ev.description,
+              category: ev.category,
+              evidenceType: ev.evidenceType,
+              sourceUrl: ev.sourceUrl,
+              relatedFeature: ev.relatedFeature,
+              sectionSlug: ev.sectionSlug,
+              verificationStatus: ev.verificationStatus,
+              evidenceDate: ev.evidenceDate,
+              annotations: ev.annotations,
             }),
           });
-          annotatingEvidenceId = null;
+          annotatingEvId = null;
           await refreshState();
-          showToast('Screenshot pin annotations saved.');
+          showToast('Annotations saved to D1.');
         });
       }
       return;
     }
-  });
 
-  root.addEventListener('change', async (e) => {
-    const target = e.target as HTMLInputElement | HTMLSelectElement;
-
-    if (target.dataset.sectionStatus) {
-      const slug = target.dataset.sectionStatus;
-      const status = target.value as SectionStatus;
-      const content = state.sections[slug]?.content ?? {};
-      await withBusy('Updating section readiness status…', async () => {
-        await api('/section', { method: 'PUT', body: JSON.stringify({ slug, status, content }) });
-        await refreshState();
-        showToast(`Status updated to ${STATUS_META[status]?.label ?? status}.`);
-      });
+    if (target.closest('[data-close-present]')) {
+      presentOpen = false;
+      render();
       return;
     }
-
-    if (target.dataset.checkGroup) {
-      const group = target.dataset.checkGroup;
-      const idx = Number(target.dataset.checkIdx);
-      const sec = state.sections.handoff;
-      if (sec && Array.isArray(sec.content[group]) && sec.content[group][idx]) {
-        sec.content[group][idx].done = (target as HTMLInputElement).checked;
-        await api('/section', {
-          method: 'PUT',
-          body: JSON.stringify({ slug: 'handoff', status: sec.status, content: sec.content }),
-        }).catch(() => {});
-        render();
-      }
+    const pStep = target.closest<HTMLElement>('[data-present-step]');
+    if (pStep) {
+      const delta = Number(pStep.dataset.presentStep) || 0;
+      presentIdx = Math.max(0, Math.min(state.indeedDeck.length - 1, presentIdx + delta));
+      render();
+      return;
+    }
+    const pJump = target.closest<HTMLElement>('[data-present-jump]');
+    if (pJump) {
+      presentIdx = Number(pJump.dataset.presentJump) || 0;
+      render();
+      return;
+    }
+    if (target.closest('[data-download-md]')) {
+      downloadMarkdown();
       return;
     }
   });
 
   root.addEventListener('input', (e) => {
-    const target = e.target as HTMLInputElement | HTMLTextAreaElement;
-    if (target.dataset.pinField && annotatingEvidenceId) {
-      const item = state.evidence.find((ev) => ev.id === annotatingEvidenceId);
-      const idx = Number(target.dataset.pinIdx);
-      if (item && item.annotations[idx]) {
-        const field = target.dataset.pinField as 'label' | 'note';
-        item.annotations[idx][field] = target.value;
+    const t = e.target as HTMLInputElement | HTMLTextAreaElement;
+    if (t.id === 'sb-query') {
+      sbQuery = t.value;
+      const pos = t.selectionStart ?? t.value.length;
+      render();
+      const el = document.getElementById('sb-query') as HTMLInputElement | null;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(pos, pos);
+      }
+      return;
+    }
+    if (t.classList.contains('sc-ba-range')) {
+      baSplit = Number(t.value) || 50;
+      const clip = root.querySelector<HTMLElement>('.sc-ba-before-clip');
+      const div = root.querySelector<HTMLElement>('.sc-ba-divider');
+      if (clip) clip.style.width = `${baSplit}%`;
+      if (div) div.style.left = `${baSplit}%`;
+      return;
+    }
+    if (t.dataset.pinField && annotatingEvId) {
+      const ev = state.evidence.find((x) => x.id === annotatingEvId);
+      const idx = Number(t.dataset.pinIdx);
+      if (ev && ev.annotations[idx]) {
+        ev.annotations[idx][t.dataset.pinField as 'label' | 'note'] = t.value;
+      }
+    }
+  });
+
+  root.addEventListener('change', async (e) => {
+    const t = e.target as HTMLInputElement | HTMLSelectElement;
+    if (t.id === 'sb-country') {
+      sbCountry = t.value;
+      render();
+      return;
+    }
+    if (t.id === 'sb-days') {
+      sbDays = Number(t.value) || 0;
+      render();
+      return;
+    }
+    if (t.id === 'ux-editor-slug') {
+      editorSlug = t.value;
+      render();
+      return;
+    }
+    if (t.dataset.checkGroup) {
+      const group = t.dataset.checkGroup;
+      const idx = Number(t.dataset.checkIdx);
+      const sec = state.sections.handoff;
+      if (sec && Array.isArray(sec.content[group]) && sec.content[group][idx]) {
+        sec.content[group][idx].done = (t as HTMLInputElement).checked;
+        await api('/section', { method: 'PUT', body: JSON.stringify({ slug: 'handoff', status: sec.status, content: sec.content }) }).catch(() => {});
+        render();
       }
     }
   });
 
   root.addEventListener('submit', async (e) => {
     const form = e.target as HTMLFormElement;
-
-    if (form.id === 'ux-decision-form') {
+    if (form.id === 'ux-evidence-form') {
       e.preventDefault();
       const fd = new FormData(form);
-      await withBusy('Saving design decision to D1…', async () => {
-        await api('/decisions', {
+      const primaryFile = (form.querySelector<HTMLInputElement>('[name="primaryFile"]')?.files ?? [])[0];
+      const beforeFile = (form.querySelector<HTMLInputElement>('[name="beforeFile"]')?.files ?? [])[0];
+      await withBusy('Uploading evidence to D1…', async () => {
+        const fileData = primaryFile ? await readFileAsDataUrl(primaryFile) : '';
+        const beforeData = beforeFile ? await readFileAsDataUrl(beforeFile) : '';
+        await api('/evidence', {
           method: 'POST',
           body: JSON.stringify({
             title: fd.get('title'),
-            feature: fd.get('feature'),
-            problem: fd.get('problem'),
-            originalDecision: fd.get('originalDecision'),
-            alternatives: fd.get('alternatives'),
-            rationale: fd.get('rationale'),
-            improvements: fd.get('improvements'),
-            beforeEvidenceId: fd.get('beforeEvidenceId'),
-            afterEvidenceId: fd.get('afterEvidenceId'),
-            status: 'evidence_available',
+            description: fd.get('description'),
+            category: fd.get('category'),
+            evidenceType: fd.get('category'),
+            sourceUrl: fd.get('sourceUrl'),
+            sectionSlug: fd.get('sectionSlug'),
+            verificationStatus: fd.get('verificationStatus'),
+            evidenceDate: fd.get('evidenceDate'),
+            fileData,
+            beforeData,
+            annotations: [],
           }),
         });
         await refreshState();
-        showToast('Design decision saved.');
+        showToast('Evidence added to Showcase Gallery.');
       });
       return;
     }
-
     if (form.id === 'ux-metric-form') {
       e.preventDefault();
       const fd = new FormData(form);
-      await withBusy('Logging verified metric to D1…', async () => {
+      await withBusy('Logging verified metric…', async () => {
         await api('/metrics', {
           method: 'POST',
           body: JSON.stringify({
@@ -1817,101 +2090,43 @@ if (root && bootstrapEl) {
       });
       return;
     }
-
-    if (form.id === 'ux-exp-form') {
-      e.preventDefault();
-      const fd = new FormData(form);
-      const proposals = [...(state.sections.experiments?.content?.proposals ?? [])];
-      proposals.unshift({
-        id: `exp_${Date.now().toString(36)}`,
-        title: String(fd.get('title') ?? '').trim(),
-        status: 'Proposed — Not Yet Executed',
-        problem: String(fd.get('problem') ?? '').trim(),
-        hypothesis: String(fd.get('hypothesis') ?? '').trim(),
-        proposedChange: String(fd.get('proposedChange') ?? '').trim(),
-        expectedImpact: String(fd.get('expectedImpact') ?? '').trim(),
-        primaryMetric: String(fd.get('primaryMetric') ?? '').trim(),
-        secondaryMetric: String(fd.get('secondaryMetric') ?? '').trim(),
-        validationMethod: String(fd.get('validationMethod') ?? '').trim(),
-      });
-      await withBusy('Saving proposed experiment to D1…', async () => {
-        await api('/section', {
-          method: 'PUT',
-          body: JSON.stringify({
-            slug: 'experiments',
-            status: state.sections.experiments?.status ?? 'needs_review',
-            content: { ...(state.sections.experiments?.content ?? {}), proposals },
-          }),
-        });
-        await refreshState();
-        showToast('Proposed experiment added.');
-      });
-      return;
-    }
-
-    if (form.id === 'ux-evidence-form') {
-      e.preventDefault();
-      const fd = new FormData(form);
-      const primaryFile = (form.querySelector<HTMLInputElement>('[name="primaryFile"]')?.files ?? [])[0];
-      const beforeFile = (form.querySelector<HTMLInputElement>('[name="beforeFile"]')?.files ?? [])[0];
-      await withBusy('Uploading and persisting evidence artifact to D1…', async () => {
-        const fileData = primaryFile ? await readFileAsDataUrl(primaryFile) : '';
-        const beforeData = beforeFile ? await readFileAsDataUrl(beforeFile) : '';
-        await api('/evidence', {
-          method: 'POST',
-          body: JSON.stringify({
-            title: fd.get('title'),
-            description: fd.get('description'),
-            category: fd.get('category'),
-            evidenceType: fd.get('category'),
-            sourceUrl: fd.get('sourceUrl'),
-            relatedFeature: fd.get('relatedFeature'),
-            sectionSlug: fd.get('sectionSlug'),
-            verificationStatus: fd.get('verificationStatus'),
-            evidenceDate: fd.get('evidenceDate'),
-            fileData,
-            beforeData,
-            annotations: [],
-          }),
-        });
-        await refreshState();
-        showToast('Evidence saved to Evidence Library.');
-      });
-      return;
-    }
-
     if (form.id === 'ux-figma-form') {
       e.preventDefault();
       const fd = new FormData(form);
       await withBusy('Linking Figma artifact…', async () => {
-        const res = await api<{ status: string; apiConnected: boolean }>('/figma', {
+        const res = await api<{ apiConnected: boolean }>('/figma', {
           method: 'POST',
           body: JSON.stringify({
             figmaUrl: fd.get('figmaUrl'),
             fileName: fd.get('fileName'),
             componentName: fd.get('componentName'),
             sectionSlug: fd.get('sectionSlug'),
-            notes: fd.get('notes'),
           }),
         });
         await refreshState();
-        showToast(res.apiConnected ? 'Figma file linked & metadata synced via API.' : 'Figma URL linked (manual mode).');
+        showToast(res.apiConnected ? 'Figma file synced via API.' : 'Figma URL linked.');
       });
-      return;
     }
   });
 
   document.addEventListener('keydown', (e) => {
-    if (activeTab !== 'presentation') return;
-    if ((e.target as HTMLElement)?.matches('input,textarea,select')) return;
-    if (e.key === 'ArrowRight') {
-      activeSlideIdx = Math.min(state.indeedDeck.length - 1, activeSlideIdx + 1);
-      render();
-    } else if (e.key === 'ArrowLeft') {
-      activeSlideIdx = Math.max(0, activeSlideIdx - 1);
-      render();
-    } else if (e.key === 'Escape' && presentMode) {
-      presentMode = false;
+    if (presentOpen) {
+      if (e.key === 'ArrowRight') {
+        presentIdx = Math.min(state.indeedDeck.length - 1, presentIdx + 1);
+        render();
+      } else if (e.key === 'ArrowLeft') {
+        presentIdx = Math.max(0, presentIdx - 1);
+        render();
+      } else if (e.key === 'Escape') {
+        presentOpen = false;
+        render();
+      }
+      return;
+    }
+    if (e.key === 'Escape' && (studioOpen || lightboxEvId || annotatingEvId)) {
+      studioOpen = false;
+      lightboxEvId = null;
+      annotatingEvId = null;
       render();
     }
   });

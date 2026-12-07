@@ -961,7 +961,6 @@ export async function handleUxApi(req: Request, env: Env, subPath: string): Prom
 
 export async function renderUxCaseStudyPage(env: Env, whoEmail: string): Promise<Response> {
   const state = await loadWorkspaceState(env);
-  const repo = env.GITHUB_REPO ?? 'oqtayquliyev/madevisacom';
 
   const html = `<!doctype html>
 <html lang="en">
@@ -969,46 +968,42 @@ export async function renderUxCaseStudyPage(env: Env, whoEmail: string): Promise
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>UX Case Study &amp; Evidence Center · Admin · MadeVisa</title>
+<title>MadeVisa — UX Case Study &amp; Brand Showcase</title>
 <link rel="icon" href="/favicon.ico?v=${BUILD}" sizes="any">
 <link rel="icon" href="/favicon.png?v=${BUILD}" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=${BUILD}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
-<script>try{if(localStorage.getItem('mv:theme')==='dark')document.documentElement.dataset.theme='dark';}catch{}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="/admin.css?v=${BUILD}">
 </head>
-<body class="ux-body">
-<header class="top">
-  <div class="top-l">
-    <a href="/" class="brand"><img src="${BRAND_EMBLEM}" alt="" width="36" height="36" referrerpolicy="no-referrer"><span class="brand-word">madevisa</span></a>
-    <span class="pill">Admin</span>
-    <nav class="admin-nav" aria-label="Admin sections">
-      <a class="admin-nav-link" href="/admin">Overview</a>
-      <a class="admin-nav-link is-active" href="/admin/ux-case-study" aria-current="page">UX Case Study</a>
+<body class="showcase-body">
+<header class="sc-topbar">
+  <div class="sc-topbar-inner">
+    <a href="/admin" class="sc-brand" title="Back to Admin Overview">
+      <img src="${BRAND_EMBLEM}" alt="MadeVisa emblem" width="32" height="32" referrerpolicy="no-referrer">
+      <span>madevisa</span>
+    </a>
+    <nav class="sc-anchor-nav" aria-label="Case study chapters">
+      <a href="#ch-01">01 Vision</a>
+      <a href="#ch-04">04 Architecture</a>
+      <a href="#ch-05">05 Discovery</a>
+      <a href="#ch-08">08 Design System</a>
+      <a href="#ch-10">10 Metrics</a>
     </nav>
-  </div>
-  <div class="top-r">
-    <span class="who">${esc(whoEmail)}</span>
-    <a class="btn ghost" href="/admin/ux-case-study/export/indeed-pdf" target="_blank" rel="noopener">Export PDF Deck ↗</a>
-    <a class="btn ghost" href="/" target="_blank" rel="noopener">View site ↗</a>
-    <a class="btn primary" href="https://github.com/${esc(repo)}/actions/workflows/daily-jobs.yml" target="_blank" rel="noopener">Run job fetch ↗</a>
-    <button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle dark mode">
-      <svg class="ico-moon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.35 14.9A8.5 8.5 0 0 1 9.1 3.65a.75.75 0 0 0-.96-.96A9.75 9.75 0 1 0 21.31 15.86a.75.75 0 0 0-.96-.96Z"/></svg>
-      <svg class="ico-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-    </button>
+    <div class="sc-topbar-actions">
+      <button type="button" class="sc-btn sc-btn-ghost" data-global-present>Present 14 Slides</button>
+      <button type="button" class="sc-btn sc-btn-studio" data-open-studio>Studio &amp; AI</button>
+      <a class="sc-btn sc-btn-primary" href="/admin/ux-case-study/export/indeed-pdf" target="_blank" rel="noopener">Export PDF ↗</a>
+    </div>
   </div>
 </header>
 
-<main class="wrap ux-wrap">
-  <div id="ux-app" class="ux-app">
-    <div class="card"><p class="muted">Loading UX Case Study &amp; Design Evidence Center…</p></div>
-  </div>
-</main>
+<div id="ux-app" class="sc-root" data-owner-email="${esc(whoEmail)}">
+  <div class="sc-loading">Loading MadeVisa UX Case Study &amp; Brand Showcase…</div>
+</div>
 
 <script id="ux-bootstrap" type="application/json">${safeJsonForScript(state)}</script>
-<script src="/js/ui.js?v=${BUILD}" defer></script>
 <script src="/js/uxadmin.js?v=${BUILD}" defer></script>
 </body>
 </html>`;
@@ -1023,32 +1018,34 @@ export async function renderUxCaseStudyPage(env: Env, whoEmail: string): Promise
   });
 }
 
-// Sanitized Print / Save-as-PDF Indeed 14-Slide Presentation & Case Study Export (strips private admin email and internal ops details).
+// Sanitized Print / Save-as-PDF Editorial Showcase & 14-Slide Indeed Portfolio Export (strips private admin email and internal ops details).
 export async function renderIndeedExportPage(env: Env): Promise<Response> {
   const state = await loadWorkspaceState(env);
   const t = state.liveMetrics.totals;
   const generatedDate = new Date().toISOString().slice(0, 10);
+  const ov = state.sections.overview?.content ?? {};
+  const pipeline = state.inventory.architecturePipeline ?? [];
+  const palette = state.inventory.designSystem?.colors ?? [];
 
   const slidesHtml = state.indeedDeck
-    .map(
-      (s) => `
-<section class="deck-slide">
-  <div class="slide-top">
-    <span class="slide-num">Slide ${String(s.number).padStart(2, '0')} / 14</span>
-    <span class="slide-tag tag-${esc(s.tag.toLowerCase())}">${esc(s.tag)}</span>
+    .map((s, idx) => {
+      const themes = ['theme-ink', 'theme-paper', 'theme-cobalt', 'theme-emerald', 'theme-violet', 'theme-coral'];
+      const theme = themes[idx % themes.length];
+      return `
+<section class="pdf-spread ${theme}">
+  <div class="pdf-spread-top">
+    <span class="pdf-num">${String(s.number).padStart(2, '0')} / 14</span>
+    <span class="pdf-tier">${esc(s.tag)}</span>
   </div>
   <h2>${esc(s.title)}</h2>
-  <p class="slide-sub">${esc(s.subtitle)}</p>
-  <p class="slide-headline">${esc(s.headline)}</p>
-  <ul class="slide-bullets">
+  <p class="pdf-sub">${esc(s.subtitle)}</p>
+  <p class="pdf-headline">${esc(s.headline)}</p>
+  <ul class="pdf-bullets">
     ${s.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}
   </ul>
-  <div class="slide-footer">
-    <div><strong>Visual / Evidence Cue:</strong> ${esc(s.evidenceCue)}</div>
-    <div class="slide-notes"><strong>Speaker Notes:</strong> ${esc(s.speakerNotes)}</div>
-  </div>
-</section>`
-    )
+  <div class="pdf-cue"><strong>Visual Artifact:</strong> ${esc(s.evidenceCue)}</div>
+</section>`;
+    })
     .join('');
 
   const verifiedEvidence = state.evidence
@@ -1056,18 +1053,24 @@ export async function renderIndeedExportPage(env: Env): Promise<Response> {
     .slice(0, 12)
     .map(
       (e) => `
-<figure class="ev-print-card">
+<figure class="pdf-ev-card">
   <img src="${esc(e.fileData)}" alt="${esc(e.title)}">
-  <figcaption><strong>${esc(e.title)}</strong> — ${esc(e.category)} (${esc(e.verificationStatus)})${e.description ? `<br>${esc(e.description)}` : ''}</figcaption>
+  <figcaption><strong>${esc(e.title)}</strong> · ${esc(e.category)} · ${esc(e.verificationStatus)}${e.description ? `<p>${esc(e.description)}</p>` : ''}</figcaption>
 </figure>`
     )
     .join('');
 
   const manualMetricsHtml = state.manualMetrics.length
-    ? `<table class="print-table"><thead><tr><th>Metric</th><th>Value</th><th>Date Range</th><th>Source</th></tr></thead><tbody>${state.manualMetrics
-        .map((m) => `<tr><td>${esc(m.name)}</td><td><strong>${esc(m.value)}${m.unit ? ` ${esc(m.unit)}` : ''}</strong></td><td>${esc(m.dateRange || '—')}</td><td>${esc(m.source)}</td></tr>`)
-        .join('')}</tbody></table>`
-    : '<p class="muted">No manual external metrics logged yet.</p>';
+    ? `<div class="pdf-metric-grid">${state.manualMetrics
+        .map(
+          (m) => `<div class="pdf-metric-tile">
+            <span class="pdf-metric-val">${esc(m.value)}${m.unit ? `<small>${esc(m.unit)}</small>` : ''}</span>
+            <strong>${esc(m.name)}</strong>
+            <span class="pdf-metric-meta">${esc(m.source)}${m.dateRange ? ` · ${esc(m.dateRange)}` : ''}</span>
+          </div>`
+        )
+        .join('')}</div>`
+    : '<p class="pdf-muted">Additional manual external metrics can be logged in the Studio drawer with dates and verified sources.</p>';
 
   const html = `<!doctype html>
 <html lang="en">
@@ -1075,90 +1078,137 @@ export async function renderIndeedExportPage(env: Env): Promise<Response> {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Indeed UX Designer Application | MadeVisa Case Study</title>
+<title>MadeVisa — UX Case Study &amp; Design Showcase (Indeed Portfolio PDF)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
 <style>
-  :root { --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569; --line: #e2e8f0; --accent: #2563eb; --good: #059669; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
-  .toolbar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #0f172a; color: #fff; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #0a0c14; color: #0f172a; line-height: 1.5; }
+  .toolbar { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: rgba(10,12,20,.94); backdrop-filter: blur(12px); color: #fff; border-bottom: 1px solid rgba(255,255,255,.1); }
   .toolbar strong { font-size: 14px; letter-spacing: -0.01em; }
   .toolbar-actions { display: flex; gap: 10px; }
-  .tbtn { border: 1px solid rgba(255,255,255,.25); background: transparent; color: #fff; padding: 8px 14px; border-radius: 8px; font: 600 13px/1 inherit; cursor: pointer; text-decoration: none; }
-  .tbtn.primary { background: var(--accent); border-color: var(--accent); }
-  .sheet { max-width: 960px; margin: 28px auto 64px; padding: 0 20px; display: flex; flex-direction: column; gap: 22px; }
-  .cover { background: #0f172a; color: #fff; border-radius: 16px; padding: 36px 40px; }
-  .cover-eyebrow { font: 700 11px/1 'Space Mono', monospace; text-transform: uppercase; letter-spacing: .12em; color: #93c5fd; margin-bottom: 12px; }
-  .cover h1 { margin: 0 0 10px; font-size: 32px; letter-spacing: -0.03em; line-height: 1.15; }
-  .cover p { margin: 0; color: #cbd5e1; max-width: 72ch; font-size: 15px; }
-  .cover-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
-  .cover-stat { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 12px 14px; }
-  .cover-stat b { display: block; font-size: 22px; font-weight: 800; color: #fff; }
-  .cover-stat span { font-size: 12px; color: #94a3b8; }
-  .deck-slide { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px 32px; page-break-inside: avoid; break-inside: avoid; }
-  .slide-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .slide-num { font: 700 12px/1 'Space Mono', monospace; color: var(--accent); }
-  .slide-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 4px 10px; border-radius: 6px; }
-  .tag-verified { background: #ecfdf5; color: #047857; }
-  .tag-hypothesis { background: #fffbeb; color: #b45309; }
-  .tag-proposed { background: #eff6ff; color: #1d4ed8; }
-  .deck-slide h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.02em; }
-  .slide-sub { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
-  .slide-headline { margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--ink); border-left: 3px solid var(--accent); padding-left: 12px; }
-  .slide-bullets { margin: 0 0 18px; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; }
-  .slide-footer { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-size: 12.5px; color: var(--muted); display: grid; gap: 6px; }
-  .slide-notes { border-top: 1px solid var(--line); padding-top: 6px; }
-  .appendix { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px 30px; }
-  .appendix h2 { margin: 0 0 12px; font-size: 19px; }
-  .ev-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .ev-print-card { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; break-inside: avoid; }
-  .ev-print-card img { width: 100%; height: 220px; object-fit: cover; display: block; background: #f1f5f9; }
-  .ev-print-card figcaption { padding: 10px 12px; font-size: 12px; color: var(--muted); }
-  .print-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .print-table th, .print-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
-  .print-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
-  .muted { color: var(--muted); font-size: 13px; }
+  .tbtn { border: 1px solid rgba(255,255,255,.22); background: transparent; color: #fff; padding: 9px 16px; border-radius: 10px; font: 600 13px/1 inherit; cursor: pointer; text-decoration: none; }
+  .tbtn.primary { background: #1951fc; border-color: #1951fc; }
+
+  .book { max-width: 1080px; margin: 28px auto 72px; padding: 0 20px; display: grid; gap: 28px; }
+  .pdf-cover {
+    position: relative; overflow: hidden; border-radius: 28px; padding: 56px 52px; color: #fff;
+    background: radial-gradient(circle at 82% 18%, rgba(25,81,252,.55), transparent 46%),
+                radial-gradient(circle at 18% 85%, rgba(16,185,129,.35), transparent 45%),
+                linear-gradient(135deg, #070913 0%, #10162d 55%, #190e33 100%);
+  }
+  .pdf-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .pdf-brand img { width: 48px; height: 48px; object-fit: contain; }
+  .pdf-brand span { font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+  .pdf-kicker { font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #93c5fd; margin-bottom: 14px; }
+  .pdf-cover h1 { margin: 0 0 18px; font-size: 50px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.04; max-width: 18ch; }
+  .pdf-cover-lead { margin: 0 0 34px; font-family: 'Fraunces', serif; font-size: 20px; color: #dbeafe; max-width: 58ch; line-height: 1.45; }
+  .pdf-hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .pdf-stat { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 16px; padding: 18px; }
+  .pdf-stat b { display: block; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .pdf-stat span { font-size: 12.5px; color: #cbd5e1; }
+
+  .pdf-band { border-radius: 24px; padding: 40px 44px; page-break-inside: avoid; break-inside: avoid; }
+  .pdf-band h2 { margin: 0 0 10px; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
+  .pdf-arch { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 22px; }
+  .pdf-arch-node { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 14px 10px; }
+  .pdf-arch-node span { display: block; font-family: 'Space Mono', monospace; font-size: 11px; color: #6ee7b7; margin-bottom: 6px; }
+  .pdf-arch-node strong { display: block; font-size: 13px; color: #fff; line-height: 1.25; }
+  .pdf-swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 18px; }
+  .pdf-swatch { border-radius: 12px; overflow: hidden; border: 1px solid rgba(15,23,42,.12); background: #fff; }
+  .pdf-swatch i { display: block; height: 58px; }
+  .pdf-swatch div { padding: 8px; font-size: 11px; }
+  .pdf-swatch strong { display: block; color: #0f172a; }
+  .pdf-swatch code { font-family: 'Space Mono', monospace; color: #475569; font-size: 10px; }
+
+  .pdf-spread { border-radius: 26px; padding: 44px 48px; page-break-inside: avoid; break-inside: avoid; }
+  .theme-ink { background: linear-gradient(135deg, #0b1120 0%, #151c36 100%); color: #f8fafc; }
+  .theme-paper { background: #faf8f4; color: #0f172a; border: 1px solid #e7e2d8; }
+  .theme-cobalt { background: linear-gradient(135deg, #0f256e 0%, #1951fc 100%); color: #ffffff; }
+  .theme-emerald { background: linear-gradient(135deg, #062c23 0%, #065f46 100%); color: #ecfdf5; }
+  .theme-violet { background: linear-gradient(135deg, #1e1145 0%, #4c1d95 100%); color: #f5f3ff; }
+  .theme-coral { background: #fff4ed; color: #1c100b; border: 1px solid #fed7aa; }
+
+  .pdf-spread-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-family: 'Space Mono', monospace; font-size: 12px; opacity: .82; }
+  .pdf-spread h2 { margin: 0 0 6px; font-size: 36px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; }
+  .pdf-sub { margin: 0 0 20px; font-family: 'Fraunces', serif; font-size: 18px; opacity: .85; }
+  .pdf-headline { margin: 0 0 22px; font-size: 20px; font-weight: 700; line-height: 1.35; max-width: 56ch; }
+  .pdf-bullets { margin: 0 0 24px; padding-left: 20px; display: grid; gap: 10px; font-size: 15.5px; }
+  .pdf-cue { padding: 14px 16px; border-radius: 12px; background: rgba(127,127,127,.14); font-size: 13px; }
+
+  .pdf-metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+  .pdf-metric-tile { padding: 18px; border-radius: 16px; background: #f8fafc; border: 1px solid #e2e8f0; }
+  .pdf-metric-val { display: block; font-size: 30px; font-weight: 800; color: #1951fc; font-variant-numeric: tabular-nums; }
+  .pdf-metric-val small { font-size: 14px; margin-left: 4px; color: #475569; }
+  .pdf-metric-meta { display: block; margin-top: 4px; font-size: 12px; color: #64748b; }
+
+  .pdf-ev-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 18px; }
+  .pdf-ev-card { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; background: #fff; break-inside: avoid; }
+  .pdf-ev-card img { width: 100%; height: 240px; object-fit: cover; display: block; }
+  .pdf-ev-card figcaption { padding: 14px; font-size: 12.5px; color: #475569; }
+  .pdf-ev-card figcaption p { margin: 6px 0 0; }
+  .pdf-muted { color: #64748b; font-size: 14px; }
+
   @media print {
     body { background: #fff; }
     .toolbar { display: none !important; }
-    .sheet { max-width: 100%; margin: 0; padding: 0; }
-    .deck-slide, .cover, .appendix { border-color: #cbd5e1; page-break-after: always; }
-    .slide-notes { display: none; }
+    .book { max-width: 100%; margin: 0; padding: 0; gap: 0; }
+    .pdf-cover, .pdf-spread, .pdf-band { border-radius: 0; page-break-after: always; }
   }
 </style>
 </head>
 <body>
 <div class="toolbar">
-  <strong>Indeed UX Designer Application | MadeVisa Case Study (Sanitized Export)</strong>
+  <strong>MadeVisa UX Case Study &amp; Brand Showcase · Indeed Portfolio Export</strong>
   <div class="toolbar-actions">
-    <a class="tbtn" href="/admin/ux-case-study">← Back to Evidence Center</a>
-    <button type="button" class="tbtn primary" onclick="window.print()">Print / Save as PDF</button>
+    <a class="tbtn" href="/admin/ux-case-study">← Back to Showcase</a>
+    <button type="button" class="tbtn primary" onclick="window.print()">Print / Save Visual PDF</button>
   </div>
 </div>
-<main class="sheet">
-  <section class="cover">
-    <div class="cover-eyebrow">UX Portfolio Case Study · Sanitized Presentation Export · ${esc(generatedDate)}</div>
-    <h1>Indeed UX Designer Application | MadeVisa Case Study</h1>
-    <p>End-to-end UX architecture, search &amp; filtering experience, responsive design system, and evidence-backed product analysis of MadeVisa (madevisa.com). Private admin credentials and operational logs have been stripped from this export.</p>
-    <div class="cover-stats">
-      <div class="cover-stat"><b>${t.liveJobs.toLocaleString('en-US')}</b><span>Verified live jobs</span></div>
-      <div class="cover-stat"><b>${t.visaJobs.toLocaleString('en-US')}</b><span>Visa-sponsored roles</span></div>
-      <div class="cover-stat"><b>${t.companies.toLocaleString('en-US')}</b><span>Employer ATS feeds</span></div>
-      <div class="cover-stat"><b>${t.countries.toLocaleString('en-US')}</b><span>Active countries</span></div>
+
+<main class="book">
+  <section class="pdf-cover">
+    <div class="pdf-brand">
+      <img src="${BRAND_EMBLEM}" alt="MadeVisa emblem" referrerpolicy="no-referrer">
+      <span>madevisa</span>
+    </div>
+    <div class="pdf-kicker">INDEED UX DESIGNER APPLICATION · EDITORIAL PORTFOLIO CASE STUDY · ${esc(generatedDate)}</div>
+    <h1>${esc(String(ov.headline ?? 'MadeVisa — International Job Discovery & Visa Platform'))}</h1>
+    <p class="pdf-cover-lead">${esc(String(ov.summary ?? ''))}</p>
+    <div class="pdf-hero-stats">
+      <div class="pdf-stat"><b>${t.liveJobs.toLocaleString('en-US')}</b><span>Live D1 indexed jobs</span></div>
+      <div class="pdf-stat"><b>${t.visaJobs.toLocaleString('en-US')}</b><span>Explicit visa sponsorship</span></div>
+      <div class="pdf-stat"><b>${t.companies.toLocaleString('en-US')}</b><span>Employer ATS feeds</span></div>
+      <div class="pdf-stat"><b>${t.visaGuideCount}</b><span>Country visa guides</span></div>
+    </div>
+  </section>
+
+  <section class="pdf-band theme-ink">
+    <div class="pdf-spread-top"><span>SYSTEM ARCHITECTURE</span><span>VERIFIED PIPELINE</span></div>
+    <h2>From Employer Career Pages to Candidate Apply</h2>
+    <div class="pdf-arch">
+      ${pipeline.map((n: any) => `<div class="pdf-arch-node"><span>${esc(n.step)}</span><strong>${esc(n.title)}</strong></div>`).join('')}
+    </div>
+  </section>
+
+  <section class="pdf-band theme-paper">
+    <div class="pdf-spread-top"><span>BRAND GUIDELINES</span><span>DESIGN SYSTEM</span></div>
+    <h2>MadeVisa Color Architecture</h2>
+    <div class="pdf-swatches">
+      ${palette.map((c: any) => `<div class="pdf-swatch"><i style="background:${esc(c.lightValue)}"></i><div><strong>${esc(c.name)}</strong><code>${esc(c.lightValue)}</code></div></div>`).join('')}
     </div>
   </section>
 
   ${slidesHtml}
 
-  <section class="appendix">
-    <h2>Verified Supply Data &amp; Manual Metrics</h2>
-    <p class="muted">Live supply source: ${esc(state.liveMetrics.dataSource)} · Window: ${esc(state.liveMetrics.dateRange.windowLabel)}. Untracked behavioral metrics (CTR, registrations, query logs) are intentionally omitted rather than estimated.</p>
+  <section class="pdf-band theme-paper">
+    <div class="pdf-spread-top"><span>EVIDENCE &amp; METRICS</span><span>SOURCE-ATTRIBUTED</span></div>
+    <h2>Verified Live Supply &amp; Logged Milestones</h2>
+    <p class="pdf-muted">Live supply source: ${esc(state.liveMetrics.dataSource)} · Window: ${esc(state.liveMetrics.dateRange.windowLabel)}. Untracked behavioral analytics are omitted rather than estimated.</p>
     ${manualMetricsHtml}
+    ${verifiedEvidence ? `<div class="pdf-ev-grid">${verifiedEvidence}</div>` : ''}
   </section>
-
-  ${verifiedEvidence ? `<section class="appendix"><h2>Attached Visual Evidence Appendix</h2><div class="ev-grid">${verifiedEvidence}</div></section>` : ''}
 </main>
 </body>
 </html>`;
