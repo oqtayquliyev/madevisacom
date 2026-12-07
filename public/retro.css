@@ -344,7 +344,7 @@ html[data-theme='dark'] .site-head.is-scrolled {
   gap: 10px;
   height: 46px;
   padding: 0 18px;
-  border-radius: 4px;
+  border-radius: 12px;
   font-size: 16.5px;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -354,13 +354,17 @@ html[data-theme='dark'] .site-head.is-scrolled {
   flex-shrink: 0;
   border: 1.5px solid transparent;
   box-sizing: border-box;
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   transition:
-    color 160ms var(--ease),
-    background-color 160ms var(--ease),
-    border-color 160ms var(--ease);
+    color 180ms var(--ease),
+    background 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    transform 180ms var(--ease);
 }
 .nav-link:not(.on) .ico-glass {
-  opacity: 0.56;
+  opacity: 0.6;
   transition: opacity 160ms var(--ease), transform 180ms var(--ease);
 }
 .nav-link:not(.on) .ico-glass path,
@@ -373,15 +377,24 @@ html[data-theme='dark'] .site-head.is-scrolled {
 }
 .nav-link:hover {
   color: var(--ink);
-  background: rgba(15, 23, 42, 0.06);
-  border-color: rgba(15, 23, 42, 0.12);
+  background-image:
+    linear-gradient(135deg, rgba(255, 237, 224, 0.72) 0%, rgba(240, 234, 255, 0.78) 48%, rgba(224, 244, 255, 0.80) 100%),
+    linear-gradient(135deg, rgba(251, 146, 60, 0.42) 0%, rgba(168, 85, 247, 0.44) 50%, rgba(56, 189, 248, 0.48) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 8px 20px -12px rgba(79, 70, 229, 0.24);
 }
 html[data-theme='dark'] .nav-link:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  background-image:
+    linear-gradient(135deg, rgba(99, 102, 241, 0.22) 0%, rgba(168, 85, 247, 0.20) 50%, rgba(56, 189, 248, 0.22) 100%),
+    linear-gradient(135deg, rgba(129, 140, 248, 0.42) 0%, rgba(192, 132, 252, 0.36) 50%, rgba(56, 189, 248, 0.42) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 22px -12px rgba(37, 99, 235, 0.45);
 }
 .nav-link:hover .ico-glass {
-  opacity: 0.96;
+  opacity: 0.98;
   transform: scale(1.06);
 }
 .nav-link:not(.on):hover .ico-glass path,
@@ -393,27 +406,36 @@ html[data-theme='dark'] .nav-link:hover {
 .nav-link.on {
   color: var(--ink);
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.76);
-  border-color: rgba(15, 23, 42, 0.12);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 4px 12px -8px rgba(15, 23, 42, 0.18);
+  background-image:
+    linear-gradient(132deg, rgba(255, 229, 212, 0.86) 0%, rgba(235, 226, 255, 0.88) 46%, rgba(212, 240, 255, 0.90) 82%, rgba(216, 251, 238, 0.86) 100%),
+    linear-gradient(132deg, rgba(251, 146, 60, 0.62) 0%, rgba(139, 92, 246, 0.64) 48%, rgba(37, 99, 235, 0.62) 100%);
+  backdrop-filter: blur(16px) saturate(185%);
+  -webkit-backdrop-filter: blur(16px) saturate(185%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 24px -14px rgba(59, 91, 219, 0.32);
 }
 .nav-link.on:hover {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(15, 23, 42, 0.18);
+  background-image:
+    linear-gradient(132deg, rgba(255, 222, 200, 0.94) 0%, rgba(229, 218, 255, 0.94) 46%, rgba(202, 235, 255, 0.95) 82%, rgba(206, 249, 234, 0.94) 100%),
+    linear-gradient(132deg, rgba(249, 115, 22, 0.72) 0%, rgba(124, 58, 237, 0.72) 48%, rgba(25, 81, 252, 0.74) 100%);
 }
 .nav-link.on .ico-glass {
   opacity: 1;
 }
 html[data-theme='dark'] .nav-link.on {
-  background: rgba(255, 255, 255, 0.13);
-  border-color: rgba(255, 255, 255, 0.20);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px -8px rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  background-image:
+    linear-gradient(132deg, rgba(59, 130, 246, 0.30) 0%, rgba(139, 92, 246, 0.28) 52%, rgba(14, 165, 233, 0.28) 100%),
+    linear-gradient(132deg, rgba(96, 165, 250, 0.62) 0%, rgba(192, 132, 252, 0.56) 50%, rgba(45, 212, 191, 0.56) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 10px 26px -12px rgba(37, 99, 235, 0.58);
 }
 html[data-theme='dark'] .nav-link.on:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.28);
+  background-image:
+    linear-gradient(132deg, rgba(59, 130, 246, 0.38) 0%, rgba(139, 92, 246, 0.36) 52%, rgba(14, 165, 233, 0.36) 100%),
+    linear-gradient(132deg, rgba(147, 197, 253, 0.76) 0%, rgba(216, 180, 254, 0.68) 50%, rgba(94, 234, 212, 0.68) 100%);
 }
 
 /* Zone 3: Theme Toggle + Mobile Hamburger Button */
@@ -548,22 +570,35 @@ html[data-theme='dark'] .theme-btn .ico-sun { display: block; color: #fbbf24; }
 }
 .mobile-drawer.in .drawer-link { opacity: 1; transform: translateX(0); }
 .drawer-link:hover {
-  background: var(--surface-hover);
-  border-color: var(--accent-border);
+  background-image:
+    linear-gradient(135deg, rgba(255, 237, 224, 0.72), rgba(235, 228, 255, 0.76), rgba(224, 244, 255, 0.78)),
+    linear-gradient(135deg, rgba(251, 146, 60, 0.42), rgba(139, 92, 246, 0.46), rgba(56, 189, 248, 0.46));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   transform: translateX(4px);
+}
+html[data-theme='dark'] .drawer-link:hover {
+  background-image:
+    linear-gradient(135deg, rgba(99, 102, 241, 0.22), rgba(168, 85, 247, 0.20), rgba(56, 189, 248, 0.22)),
+    linear-gradient(135deg, rgba(129, 140, 248, 0.44), rgba(192, 132, 252, 0.36), rgba(56, 189, 248, 0.44));
 }
 .drawer-link:hover .ico-glass { transform: scale(1.16) rotate(-7deg); }
 .drawer-link.on {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(232, 241, 255, 0.58));
-  border-color: rgba(15, 23, 42, 0.11);
+  border-radius: 12px;
+  background-image:
+    linear-gradient(132deg, rgba(255, 229, 212, 0.88), rgba(235, 226, 255, 0.90), rgba(212, 240, 255, 0.92)),
+    linear-gradient(132deg, rgba(251, 146, 60, 0.58), rgba(139, 92, 246, 0.62), rgba(37, 99, 235, 0.60));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
   backdrop-filter: blur(18px) saturate(180%);
   -webkit-backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 16px -8px rgba(15, 23, 42, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 20px -10px rgba(59, 91, 219, 0.26);
 }
 html[data-theme='dark'] .drawer-link.on {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(147, 197, 253, 0.08));
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 18px -8px rgba(0, 0, 0, 0.5);
+  background-image:
+    linear-gradient(132deg, rgba(59, 130, 246, 0.30), rgba(139, 92, 246, 0.28), rgba(14, 165, 233, 0.28)),
+    linear-gradient(132deg, rgba(96, 165, 250, 0.58), rgba(192, 132, 252, 0.52), rgba(45, 212, 191, 0.52));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px -10px rgba(0, 0, 0, 0.55);
 }
 .drawer-link:not(.on) .ico-glass {
   opacity: 0.56;
@@ -7208,6 +7243,1639 @@ html[data-theme='dark'] .wv-toggle.active {
   .wv-tl-axis { display: none; }
   .wv-tl-link { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
   .wv-tl-track { display: none; }
+}
+
+/* ==========================================================================
+   JOB MARKET REDESIGN — MASTER BOX STYLE + FROSTED GLASS INFOGRAPHICS
+   + PROMOTED JOB BANNERS (3 SIZES × 4 SATURATED GRADIENTS) + DARK MODE
+   ========================================================================== */
+
+.mkt-page {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* Header & Master-Style Buttons */
+.mkt-page .mkt-h1 {
+  font-family: var(--font-job-title);
+  font-size: clamp(30px, 3.6vw, 46px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.mkt-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 6px;
+  border: 1.8px solid var(--ink);
+  background: transparent;
+  color: var(--ink) !important;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease), transform 160ms var(--ease);
+}
+.mkt-btn-outline:hover {
+  background: var(--ink);
+  color: var(--bg-base) !important;
+  transform: translateY(-1px);
+}
+html[data-theme='dark'] .mkt-btn-outline {
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff !important;
+}
+html[data-theme='dark'] .mkt-btn-outline:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #060912 !important;
+}
+
+/* Row 1: Master Box Style Top Bento (24px radius, pastel mesh, curved top-right notch) */
+.mkt-top-bento {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.15fr);
+  gap: 22px;
+  align-items: stretch;
+}
+.mkt-master-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 30px 32px 28px;
+  border-radius: 24px 0 24px 24px;
+  background: var(--surface);
+  overflow: visible;
+  min-width: 0;
+  transition: transform 180ms var(--ease);
+}
+.mkt-master-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 24px 0 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.96;
+}
+.mkt-master-card.tone-2::before {
+  background:
+    radial-gradient(ellipse 68% 82% at 64% 34%, rgba(56, 189, 248, 0.22) 0%, rgba(96, 165, 250, 0.10) 44%, transparent 74%),
+    radial-gradient(ellipse 54% 70% at 24% 78%, rgba(129, 140, 248, 0.20) 0%, rgba(192, 132, 252, 0.08) 46%, transparent 74%),
+    radial-gradient(circle at 86% 78%, rgba(45, 212, 191, 0.16) 0%, transparent 60%);
+}
+.mkt-master-card.tone-5::before {
+  background:
+    radial-gradient(ellipse 66% 80% at 62% 38%, rgba(99, 102, 241, 0.20) 0%, rgba(59, 130, 246, 0.10) 44%, transparent 74%),
+    radial-gradient(ellipse 56% 70% at 24% 26%, rgba(45, 212, 191, 0.18) 0%, rgba(56, 189, 248, 0.08) 46%, transparent 72%),
+    radial-gradient(circle at 80% 80%, rgba(244, 114, 182, 0.16) 0%, transparent 62%);
+}
+html[data-theme='dark'] .mkt-master-card {
+  background: #0e111b;
+}
+html[data-theme='dark'] .mkt-master-card.tone-2::before {
+  background:
+    radial-gradient(ellipse 68% 82% at 64% 34%, rgba(56, 189, 248, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 54% 70% at 24% 78%, rgba(129, 140, 248, 0.20) 0%, transparent 72%);
+}
+html[data-theme='dark'] .mkt-master-card.tone-5::before {
+  background:
+    radial-gradient(ellipse 66% 80% at 62% 38%, rgba(99, 102, 241, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 56% 70% at 24% 26%, rgba(45, 212, 191, 0.18) 0%, transparent 70%);
+}
+.mkt-master-card > *:not(.jc-notch) {
+  position: relative;
+  z-index: 2;
+}
+.mkt-kicker {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.01em;
+}
+.mkt-card-h {
+  margin: 4px 0 0;
+  font-family: var(--font-job-title);
+  font-size: clamp(20px, 1.8vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.mkt-pulse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-right: 78px;
+}
+.mkt-pulse-copy {
+  min-width: 0;
+}
+.mkt-page .mkt-pulse-big {
+  font-family: var(--font-job-title);
+  font-size: clamp(42px, 4.1vw, 56px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-page .mkt-pulse-sub {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  line-height: 1.48;
+  color: var(--ink-2);
+}
+.mkt-ring-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.mkt-glow-ring {
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(59, 130, 246, 0.24));
+}
+.mgr-track {
+  stroke: rgba(15, 23, 42, 0.09);
+}
+html[data-theme='dark'] .mgr-track {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+.mgr-txt {
+  font-family: var(--font-job-title);
+  font-size: 18px;
+  font-weight: 700;
+  fill: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Connected "Liquid" Merging Circles (Finance reference visual language) */
+.mkt-liquid-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+}
+.mkt-liquid-bridges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+html[data-theme='dark'] .mkt-liquid-bridges {
+  opacity: 0.45;
+}
+.mkt-liq-orb {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 156px;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 14px;
+  text-align: center;
+  text-decoration: none !important;
+  transition: transform 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.mkt-liq-orb:hover {
+  transform: translateY(-3px) scale(1.03);
+}
+.mkt-liq-side {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.88) 0%, rgba(236, 242, 255, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 14px 32px -16px rgba(59, 91, 219, 0.24);
+  color: var(--ink);
+}
+html[data-theme='dark'] .mkt-liq-side {
+  background: linear-gradient(155deg, rgba(28, 36, 58, 0.84) 0%, rgba(18, 24, 42, 0.74) 100%);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 34px -16px rgba(0, 0, 0, 0.75);
+  color: #f8fafc;
+}
+.mkt-liq-center {
+  background: radial-gradient(circle at 30% 24%, #818cf8 0%, #4f6bff 48%, #2563eb 100%);
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  box-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.36),
+    0 18px 36px -12px rgba(79, 70, 229, 0.52);
+  color: #ffffff;
+}
+.mkt-liq-pct {
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-liq-center .mkt-liq-pct {
+  color: rgba(255, 255, 255, 0.9);
+  opacity: 1;
+}
+.mkt-liq-num {
+  font-family: var(--font-job-title);
+  font-size: clamp(20px, 1.9vw, 25px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-liq-lbl {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.2;
+}
+.mkt-liq-center .mkt-liq-lbl {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Eclipse-inspired Glowing Work Mode Equalizer Strip */
+.mkt-mode-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+html[data-theme='dark'] .mkt-mode-strip {
+  border-top-color: rgba(255, 255, 255, 0.10);
+}
+.mkt-mode-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.mkt-mode-k {
+  font-weight: 700;
+  color: var(--ink);
+}
+.mkt-mode-vals {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-mode-vals span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.mm-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.mm-dot-rem { background: linear-gradient(135deg, #34d399, #06b6d4); }
+.mm-dot-hyb { background: linear-gradient(135deg, #6366f1, #3b82f6); }
+.mm-dot-ons { background: #94a3b8; }
+.mkt-eq-track {
+  display: flex;
+  gap: 5px;
+  height: 12px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+}
+html[data-theme='dark'] .mkt-eq-track {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.mkt-eq-seg {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.mkt-eq-rem {
+  background: linear-gradient(90deg, #10b981, #06b6d4);
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.42);
+}
+.mkt-eq-hyb {
+  background: linear-gradient(90deg, #6366f1, #3b82f6);
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.36);
+}
+.mkt-eq-ons {
+  background: linear-gradient(90deg, #94a3b8, #cbd5e1);
+}
+html[data-theme='dark'] .mkt-eq-ons {
+  background: linear-gradient(90deg, #475569, #64748b);
+}
+
+/* Open Roles vs Visa Sponsorship — Frosted Translucent Vertical Pill-Bars + Dark Hover Tooltips */
+.mkt-bars-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 78px;
+}
+.mkt-bar-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.mkt-bar-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.mbl-sw {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  display: inline-block;
+}
+.mbl-sw-total {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(59, 130, 246, 0.32);
+}
+html[data-theme='dark'] .mbl-sw-total {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(148, 163, 184, 0.34);
+}
+.mbl-sw-visa {
+  background: linear-gradient(180deg, #38bdf8 0%, #2563eb 100%);
+}
+.mkt-pill-bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 26px;
+}
+.mkt-pb-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none !important;
+  color: var(--ink);
+  transition: transform 180ms var(--ease);
+}
+.mkt-pb-col:hover,
+.mkt-pb-col:focus-visible {
+  transform: translateY(-3px);
+}
+.mkt-pb-tooltip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  background: #0b0e17;
+  color: #ffffff;
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 12;
+  box-shadow: 0 12px 26px -8px rgba(7, 10, 24, 0.52);
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+.mkt-pb-tooltip strong {
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.mkt-pb-tooltip span {
+  color: rgba(226, 232, 240, 0.9);
+  font-variant-numeric: tabular-nums;
+}
+.mkt-pb-col:hover .mkt-pb-tooltip,
+.mkt-pb-col:focus-visible .mkt-pb-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.mkt-pb-stage {
+  width: 100%;
+  height: 214px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.mkt-pb-capsule {
+  position: relative;
+  width: 100%;
+  max-width: 54px;
+  height: var(--tot, 40%);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(226, 236, 255, 0.56) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 12px 24px -14px rgba(59, 91, 219, 0.24);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  transition: box-shadow 180ms var(--ease), border-color 180ms var(--ease);
+}
+html[data-theme='dark'] .mkt-pb-capsule {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(148, 163, 184, 0.06) 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 12px 24px -12px rgba(0, 0, 0, 0.72);
+}
+.mkt-pb-col.is-featured .mkt-pb-capsule,
+.mkt-pb-col:hover .mkt-pb-capsule {
+  background: linear-gradient(180deg, rgba(165, 180, 252, 0.42) 0%, rgba(191, 219, 254, 0.30) 100%);
+  border-color: rgba(99, 102, 241, 0.45);
+  box-shadow: 0 16px 32px -12px rgba(59, 130, 246, 0.36);
+}
+.mkt-pb-visa-layer {
+  width: 100%;
+  height: var(--visa, 0%);
+  border-radius: 14px 14px 16px 16px;
+  background: linear-gradient(180deg, #38bdf8 0%, #3b82f6 52%, #4f46e5 100%);
+  box-shadow: 0 -4px 18px rgba(56, 189, 248, 0.48);
+  display: block;
+}
+.mkt-pb-dot {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: #0b0e17;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  transition: opacity 160ms var(--ease);
+}
+html[data-theme='dark'] .mkt-pb-dot {
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+}
+.mkt-pb-col.is-featured .mkt-pb-dot,
+.mkt-pb-col:hover .mkt-pb-dot {
+  opacity: 1;
+}
+.mkt-pb-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.mkt-pb-code {
+  font-family: var(--font-job-title);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+}
+.mkt-pb-num {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.mkt-empty-card {
+  margin: auto 0;
+  padding: 28px 20px;
+  text-align: center;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.56);
+  border: 1px dashed rgba(99, 102, 241, 0.28);
+  color: var(--ink-muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+html[data-theme='dark'] .mkt-empty-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+   FROSTED GLASS ATMOSPHERIC STAGE (pale blue-lavender gradient backdrop)
+   ========================================================================== */
+.mkt-glass-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 28px;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse 64% 56% at 14% 12%, rgba(165, 180, 252, 0.34) 0%, transparent 66%),
+    radial-gradient(ellipse 58% 54% at 88% 18%, rgba(186, 230, 253, 0.42) 0%, transparent 66%),
+    radial-gradient(ellipse 62% 56% at 52% 92%, rgba(221, 214, 254, 0.34) 0%, transparent 68%),
+    linear-gradient(135deg, #eaefff 0%, #f1ecff 48%, #e9f5ff 100%);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+html[data-theme='dark'] .mkt-glass-stage {
+  background:
+    radial-gradient(ellipse 64% 56% at 14% 12%, rgba(79, 70, 229, 0.24) 0%, transparent 66%),
+    radial-gradient(ellipse 58% 54% at 88% 18%, rgba(14, 165, 233, 0.18) 0%, transparent 66%),
+    radial-gradient(ellipse 62% 56% at 52% 92%, rgba(124, 58, 237, 0.18) 0%, transparent 68%),
+    linear-gradient(135deg, #090d1a 0%, #0d1022 50%, #091221 100%);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Shared Frosted Glass Panel */
+.mkt-glass-panel {
+  border-radius: 24px;
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.66);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 22px 48px -26px rgba(49, 76, 184, 0.22);
+}
+html[data-theme='dark'] .mkt-glass-panel {
+  background: rgba(15, 20, 34, 0.72);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 24px 52px -24px rgba(0, 0, 0, 0.78);
+}
+.mkt-glass-panel .mkt-panel-title {
+  font-family: var(--font-job-title);
+  font-size: clamp(20px, 1.9vw, 24px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Thin Gradient Border Search Input + Frosted Segmented Controls */
+.mkt-grad-search {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 224px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.88)),
+    linear-gradient(135deg, rgba(99, 102, 241, 0.45), rgba(56, 189, 248, 0.45), rgba(244, 114, 182, 0.42));
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+html[data-theme='dark'] .mkt-grad-search {
+  background-image:
+    linear-gradient(rgba(12, 16, 28, 0.92), rgba(12, 16, 28, 0.92)),
+    linear-gradient(135deg, rgba(129, 140, 248, 0.50), rgba(56, 189, 248, 0.46), rgba(244, 114, 182, 0.42));
+}
+.mkt-grad-search svg {
+  position: absolute;
+  left: 13px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+.mkt-grad-search input[type='search'] {
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px 0 38px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-family: var(--font-sans);
+  box-shadow: none;
+}
+.mkt-grad-search input[type='search']:focus {
+  outline: none;
+}
+.mkt-grad-search:focus-within {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+}
+.mkt-frosted-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  gap: 3px;
+}
+html[data-theme='dark'] .mkt-frosted-seg {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.mkt-fseg-btn {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.mkt-fseg-btn:hover {
+  color: var(--ink);
+  background: rgba(99, 102, 241, 0.10);
+}
+.mkt-fseg-btn.active {
+  background: #0b0e17;
+  color: #ffffff;
+  box-shadow: 0 6px 14px -6px rgba(11, 14, 23, 0.45);
+}
+html[data-theme='dark'] .mkt-fseg-btn.active {
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #ffffff;
+}
+
+/* 3A. Daily Hiring Velocity — Smooth White Curve on Vibrant Blue Gradient Card */
+.mkt-trend-card {
+  position: relative;
+  border-radius: 24px;
+  padding: 28px 30px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: #ffffff;
+  background:
+    radial-gradient(ellipse 68% 72% at 12% 8%, rgba(129, 140, 248, 0.56) 0%, transparent 62%),
+    radial-gradient(ellipse 62% 70% at 92% 88%, rgba(56, 189, 248, 0.58) 0%, transparent 64%),
+    linear-gradient(132deg, #3b5bdb 0%, #2563eb 48%, #38bdf8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 24px 52px -20px rgba(37, 99, 235, 0.44);
+  overflow: hidden;
+}
+html[data-theme='dark'] .mkt-trend-card {
+  background:
+    radial-gradient(ellipse 68% 72% at 12% 8%, rgba(99, 102, 241, 0.48) 0%, transparent 64%),
+    radial-gradient(ellipse 62% 70% at 92% 88%, rgba(14, 165, 233, 0.42) 0%, transparent 64%),
+    linear-gradient(132deg, #172554 0%, #1d4ed8 52%, #0284c7 100%);
+  border-color: rgba(147, 197, 253, 0.30);
+}
+.mkt-trend-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px 24px;
+  flex-wrap: wrap;
+}
+.mkt-trend-kicker {
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.84);
+}
+.mkt-trend-h {
+  margin: 4px 0 0;
+  font-family: var(--font-job-title);
+  font-size: clamp(21px, 2vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+.mkt-trend-hero-stat {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+.mkt-trend-big {
+  font-family: var(--font-job-title);
+  font-size: clamp(32px, 3vw, 44px);
+  font-weight: 700;
+  line-height: 1;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-trend-unit {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.9);
+}
+.mkt-trend-unit b {
+  color: #ffffff;
+}
+.mkt-trend-delta {
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-trend-delta.is-neg {
+  background: rgba(15, 23, 42, 0.34);
+}
+.mkt-trend-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.mkt-trend-avg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.mkt-trend-avg span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+}
+.mkt-trend-avg strong {
+  font-family: var(--font-job-title);
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-glass-seg {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  gap: 3px;
+}
+.mkt-glass-seg-btn {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+.mkt-glass-seg-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+.mkt-glass-seg-btn.active {
+  background: #ffffff;
+  color: #1d4ed8;
+}
+.mkt-curve-shell {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 14px;
+  padding: 18px 18px 12px 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(12px);
+}
+.mkt-curve-y {
+  height: 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.84);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.mkt-curve-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mkt-curve-plot {
+  position: relative;
+  height: 210px;
+}
+.mkt-curve-grid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.mkt-curve-grid i {
+  display: block;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.mkt-curve-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.22));
+}
+.mkt-curve-hits {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+}
+.mkt-curve-hit {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+}
+.mkt-hit-stem {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: transparent;
+  transition: background-color 140ms var(--ease);
+}
+.mkt-curve-hit:hover .mkt-hit-stem,
+.mkt-curve-hit.is-active .mkt-hit-stem {
+  background: rgba(255, 255, 255, 0.44);
+}
+.mkt-hit-node {
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2.5px solid #2563eb;
+  transform: translate(-50%, 50%);
+  transition: transform 150ms var(--ease), box-shadow 150ms var(--ease);
+}
+.mkt-curve-hit:hover .mkt-hit-node,
+.mkt-curve-hit.is-active .mkt-hit-node {
+  transform: translate(-50%, 50%) scale(1.45);
+  background: #ffffff;
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.36);
+}
+.mkt-hit-tip {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #0b0e17;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+}
+.mkt-curve-hit:hover .mkt-hit-tip,
+.mkt-curve-hit.is-active .mkt-hit-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.mkt-curve-x {
+  display: flex;
+  margin-top: 12px;
+}
+.mkt-cx-lbl {
+  flex: 1;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+  font-variant-numeric: tabular-nums;
+}
+.mkt-cx-lbl.is-active {
+  color: #ffffff;
+  font-weight: 800;
+}
+.mkt-trend-empty {
+  margin: 0;
+  padding: 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 15px;
+}
+
+/* 3B. Country Hiring & Sponsorship Index — Frosted Glass Rows & Translucent Pill Bars */
+.mkt-matrix-panel .mkt-table-head {
+  grid-template-columns: 36px minmax(190px, 1.15fr) minmax(180px, 1.5fr) 100px 100px 88px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+html[data-theme='dark'] .mkt-matrix-panel .mkt-table-head {
+  border-bottom-color: rgba(255, 255, 255, 0.10);
+}
+.mkt-matrix-panel .mkt-matrix-list {
+  gap: 8px;
+}
+.mkt-matrix-panel .mkt-m-link {
+  position: relative;
+  grid-template-columns: 36px minmax(190px, 1.15fr) minmax(180px, 1.5fr) 100px 100px 88px;
+  padding: 13px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: transform 160ms var(--ease), background-color 160ms var(--ease), box-shadow 160ms var(--ease), border-color 160ms var(--ease);
+}
+.mkt-matrix-panel .mkt-m-link:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(99, 102, 241, 0.42);
+  box-shadow: 0 12px 26px -16px rgba(59, 91, 219, 0.28);
+  transform: translateY(-1px);
+}
+html[data-theme='dark'] .mkt-matrix-panel .mkt-m-link {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
+}
+html[data-theme='dark'] .mkt-matrix-panel .mkt-m-link:hover {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(96, 165, 250, 0.42);
+}
+.mkt-m-cname {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mkt-m-guide-txt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.mkt-m-bar-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.mkt-pill-track {
+  display: block;
+  width: 100%;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  padding: 2px;
+  overflow: hidden;
+}
+html[data-theme='dark'] .mkt-pill-track {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.10);
+}
+.mkt-pill-total {
+  display: flex;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(129, 140, 248, 0.34), rgba(56, 189, 248, 0.44));
+  overflow: hidden;
+}
+html[data-theme='dark'] .mkt-pill-total {
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.36), rgba(56, 189, 248, 0.36));
+}
+.mkt-pill-visa {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb 0%, #06b6d4 58%, #10b981 100%);
+  box-shadow: 0 0 12px rgba(6, 182, 212, 0.45);
+}
+.mkt-row-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #0b0e17;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+  box-shadow: 0 10px 22px -8px rgba(7, 10, 24, 0.55);
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease);
+}
+.mkt-m-link:hover .mkt-row-tip,
+.mkt-m-link:focus-visible .mkt-row-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.mkt-mob-k {
+  display: none;
+}
+
+/* 3C. Top Employers — Frosted Glass Rows with Monogram Logos & Glowing Gradient Pills */
+.mkt-co-panel .mkt-co-list {
+  gap: 8px;
+}
+.mkt-co-panel .mkt-co-link {
+  grid-template-columns: 28px 36px minmax(110px, 1.1fr) minmax(76px, 0.85fr) auto;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  transition: transform 160ms var(--ease), background-color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.mkt-co-panel .mkt-co-link:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(99, 102, 241, 0.42);
+  transform: translateY(-1px);
+}
+html[data-theme='dark'] .mkt-co-panel .mkt-co-link {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.09);
+}
+html[data-theme='dark'] .mkt-co-panel .mkt-co-link:hover {
+  background: rgba(59, 130, 246, 0.14);
+  border-color: rgba(96, 165, 250, 0.42);
+}
+.mkt-co-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-job-title);
+  font-size: 13px;
+  font-weight: 700;
+  color: #0b0e17;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  flex: none;
+}
+.mkt-av-0 { background: linear-gradient(135deg, #fde68a, #fdba74); }
+.mkt-av-1 { background: linear-gradient(135deg, #ddd6fe, #f5d0fe); }
+.mkt-av-2 { background: linear-gradient(135deg, #bae6fd, #c7d2fe); }
+.mkt-av-3 { background: linear-gradient(135deg, #a7f3d0, #99f6e4); }
+.mkt-av-4 { background: linear-gradient(135deg, #fecdd3, #fde68a); }
+.mkt-av-5 { background: linear-gradient(135deg, #bfdbfe, #a5f3fc); }
+.mkt-co-pill-track {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(99, 102, 241, 0.09);
+  overflow: hidden;
+}
+html[data-theme='dark'] .mkt-co-pill-track {
+  background: rgba(255, 255, 255, 0.08);
+}
+.mkt-co-pill-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.mkt-co-pill-visa {
+  background: linear-gradient(90deg, #10b981 0%, #06b6d4 100%);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.40);
+}
+.mkt-co-pill-open {
+  background: linear-gradient(90deg, #6366f1 0%, #3b82f6 60%, #38bdf8 100%);
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.36);
+}
+.mkt-co-stat {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mkt-co-stat strong {
+  font-family: var(--font-job-title);
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.mkt-co-stat small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   PROMOTED JOB BANNERS (3 SIZES × 4 RICH SATURATED GRADIENTS + GRAIN + ORBS)
+   ========================================================================== */
+.mkt-promo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mkt-promo-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.mkt-promo-head .mkt-panel-title {
+  font-family: var(--font-job-title);
+  font-size: clamp(21px, 2vw, 26px);
+  font-weight: 700;
+  margin-top: 4px;
+}
+.promo-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.promo-half-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.promo-banner {
+  position: relative;
+  border-radius: 24px 0 24px 24px;
+  overflow: hidden;
+  color: #ffffff;
+  isolation: isolate;
+  transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+.promo-banner:hover {
+  transform: translateY(-3px);
+}
+.promo-banner.promo-strip {
+  border-radius: 20px;
+}
+/* 4 Saturated Gradient Palettes */
+.promo-grad-violet {
+  background: linear-gradient(128deg, #4c1d95 0%, #3b28e6 42%, #1d4ed8 72%, #0891b2 100%);
+  box-shadow: 0 22px 46px -22px rgba(59, 40, 230, 0.56);
+}
+.promo-grad-magenta {
+  background: linear-gradient(128deg, #9d174d 0%, #db2777 40%, #f43f5e 72%, #ea580c 100%);
+  box-shadow: 0 22px 46px -22px rgba(219, 39, 119, 0.52);
+}
+.promo-grad-indigo {
+  background: linear-gradient(128deg, #1e1b4b 0%, #4338ca 42%, #7e22ce 74%, #db2777 100%);
+  box-shadow: 0 20px 42px -20px rgba(109, 40, 217, 0.52);
+}
+.promo-grad-emerald {
+  background: linear-gradient(128deg, #065f46 0%, #059669 38%, #0d9488 70%, #1d4ed8 100%);
+  box-shadow: 0 22px 46px -22px rgba(13, 148, 136, 0.50);
+}
+/* Soft glowing blurred shapes */
+.promo-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(46px);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+}
+.promo-orb-a {
+  width: 280px;
+  height: 280px;
+  top: -90px;
+  left: -40px;
+  background: rgba(255, 255, 255, 0.34);
+}
+.promo-orb-b {
+  width: 260px;
+  height: 260px;
+  bottom: -100px;
+  right: 14%;
+  background: rgba(56, 189, 248, 0.42);
+}
+.promo-grad-magenta .promo-orb-b {
+  background: rgba(251, 191, 36, 0.45);
+}
+.promo-grad-emerald .promo-orb-b {
+  background: rgba(52, 211, 153, 0.44);
+}
+/* Subtle film grain overlay (inline SVG turbulence data URI, zero external request) */
+.promo-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.11;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.promo-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 32px;
+  background: linear-gradient(180deg, rgba(6, 9, 18, 0.10) 0%, rgba(6, 9, 18, 0.28) 100%);
+}
+.promo-hero .promo-body {
+  padding: 34px 36px 30px;
+  gap: 20px;
+}
+.promo-top-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 84px;
+}
+.promo-co-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  backdrop-filter: blur(12px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-job-title);
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  flex: none;
+}
+.promo-meta-head {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.promo-co-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.promo-tags-row,
+.promo-kicker-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.promo-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(6, 9, 18, 0.44);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.promo-visa-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #064e3b;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.promo-mode-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.promo-title {
+  margin: 0;
+  font-family: var(--font-job-title);
+  font-size: clamp(22px, 2.3vw, 31px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  padding-right: 60px;
+}
+.promo-half .promo-title {
+  font-size: clamp(19px, 1.75vw, 24px);
+  padding-right: 16px;
+}
+.promo-title a {
+  color: #ffffff !important;
+  text-decoration: none;
+}
+.promo-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.promo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.promo-loc,
+.promo-strip-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+}
+.promo-loc .cflag-remote,
+.promo-strip-loc .cflag-remote {
+  color: #ffffff;
+}
+.promo-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0b0e17 !important;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none !important;
+  white-space: nowrap;
+  flex: none;
+  box-shadow: 0 10px 24px -10px rgba(6, 9, 18, 0.48);
+  transition: transform 160ms var(--ease), background-color 160ms var(--ease);
+}
+.promo-cta:hover {
+  background: #f8fafc;
+  transform: translateY(-1px);
+}
+/* Slim Strip Banner */
+.promo-strip-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 24px;
+  background: rgba(6, 9, 18, 0.18);
+}
+.promo-strip-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.promo-strip .promo-title {
+  font-size: clamp(16.5px, 1.45vw, 19.5px);
+  padding-right: 0;
+}
+
+/* Mobile & Tablet Responsive Overrides (Zero sideways scrolling, stacked cards) */
+@media (max-width: 1120px) {
+  .mkt-top-bento,
+  .promo-half-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .mkt-master-card {
+    padding: 22px 20px 20px;
+    border-radius: 22px 0 22px 22px;
+  }
+  .mkt-pulse-head,
+  .mkt-bars-head {
+    padding-right: 68px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mkt-liquid-wrap {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mkt-liquid-bridges {
+    display: none;
+  }
+  .mkt-liq-orb {
+    max-width: none;
+    aspect-ratio: auto;
+    border-radius: 18px;
+    padding: 14px 8px;
+  }
+  /* Stacked Glass Country Cards for Open Roles vs Visa Sponsorship on Mobile */
+  .mkt-pill-bars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-top: 6px;
+  }
+  .mkt-pb-col {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.88);
+  }
+  html[data-theme='dark'] .mkt-pb-col {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  .mkt-pb-tooltip {
+    display: none;
+  }
+  .mkt-pb-foot {
+    order: 1;
+    flex-direction: row;
+    gap: 8px;
+    min-width: 104px;
+  }
+  .mkt-pb-stage {
+    order: 2;
+    height: 14px;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-start;
+    border-radius: 999px;
+    background: rgba(99, 102, 241, 0.08);
+    padding: 2px;
+  }
+  .mkt-pb-capsule {
+    width: var(--tot, 40%);
+    max-width: none;
+    height: 100%;
+    border-radius: 999px;
+    align-items: stretch;
+  }
+  .mkt-pb-visa-layer {
+    height: 100%;
+    width: var(--visa, 0%);
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563eb 0%, #06b6d4 58%, #10b981 100%);
+  }
+  .mkt-pb-dot {
+    display: none;
+  }
+
+  .mkt-glass-stage {
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .mkt-glass-panel,
+  .mkt-trend-card {
+    padding: 20px 18px;
+    border-radius: 20px;
+  }
+  .mkt-curve-shell {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 8px;
+    padding: 14px 12px 10px 8px;
+  }
+  .mkt-curve-y,
+  .mkt-curve-plot {
+    height: 170px;
+  }
+  .mkt-cx-lbl:nth-child(even) {
+    display: none;
+  }
+
+  /* Country Matrix: Stacked Mobile Cards keeping the Pill Bar visible! */
+  .mkt-matrix-panel .mkt-m-link {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "idx country num"
+      "bar bar bar"
+      "visa visa rate";
+    gap: 10px 10px;
+    padding: 14px;
+  }
+  .mkt-matrix-panel .mkt-m-idx { grid-area: idx; }
+  .mkt-matrix-panel .mkt-m-country { grid-area: country; }
+  .mkt-matrix-panel .mkt-m-num { grid-area: num; }
+  .mkt-matrix-panel .mkt-m-bar-cell {
+    grid-area: bar;
+    display: flex !important;
+  }
+  .mkt-matrix-panel .mkt-m-visa {
+    grid-area: visa;
+    text-align: left;
+    font-size: 13.5px;
+  }
+  .mkt-matrix-panel .mkt-m-rate {
+    grid-area: rate;
+    display: inline-block !important;
+    text-align: right;
+    font-size: 13.5px;
+  }
+  .mkt-mob-k {
+    display: inline;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-right: 5px;
+  }
+  .mkt-row-tip {
+    display: none;
+  }
+
+  /* Employer Rows: Stacked Mobile Friendly */
+  .mkt-co-panel .mkt-co-link {
+    grid-template-columns: 24px 32px minmax(0, 1fr) auto;
+  }
+  .mkt-co-panel .mkt-co-pill-track {
+    display: none;
+  }
+
+  /* Promoted Banners Mobile */
+  .promo-hero .promo-body,
+  .promo-body {
+    padding: 22px 20px;
+  }
+  .promo-top-row {
+    padding-right: 68px;
+  }
+  .promo-title {
+    padding-right: 0;
+  }
+  .promo-strip-inner {
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+  .promo-strip-loc {
+    width: 100%;
+  }
+  .promo-cta {
+    width: 100%;
+  }
 }
 
 /* Lightweight GPU-only scroll reveal for below-the-fold boxes */

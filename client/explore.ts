@@ -2,7 +2,7 @@
 // Loaded strictly on those pages so the homepage JS stays lean.
 
 // ---------------------------------------------------------------------------
-// 1. Job Market: Interactive Crisp Velocity Chart (HTML axes & round dots)
+// 1. Job Market: Interactive Frosted Velocity Curve (HTML axes & glowing nodes)
 // ---------------------------------------------------------------------------
 const velChart = document.querySelector<HTMLElement>('[data-vel-chart]');
 if (velChart) {
@@ -51,15 +51,15 @@ if (velChart) {
     const item = curSlice[idx];
     if (!item) return;
     const [date, val] = item;
-    hitsWrap?.querySelectorAll<HTMLButtonElement>('.viz-wave-hit').forEach((b, i) => b.classList.toggle('is-active', i === idx));
-    xAxisWrap?.querySelectorAll<HTMLElement>('.viz-x-lbl').forEach((l, i) => l.classList.toggle('is-active', i === idx));
+    hitsWrap?.querySelectorAll<HTMLButtonElement>('.mkt-curve-hit').forEach((b, i) => b.classList.toggle('is-active', i === idx));
+    xAxisWrap?.querySelectorAll<HTMLElement>('.mkt-cx-lbl').forEach((l, i) => l.classList.toggle('is-active', i === idx));
     if (roDate) roDate.textContent = date;
     if (roVal) roVal.textContent = val.toLocaleString('en-US');
     if (roAvg) roAvg.textContent = `${curAvg.toLocaleString('en-US')} / day`;
     if (roDelta) {
       if (curAvg > 0) {
         const pct = Math.round(((val - curAvg) / curAvg) * 100);
-        roDelta.textContent = `${pct >= 0 ? '+' : ''}${pct}%`;
+        roDelta.textContent = `${pct >= 0 ? '+' : ''}${pct}% vs avg`;
         roDelta.classList.toggle('is-neg', pct < 0);
       } else {
         roDelta.textContent = '—';
@@ -68,7 +68,7 @@ if (velChart) {
   };
 
   const bindHits = () => {
-    hitsWrap?.querySelectorAll<HTMLButtonElement>('.viz-wave-hit').forEach((btn, idx) => {
+    hitsWrap?.querySelectorAll<HTMLButtonElement>('.mkt-curve-hit').forEach((btn, idx) => {
       btn.addEventListener('mouseenter', () => selectIndex(idx));
       btn.addEventListener('focus', () => selectIndex(idx));
       btn.addEventListener('click', () => selectIndex(idx));
@@ -83,16 +83,16 @@ if (velChart) {
     const maxRaw = Math.max(1, ...vals);
     const yCeil = Math.max(10, Math.ceil(maxRaw / 100) * 100);
     const svgW = 1000;
-    const svgH = 200;
+    const svgH = 210;
     const nDays = Math.max(1, vals.length);
 
     const pts: [number, number][] = vals.map((n, i) => {
       const x = ((i + 0.5) / nDays) * svgW;
-      const y = svgH - (Math.min(n, yCeil) / yCeil) * svgH;
+      const y = svgH - (Math.min(n, yCeil) / yCeil) * (svgH - 22) - 10;
       return [x, y];
     });
 
-    const lp = smoothBezier(pts, 2, svgH - 2);
+    const lp = smoothBezier(pts, 10, svgH - 10);
     if (waveLine) waveLine.setAttribute('d', lp);
     if (waveArea && pts.length) {
       waveArea.setAttribute('d', `${lp} L${pts[pts.length - 1][0].toFixed(2)},${svgH} L${pts[0][0].toFixed(2)},${svgH} Z`);
@@ -105,15 +105,15 @@ if (velChart) {
     if (hitsWrap) {
       hitsWrap.innerHTML = curSlice
         .map(([d, n], i) => {
-          const pctY = Math.max(0, Math.min(100, (Math.min(n, yCeil) / yCeil) * 100));
-          return `<button type="button" class="viz-wave-hit${i === peakIdx ? ' is-active' : ''}" role="listitem" data-vel-idx="${i}" data-date="${d}" data-val="${n}" aria-label="${d}: ${n} roles"><span class="viz-hit-stem" aria-hidden="true"></span><span class="viz-hit-dot" style="bottom:${pctY.toFixed(2)}%" aria-hidden="true"></span></button>`;
+          const pctY = Math.max(4, Math.min(96, (((Math.min(n, yCeil) / yCeil) * (svgH - 22) + 10) / svgH) * 100));
+          return `<button type="button" class="mkt-curve-hit${i === peakIdx ? ' is-active' : ''}" role="listitem" data-vel-idx="${i}" data-date="${d}" data-val="${n}" aria-label="${d}: ${n.toLocaleString('en-US')} roles"><span class="mkt-hit-tip" aria-hidden="true">${n.toLocaleString('en-US')}</span><span class="mkt-hit-stem" aria-hidden="true"></span><span class="mkt-hit-node" style="bottom:${pctY.toFixed(2)}%" aria-hidden="true"></span></button>`;
         })
         .join('');
       bindHits();
     }
     if (xAxisWrap) {
       xAxisWrap.innerHTML = curSlice
-        .map(([d], i) => `<span class="viz-x-lbl${i === peakIdx ? ' is-active' : ''}" data-x-idx="${i}">${d.slice(5)}</span>`)
+        .map(([d], i) => `<span class="mkt-cx-lbl${i === peakIdx ? ' is-active' : ''}" data-x-idx="${i}">${d.slice(5)}</span>`)
         .join('');
     }
     selectIndex(peakIdx);
@@ -192,16 +192,21 @@ if (matrix) {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Job Market: Employer Panel Quick Search
+// 3. Job Market: Employer Panel Quick Search with Empty State
 // ---------------------------------------------------------------------------
 document.querySelectorAll<HTMLElement>('[data-co-panel]').forEach((panel) => {
   const input = panel.querySelector<HTMLInputElement>('[data-co-search]');
   const items = Array.from(panel.querySelectorAll<HTMLLIElement>('.mkt-co-row'));
+  const emptyEl = panel.querySelector<HTMLElement>('[data-co-empty]');
   input?.addEventListener('input', () => {
     const q = input.value.trim().toLowerCase();
+    let shown = 0;
     items.forEach((li) => {
-      li.hidden = Boolean(q) && !(li.dataset.name || '').includes(q);
+      const hide = Boolean(q) && !(li.dataset.name || '').includes(q);
+      li.hidden = hide;
+      if (!hide) shown++;
     });
+    if (emptyEl) emptyEl.hidden = shown > 0;
   });
 });
 

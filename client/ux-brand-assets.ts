@@ -12,41 +12,75 @@ export type BrandCountryFlag = {
   renderSvg: (style: FlagStyle) => string;
 };
 
-type FlagPalette = {
-  primary: string;
-  secondary: string;
-  accent: string;
-  light: string;
-  dark: string;
-};
+type HueKey = 'black' | 'red' | 'crimson' | 'navy' | 'blue' | 'yellow' | 'green' | 'orange' | 'white';
 
-const STYLE_PALETTES: Record<Exclude<FlagStyle, 'original'>, FlagPalette> = {
-  cobalt: {
-    primary: '#0B2CB1',
-    secondary: '#1951FC',
-    accent: '#5FA0FF',
-    light: '#EBF5FF',
-    dark: '#06154F',
-  },
-  obsidian: {
-    primary: '#060912',
-    secondary: '#334155',
-    accent: '#94A3B8',
-    light: '#F1F5F9',
-    dark: '#020409',
+const HUE_MAPS: Record<FlagStyle, Record<HueKey, string>> = {
+  original: {
+    black: '#111317',
+    red: '#DD0000',
+    crimson: '#C8102E',
+    navy: '#012169',
+    blue: '#0055A4',
+    yellow: '#FFCE00',
+    green: '#169B62',
+    orange: '#FF883E',
+    white: '#FFFFFF',
   },
   pastel: {
-    primary: '#7EA5F8',
-    secondary: '#F59EAE',
-    accent: '#F6D379',
-    light: '#FBFBFD',
-    dark: '#475569',
+    black: '#4A5162',
+    red: '#F27C88',
+    crimson: '#EA748A',
+    navy: '#6D85D6',
+    blue: '#7DA8F5',
+    yellow: '#F7DC79',
+    green: '#74CFA6',
+    orange: '#F8B07E',
+    white: '#FBFBFD',
+  },
+  cobalt: {
+    black: '#06154F',
+    red: '#1951FC',
+    crimson: '#1D4ED8',
+    navy: '#0B2CB1',
+    blue: '#3781FC',
+    yellow: '#93C5FD',
+    green: '#2563EB',
+    orange: '#60A5FA',
+    white: '#EFF6FF',
+  },
+  obsidian: {
+    black: '#060912',
+    red: '#334155',
+    crimson: '#1E293B',
+    navy: '#0F172A',
+    blue: '#475569',
+    yellow: '#CBD5E1',
+    green: '#64748B',
+    orange: '#94A3B8',
+    white: '#F8FAFC',
   },
 };
 
-function c(style: FlagStyle, orig: string, role: keyof FlagPalette): string {
-  if (style === 'original') return orig;
-  return STYLE_PALETTES[style][role];
+function h(style: FlagStyle, hue: HueKey): string {
+  return HUE_MAPS[style][hue];
+}
+
+function star(cx: number, cy: number, r: number, fill: string): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const a = (Math.PI / 5) * i - Math.PI / 2;
+    const rad = i % 2 === 0 ? r : r * 0.42;
+    pts.push(`${(cx + Math.cos(a) * rad).toFixed(2)},${(cy + Math.sin(a) * rad).toFixed(2)}`);
+  }
+  return `<polygon points="${pts.join(' ')}" fill="${fill}"/>`;
+}
+
+function unionJack(s: FlagStyle): string {
+  return `<rect width="64" height="44" fill="${h(s, 'navy')}"/>
+    <path d="M0 0L64 44M64 0L0 44" stroke="${h(s, 'white')}" stroke-width="8.8"/>
+    <path d="M0 0L64 44M64 0L0 44" stroke="${h(s, 'crimson')}" stroke-width="3.8"/>
+    <path d="M32 0V44M0 22H64" stroke="${h(s, 'white')}" stroke-width="13"/>
+    <path d="M32 0V44M0 22H64" stroke="${h(s, 'crimson')}" stroke-width="7.4"/>`;
 }
 
 export const BRAND_FLAGS: BrandCountryFlag[] = [
@@ -56,9 +90,9 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'EU Blue Card · Chancenkarte',
     region: 'Europe',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="14.7" fill="${c(s, '#111827', 'dark')}"/>
-      <rect y="14.7" width="64" height="14.7" fill="${c(s, '#DC2626', 'primary')}"/>
-      <rect y="29.3" width="64" height="14.7" fill="${c(s, '#FACC15', 'accent')}"/>
+      <rect width="64" height="14.7" fill="${h(s, 'black')}"/>
+      <rect y="14.7" width="64" height="14.7" fill="${h(s, 'red')}"/>
+      <rect y="29.3" width="64" height="14.7" fill="${h(s, 'yellow')}"/>
     </svg>`,
   },
   {
@@ -67,9 +101,9 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'IND Highly Skilled Migrant',
     region: 'Europe',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="14.7" fill="${c(s, '#C81E2B', 'primary')}"/>
-      <rect y="14.7" width="64" height="14.7" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <rect y="29.3" width="64" height="14.7" fill="${c(s, '#1D4ED8', 'secondary')}"/>
+      <rect width="64" height="14.7" fill="${h(s, 'crimson')}"/>
+      <rect y="14.7" width="64" height="14.7" fill="${h(s, 'white')}"/>
+      <rect y="29.3" width="64" height="14.7" fill="${h(s, 'blue')}"/>
     </svg>`,
   },
   {
@@ -77,13 +111,7 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     name: 'United Kingdom',
     visaProgram: 'Skilled Worker · Global Talent',
     region: 'Europe',
-    renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="44" fill="${c(s, '#1E3A8A', 'dark')}"/>
-      <path d="M0 0 L64 44 M64 0 L0 44" stroke="${c(s, '#FFFFFF', 'light')}" stroke-width="8"/>
-      <path d="M0 0 L64 44 M64 0 L0 44" stroke="${c(s, '#DC2626', 'secondary')}" stroke-width="3.6"/>
-      <path d="M32 0 V44 M0 22 H64" stroke="${c(s, '#FFFFFF', 'light')}" stroke-width="11"/>
-      <path d="M32 0 V44 M0 22 H64" stroke="${c(s, '#DC2626', 'primary')}" stroke-width="6.5"/>
-    </svg>`,
+    renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">${unionJack(s)}</svg>`,
   },
   {
     code: 'CH',
@@ -91,9 +119,9 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'Permit B · Non-EU Quota',
     region: 'Europe',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="44" fill="${c(s, '#DC2626', 'primary')}"/>
-      <rect x="27" y="9" width="10" height="26" rx="1.2" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <rect x="19" y="17" width="26" height="10" rx="1.2" fill="${c(s, '#FFFFFF', 'light')}"/>
+      <rect width="64" height="44" fill="${h(s, 'red')}"/>
+      <rect x="27" y="9" width="10" height="26" rx="1" fill="${h(s, 'white')}"/>
+      <rect x="19" y="17" width="26" height="10" rx="1" fill="${h(s, 'white')}"/>
     </svg>`,
   },
   {
@@ -101,22 +129,21 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     name: 'United States',
     visaProgram: 'H-1B · O-1 · L-1 Transfer',
     region: 'North America',
-    renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="44" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <rect y="0" width="64" height="6.2" fill="${c(s, '#DC2626', 'secondary')}"/>
-      <rect y="12.5" width="64" height="6.2" fill="${c(s, '#DC2626', 'secondary')}"/>
-      <rect y="25" width="64" height="6.2" fill="${c(s, '#DC2626', 'secondary')}"/>
-      <rect y="37.5" width="64" height="6.5" fill="${c(s, '#DC2626', 'secondary')}"/>
-      <rect width="29" height="25" fill="${c(s, '#1E3A8A', 'dark')}"/>
-      <circle cx="7" cy="7" r="1.8" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="14.5" cy="7" r="1.8" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="22" cy="7" r="1.8" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="10.7" cy="12.5" r="1.8" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="18.3" cy="12.5" r="1.8" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="7" cy="18" r="1.8" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="14.5" cy="18" r="1.8" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="22" cy="18" r="1.8" fill="${c(s, '#FFFFFF', 'light')}"/>
-    </svg>`,
+    renderSvg: (s) => {
+      const stripes = Array.from({ length: 13 }, (_, i) => {
+        const y = (i * 44) / 13;
+        return `<rect y="${y.toFixed(2)}" width="64" height="${(44 / 13 + 0.2).toFixed(2)}" fill="${i % 2 === 0 ? h(s, 'crimson') : h(s, 'white')}"/>`;
+      }).join('');
+      const stars = [
+        [4.8, 4.4], [10.4, 4.4], [16, 4.4], [21.6, 4.4],
+        [7.6, 8.8], [13.2, 8.8], [18.8, 8.8],
+        [4.8, 13.2], [10.4, 13.2], [16, 13.2], [21.6, 13.2],
+        [7.6, 17.6], [13.2, 17.6], [18.8, 17.6],
+      ]
+        .map(([x, y]) => star(x, y, 1.4, h(s, 'white')))
+        .join('');
+      return `<svg viewBox="0 0 64 44" aria-hidden="true">${stripes}<rect width="26.8" height="23.7" fill="${h(s, 'navy')}"/>${stars}</svg>`;
+    },
   },
   {
     code: 'CA',
@@ -124,10 +151,10 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'Global Talent Stream · LMIA',
     region: 'North America',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="44" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <rect width="16" height="44" fill="${c(s, '#DC2626', 'primary')}"/>
-      <rect x="48" width="16" height="44" fill="${c(s, '#DC2626', 'primary')}"/>
-      <path d="M32 10 L35 19 L41 17 L37 24 L40 27 L33.5 27 L33.5 34 L30.5 34 L30.5 27 L24 27 L27 24 L23 17 L29 19 Z" fill="${c(s, '#DC2626', 'secondary')}"/>
+      <rect width="64" height="44" fill="${h(s, 'white')}"/>
+      <rect width="16" height="44" fill="${h(s, 'crimson')}"/>
+      <rect x="48" width="16" height="44" fill="${h(s, 'crimson')}"/>
+      <path d="M32 9.5l2.1 4.9 3.4-1.3-1.4 5.8 4.1-1.6-.9 3.1 3.2 1.4-5.5 3.8 1.1 2.7-5-.7v6.1h-2.2v-6.1l-5 .7 1.1-2.7-5.5-3.8 3.2-1.4-.9-3.1 4.1 1.6-1.4-5.8 3.4 1.3Z" fill="${h(s, 'crimson')}"/>
     </svg>`,
   },
   {
@@ -136,9 +163,9 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'Work Permit · EU Blue Card',
     region: 'Nordics',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="44" fill="${c(s, '#026AA7', 'primary')}"/>
-      <rect x="18" width="8.5" height="44" fill="${c(s, '#FACC15', 'accent')}"/>
-      <rect y="17.8" width="64" height="8.5" fill="${c(s, '#FACC15', 'accent')}"/>
+      <rect width="64" height="44" fill="${h(s, 'blue')}"/>
+      <rect x="19" width="8" height="44" fill="${h(s, 'yellow')}"/>
+      <rect y="18" width="64" height="8" fill="${h(s, 'yellow')}"/>
     </svg>`,
   },
   {
@@ -147,9 +174,9 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'Critical Skills Employment Permit',
     region: 'Europe',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="21.3" height="44" fill="${c(s, '#15803D', 'primary')}"/>
-      <rect x="21.3" width="21.4" height="44" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <rect x="42.7" width="21.3" height="44" fill="${c(s, '#EA580C', 'accent')}"/>
+      <rect width="21.4" height="44" fill="${h(s, 'green')}"/>
+      <rect x="21.4" width="21.3" height="44" fill="${h(s, 'white')}"/>
+      <rect x="42.7" width="21.3" height="44" fill="${h(s, 'orange')}"/>
     </svg>`,
   },
   {
@@ -158,9 +185,9 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'Passeport Talent · French Tech',
     region: 'Europe',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="21.3" height="44" fill="${c(s, '#1D4ED8', 'dark')}"/>
-      <rect x="21.3" width="21.4" height="44" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <rect x="42.7" width="21.3" height="44" fill="${c(s, '#DC2626', 'secondary')}"/>
+      <rect width="21.4" height="44" fill="${h(s, 'blue')}"/>
+      <rect x="21.4" width="21.3" height="44" fill="${h(s, 'white')}"/>
+      <rect x="42.7" width="21.3" height="44" fill="${h(s, 'red')}"/>
     </svg>`,
   },
   {
@@ -169,10 +196,12 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'Highly Qualified · Digital Nomad',
     region: 'Europe',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="11" fill="${c(s, '#B91C1C', 'primary')}"/>
-      <rect y="11" width="64" height="22" fill="${c(s, '#FACC15', 'accent')}"/>
-      <rect y="33" width="64" height="11" fill="${c(s, '#B91C1C', 'primary')}"/>
-      <rect x="14" y="16" width="8" height="12" rx="3" fill="${c(s, '#991B1B', 'dark')}"/>
+      <rect width="64" height="11" fill="${h(s, 'crimson')}"/>
+      <rect y="11" width="64" height="22" fill="${h(s, 'yellow')}"/>
+      <rect y="33" width="64" height="11" fill="${h(s, 'crimson')}"/>
+      <rect x="14.5" y="15.8" width="6.8" height="11.2" rx="2.8" fill="${h(s, 'crimson')}"/>
+      <rect x="16.1" y="18" width="3.6" height="4.4" rx="0.8" fill="${h(s, 'yellow')}"/>
+      <rect x="15.2" y="13.8" width="5.4" height="2" rx="0.8" fill="${h(s, 'red')}"/>
     </svg>`,
   },
   {
@@ -181,8 +210,8 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'HSP Points · Engineer Visa',
     region: 'APAC',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="44" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="32" cy="22" r="11.5" fill="${c(s, '#BE123C', 'secondary')}"/>
+      <rect width="64" height="44" fill="${h(s, 'white')}"/>
+      <circle cx="32" cy="22" r="11.8" fill="${h(s, 'crimson')}"/>
     </svg>`,
   },
   {
@@ -191,13 +220,15 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'Employment Pass · COMPASS',
     region: 'APAC',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="22" fill="${c(s, '#E11D48', 'primary')}"/>
-      <rect y="22" width="64" height="22" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="16" cy="11" r="6.8" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="18.8" cy="11" r="5.7" fill="${c(s, '#E11D48', 'primary')}"/>
-      <circle cx="24" cy="8.5" r="1.3" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="27.2" cy="11" r="1.3" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="24" cy="13.8" r="1.3" fill="${c(s, '#FFFFFF', 'light')}"/>
+      <rect width="64" height="22" fill="${h(s, 'red')}"/>
+      <rect y="22" width="64" height="22" fill="${h(s, 'white')}"/>
+      <circle cx="15.4" cy="11" r="7.4" fill="${h(s, 'white')}"/>
+      <circle cx="18.2" cy="11" r="6.2" fill="${h(s, 'red')}"/>
+      ${star(21.8, 6.6, 1.7, h(s, 'white'))}
+      ${star(25.8, 9.5, 1.7, h(s, 'white'))}
+      ${star(24.2, 14.3, 1.7, h(s, 'white'))}
+      ${star(19.2, 14.3, 1.7, h(s, 'white'))}
+      ${star(17.7, 9.5, 1.7, h(s, 'white'))}
     </svg>`,
   },
   {
@@ -206,15 +237,14 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'Skills in Demand (482) · 186',
     region: 'APAC',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="44" fill="${c(s, '#1E3A8A', 'dark')}"/>
-      <rect width="28" height="20" fill="${c(s, '#1D4ED8', 'primary')}"/>
-      <path d="M14 0 V20 M0 10 H28" stroke="${c(s, '#FFFFFF', 'light')}" stroke-width="5"/>
-      <path d="M14 0 V20 M0 10 H28" stroke="${c(s, '#DC2626', 'accent')}" stroke-width="2.6"/>
-      <circle cx="14" cy="33" r="4" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="48" cy="12" r="2.2" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="54" cy="20" r="2.2" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="43" cy="24" r="2.2" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <circle cx="49" cy="34" r="2.6" fill="${c(s, '#FFFFFF', 'light')}"/>
+      <rect width="64" height="44" fill="${h(s, 'navy')}"/>
+      <g transform="scale(0.5)">${unionJack(s)}</g>
+      ${star(16, 33, 4.1, h(s, 'white'))}
+      ${star(49, 10, 2.5, h(s, 'white'))}
+      ${star(41.2, 20.4, 2.5, h(s, 'white'))}
+      ${star(55.8, 18, 2.4, h(s, 'white'))}
+      ${star(49, 34, 2.6, h(s, 'white'))}
+      ${star(52, 25.4, 1.6, h(s, 'white'))}
     </svg>`,
   },
   {
@@ -223,8 +253,8 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'EU Blue Card · Poland.Business Harbour',
     region: 'Europe',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="22" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <rect y="22" width="64" height="22" fill="${c(s, '#DC2626', 'secondary')}"/>
+      <rect width="64" height="22" fill="${h(s, 'white')}"/>
+      <rect y="22" width="64" height="22" fill="${h(s, 'crimson')}"/>
     </svg>`,
   },
   {
@@ -233,9 +263,9 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'Red-White-Red Card',
     region: 'Europe',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="14.7" fill="${c(s, '#DC2626', 'primary')}"/>
-      <rect y="14.7" width="64" height="14.7" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <rect y="29.3" width="64" height="14.7" fill="${c(s, '#DC2626', 'primary')}"/>
+      <rect width="64" height="14.7" fill="${h(s, 'red')}"/>
+      <rect y="14.7" width="64" height="14.7" fill="${h(s, 'white')}"/>
+      <rect y="29.3" width="64" height="14.7" fill="${h(s, 'red')}"/>
     </svg>`,
   },
   {
@@ -244,9 +274,9 @@ export const BRAND_FLAGS: BrandCountryFlag[] = [
     visaProgram: 'Pay Limit Scheme · Fast-Track',
     region: 'Nordics',
     renderSvg: (s) => `<svg viewBox="0 0 64 44" aria-hidden="true">
-      <rect width="64" height="44" fill="${c(s, '#C8102E', 'primary')}"/>
-      <rect x="19" width="7.5" height="44" fill="${c(s, '#FFFFFF', 'light')}"/>
-      <rect y="18.3" width="64" height="7.5" fill="${c(s, '#FFFFFF', 'light')}"/>
+      <rect width="64" height="44" fill="${h(s, 'crimson')}"/>
+      <rect x="19" width="7.6" height="44" fill="${h(s, 'white')}"/>
+      <rect y="18.2" width="64" height="7.6" fill="${h(s, 'white')}"/>
     </svg>`,
   },
 ];
