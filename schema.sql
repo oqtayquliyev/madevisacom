@@ -56,3 +56,78 @@ CREATE TABLE IF NOT EXISTS runs (
   failed_list    TEXT,                   -- which company feeds failed, so they can be fixed or removed
   note           TEXT
 );
+
+-- ============================================================================
+-- Admin: UX Case Study & Design Evidence Center (persistent D1 storage)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS ux_sections (
+  slug         TEXT PRIMARY KEY,
+  title        TEXT NOT NULL,
+  status       TEXT NOT NULL DEFAULT 'needs_review',
+  content_json TEXT NOT NULL,
+  ai_generated INTEGER NOT NULL DEFAULT 0,
+  updated_at   TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ux_evidence (
+  id                  TEXT PRIMARY KEY,
+  title               TEXT NOT NULL,
+  description         TEXT NOT NULL DEFAULT '',
+  category            TEXT NOT NULL DEFAULT 'screenshot',
+  evidence_type       TEXT NOT NULL DEFAULT 'screenshot',
+  source_url          TEXT NOT NULL DEFAULT '',
+  file_mime           TEXT NOT NULL DEFAULT '',
+  file_data           TEXT NOT NULL DEFAULT '',
+  before_data         TEXT NOT NULL DEFAULT '',
+  annotations_json    TEXT NOT NULL DEFAULT '[]',
+  related_feature     TEXT NOT NULL DEFAULT '',
+  section_slug        TEXT NOT NULL DEFAULT 'overview',
+  verification_status TEXT NOT NULL DEFAULT 'verified',
+  evidence_date       TEXT NOT NULL DEFAULT '',
+  created_at          TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ux_evidence_section ON ux_evidence (section_slug, created_at);
+
+CREATE TABLE IF NOT EXISTS ux_decisions (
+  id                 TEXT PRIMARY KEY,
+  title              TEXT NOT NULL,
+  feature            TEXT NOT NULL DEFAULT '',
+  problem            TEXT NOT NULL DEFAULT '',
+  original_decision  TEXT NOT NULL DEFAULT '',
+  alternatives       TEXT NOT NULL DEFAULT '',
+  rationale          TEXT NOT NULL DEFAULT '',
+  improvements       TEXT NOT NULL DEFAULT '',
+  before_evidence_id TEXT NOT NULL DEFAULT '',
+  after_evidence_id  TEXT NOT NULL DEFAULT '',
+  ai_suggestions     TEXT NOT NULL DEFAULT '',
+  status             TEXT NOT NULL DEFAULT 'needs_review',
+  created_at         TEXT NOT NULL,
+  updated_at         TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ux_manual_metrics (
+  id         TEXT PRIMARY KEY,
+  name       TEXT NOT NULL,
+  value      TEXT NOT NULL,
+  unit       TEXT NOT NULL DEFAULT '',
+  date_range TEXT NOT NULL DEFAULT '',
+  source     TEXT NOT NULL DEFAULT '',
+  notes      TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS ux_figma_links (
+  id             TEXT PRIMARY KEY,
+  file_key       TEXT NOT NULL DEFAULT '',
+  file_name      TEXT NOT NULL,
+  figma_url      TEXT NOT NULL,
+  frame_name     TEXT NOT NULL DEFAULT '',
+  section_slug   TEXT NOT NULL DEFAULT 'design-system',
+  component_name TEXT NOT NULL DEFAULT '',
+  thumbnail_url  TEXT NOT NULL DEFAULT '',
+  status         TEXT NOT NULL DEFAULT 'linked',
+  notes          TEXT NOT NULL DEFAULT '',
+  created_at     TEXT NOT NULL
+);
+

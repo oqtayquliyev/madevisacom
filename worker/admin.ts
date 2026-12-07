@@ -11,6 +11,7 @@ import { esc, fmt, ago, BRAND_EMBLEM } from './html';
 import { countryName } from './parts';
 import { audIncludes, verifyRs256 } from './jwt';
 import { BUILD } from './build-id';
+import { handleUxApi, renderIndeedExportPage, renderUxCaseStudyPage } from './ux-case-study';
 
 const TZ_HOURS = 4; // Baku (UTC+4, no daylight saving) — "today" means today in Baku
 const DAYS = 7;
@@ -168,8 +169,29 @@ function runStatus(r: RunRow | undefined): { text: string; tone: string } {
 
 export async function admin(req: Request, env: Env): Promise<Response> {
   try {
+    const url = new URL(req.url);
+    const path = url.pathname;
     const who = await allowed(req, env);
-    if (typeof who === 'string') return page('Admin — locked', `<div class="locked card"><h1>Admin is locked</h1><p>${esc(who)}</p><p><a href="/">← Back to MadeVisa</a></p></div>`, 403);
+    if (typeof who === 'string') {
+      if (path.startsWith('/admin/api/')) {
+        return new Response(JSON.stringify({ error: who }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
+        });
+      }
+      return page('Admin — locked', `<div class="locked card"><h1>Admin is locked</h1><p>${esc(who)}</p><p><a href="/">← Back to MadeVisa</a></p></div>`, 403);
+    }
+
+    if (path.startsWith('/admin/api/ux')) {
+      const subPath = path.slice('/admin/api/ux'.length) || '/';
+      return handleUxApi(req, env, subPath);
+    }
+    if (path === '/admin/ux-case-study/export/indeed-pdf') {
+      return renderIndeedExportPage(env);
+    }
+    if (path === '/admin/ux-case-study') {
+      return renderUxCaseStudyPage(env, who.email);
+    }
 
     const d = await data(env);
     const t = d.totals;
@@ -179,7 +201,7 @@ export async function admin(req: Request, env: Env): Promise<Response> {
     const repo = env.GITHUB_REPO ?? 'oqtayquliyev/madevisacom';
 
     const body = `
-<header class="top"><div class="top-l"><a href="/" class="brand"><img src="${BRAND_EMBLEM}" alt="" width="36" height="36" referrerpolicy="no-referrer"><span class="brand-word">madevisa</span></a><span class="pill">Admin</span></div>
+<header class="top"><div class="top-l"><a href="/" class="brand"><img src="${BRAND_EMBLEM}" alt="" width="36" height="36" referrerpolicy="no-referrer"><span class="brand-word">madevisa</span></a><span class="pill">Admin</span><nav class="admin-nav" aria-label="Admin sections"><a class="admin-nav-link is-active" href="/admin" aria-current="page">Overview</a><a class="admin-nav-link" href="/admin/ux-case-study">UX Case Study</a></nav></div>
 <div class="top-r"><span class="who">${esc(who.email)}</span><a class="btn ghost" href="/" target="_blank" rel="noopener">View site ↗</a><a class="btn primary" href="https://github.com/${esc(repo)}/actions/workflows/daily-jobs.yml" target="_blank" rel="noopener">Run job fetch ↗</a><button type="button" class="theme-btn" data-theme-toggle aria-label="Toggle dark mode"><svg class="ico-moon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.35 14.9A8.5 8.5 0 0 1 9.1 3.65a.75.75 0 0 0-.96-.96A9.75 9.75 0 1 0 21.31 15.86a.75.75 0 0 0-.96-.96Z"/></svg><svg class="ico-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button></div></header>
 
 <main class="wrap">

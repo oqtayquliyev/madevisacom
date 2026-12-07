@@ -13,6 +13,10 @@ export interface Env {
   ACCESS_AUD?: string;
   /** Local testing only — never set on Cloudflare. */
   DEV_SYNC_KEY?: string;
+  /** Server-side Gemini API key for the admin UX Case Study & Evidence Center. */
+  GEMINI_API_KEY?: string;
+  /** Optional server-side Figma personal access token for live file/frame metadata sync. */
+  FIGMA_ACCESS_TOKEN?: string;
 }
 
 export type JobRow = {

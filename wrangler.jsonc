@@ -4,6 +4,7 @@
   "main": "worker/index.ts",
   "account_id": "1a752544339eab3bf8a3bb7a633df2df",
   "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
   // Builds public/js (the small browser scripts) before every `wrangler deploy` / `wrangler dev`.
   "build": { "command": "npm run build" },
   "assets": {

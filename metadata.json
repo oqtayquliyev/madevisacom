@@ -1,0 +1,8 @@
+{
+  "name": "MadeVisa",
+  "description": "International job board, visa sponsorship directory, local CV matcher, and AI-powered UX Case Study & Design Evidence Center.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
