@@ -47,11 +47,12 @@ const drawer = document.getElementById('mobile-drawer');
 const backdrop = document.getElementById('nav-backdrop');
 let navOpen = false;
 
-function setDrawer(open: boolean) {
+function setDrawer(open: boolean, restoreFocus = false) {
   if (!drawer || !backdrop || !navToggle) return;
   navOpen = open;
   navToggle.setAttribute('aria-expanded', String(open));
   navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  document.documentElement.classList.toggle('nav-open', open);
   document.body.classList.toggle('nav-open', open);
   if (open) {
     drawer.hidden = false;
@@ -59,10 +60,12 @@ function setDrawer(open: boolean) {
     requestAnimationFrame(() => {
       drawer.classList.add('in');
       backdrop.classList.add('in');
+      drawer.querySelector<HTMLButtonElement>('[data-nav-close]')?.focus({ preventScroll: true });
     });
   } else {
     drawer.classList.remove('in');
     backdrop.classList.remove('in');
+    if (restoreFocus) navToggle.focus({ preventScroll: true });
     setTimeout(() => {
       if (!navOpen) {
         drawer.hidden = true;
@@ -72,11 +75,12 @@ function setDrawer(open: boolean) {
   }
 }
 
-navToggle?.addEventListener('click', () => setDrawer(!navOpen));
-backdrop?.addEventListener('click', () => setDrawer(false));
+navToggle?.addEventListener('click', () => setDrawer(!navOpen, navOpen));
+backdrop?.addEventListener('click', () => setDrawer(false, true));
 drawer?.addEventListener('click', (e) => {
   const t = e.target as HTMLElement;
-  if (t.closest('[data-nav-close]') || t.closest('a')) setDrawer(false);
+  if (t.closest('[data-nav-close]')) setDrawer(false, true);
+  else if (t.closest('a')) setDrawer(false);
 });
 window.addEventListener('resize', () => {
   if (navOpen && window.innerWidth > 960) setDrawer(false);
@@ -371,7 +375,7 @@ document.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && navOpen) setDrawer(false);
+  if (e.key === 'Escape' && navOpen) setDrawer(false, true);
 });
 
 // ---------------------------------------------------------------------------
