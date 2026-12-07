@@ -1030,12 +1030,12 @@ ${
       <img src="${BRAND_EMBLEM}" alt="MadeVisa emblem" width="32" height="32" referrerpolicy="no-referrer">
       <span>madevisa</span>
     </a>
-    <nav class="sc-anchor-nav" aria-label="Case study chapters">
-      <a href="#ch-01">01 Vision</a>
-      <a href="#ch-04">04 Architecture</a>
-      <a href="#ch-05">05 Discovery</a>
-      <a href="#ch-08">08 Design System</a>
-      <a href="#ch-10">10 Metrics</a>
+    <nav class="sc-anchor-nav" aria-label="Case study sections">
+      <a href="#act-hero">Overview</a>
+      <a href="#act-brand">Brand System</a>
+      <a href="#act-product">Live Product</a>
+      <a href="#act-arch">Architecture</a>
+      <a href="#act-metrics">Metrics</a>
     </nav>
     <div class="sc-topbar-actions">
       ${isAdmin ? '<a class="sc-btn sc-btn-ghost" href="/ux-case-study" target="_blank" rel="noopener">Public Page ↗</a>' : ''}
@@ -1079,7 +1079,7 @@ export async function renderIndeedExportPage(
 
   const slidesHtml = state.indeedDeck
     .map((s, idx) => {
-      const themes = ['theme-ink', 'theme-paper', 'theme-cobalt', 'theme-emerald', 'theme-violet', 'theme-coral'];
+      const themes = ['theme-ink', 'theme-paper', 'theme-cobalt', 'theme-slate'];
       const theme = themes[idx % themes.length];
       return `
 <section class="pdf-spread ${theme}">
@@ -1175,12 +1175,10 @@ export async function renderIndeedExportPage(
   .pdf-swatch code { font-family: 'Space Mono', monospace; color: #334155; font-size: 10px; }
 
   .pdf-spread { border-radius: 26px; padding: 44px 48px; page-break-inside: avoid; break-inside: avoid; }
-  .theme-ink { background: linear-gradient(135deg, #0b1120 0%, #151c36 100%); color: #ffffff; }
-  .theme-paper { background: #faf8f4; color: #0f172a; border: 1px solid #e7e2d8; }
-  .theme-cobalt { background: linear-gradient(135deg, #0b1d59 0%, #1644d8 100%); color: #ffffff; }
-  .theme-emerald { background: linear-gradient(135deg, #042119 0%, #064e3b 100%); color: #ffffff; }
-  .theme-violet { background: linear-gradient(135deg, #190d3a 0%, #431888 100%); color: #ffffff; }
-  .theme-coral { background: #fff4ed; color: #1c100b; border: 1px solid #fed7aa; }
+  .theme-ink { background: linear-gradient(135deg, #060912 0%, #0f172a 100%); color: #ffffff; }
+  .theme-paper { background: #f7f8fa; color: #060912; border: 1px solid #d7dce5; }
+  .theme-cobalt { background: linear-gradient(135deg, #0b2cb1 0%, #1951fc 100%); color: #ffffff; }
+  .theme-slate { background: linear-gradient(135deg, #0b1120 0%, #15213d 100%); color: #ffffff; }
 
   .pdf-spread-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-family: 'Space Mono', monospace; font-size: 12px; opacity: .9; }
   .pdf-spread h2 { margin: 0 0 6px; font-size: 36px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.08; color: inherit; }
