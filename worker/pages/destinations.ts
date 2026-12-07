@@ -6,15 +6,122 @@ import { breadcrumbLd, destinationSeoJsonLd } from '../seo';
 import { circleFlag } from '../../shared/flags';
 import { slugify } from '../../shared/jobs';
 
-function mobilityDualRing(dualPct: number, _fastPrPct: number): string {
-  const r = 42;
-  const c = 2 * Math.PI * r;
-  const offset = c * (1 - Math.max(6, Math.min(100, dualPct)) / 100);
-  return `<svg class="viz-crisp-ring" width="110" height="110" viewBox="0 0 110 110" aria-hidden="true">
-    <circle class="vcr-track" cx="55" cy="55" r="${r}" fill="none" stroke-width="9"/>
-    <circle class="vcr-val" cx="55" cy="55" r="${r}" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" transform="rotate(-90 55 55)"/>
-    <text class="vcr-txt" x="55" y="61" text-anchor="middle">${dualPct}%</text>
-  </svg>`;
+const WV_ICONS = {
+  pr: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.6 5.9v5.4c0 4.9 3.1 8.1 7.4 9.7 4.3-1.6 7.4-4.8 7.4-9.7V5.9L12 2.8Z" fill="currentColor" fill-opacity="0.12"/><path d="m8.8 12.1 2.2 2.2 4.4-4.7"/></svg>',
+  cit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="2.8" width="15" height="18.4" rx="2.6" fill="currentColor" fill-opacity="0.12"/><circle cx="12" cy="10.2" r="3.2"/><path d="M9 10.2h6M12 7v6.4M8.5 16.8h7"/></svg>',
+  jobs: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7V5.2A2.2 2.2 0 0 1 10.7 3h2.6a2.2 2.2 0 0 1 2.2 2.2V7"/><rect x="3" y="7" width="18" height="13.5" rx="2.6" fill="currentColor" fill-opacity="0.12"/><path d="M3 12.6c3 1.1 6 1.6 9 1.6s6-.5 9-1.6"/></svg>',
+  dual: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.2" cy="12" r="6.2" fill="currentColor" fill-opacity="0.10"/><circle cx="14.8" cy="12" r="6.2" fill="currentColor" fill-opacity="0.10"/></svg>',
+  bolt: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2.5 4.8 13.2h6.3L10.3 21.5 19.2 10.8h-6.2L13 2.5Z" fill="currentColor" fill-opacity="0.14"/></svg>',
+  compass: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.10"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4 5.4-2.2Z"/></svg>',
+};
+
+type RadialEntry = {
+  code: string;
+  name: string;
+  slug: string;
+  routes: number;
+  prLabel: string;
+  dual: boolean;
+  fastPr: boolean;
+};
+
+/** Complex, layered 21-country radial sunburst & concentric orbital mobility graphic. */
+function mobilityOrbitalGraph(entries: RadialEntry[], totalRoutes: number, dualPct: number, fastPrPct: number): string {
+  const cx = 148;
+  const cy = 148;
+  const maxRoutes = Math.max(1, ...entries.map((e) => e.routes));
+  const outerR = 104;
+  const midR = 84;
+  const innerR = 67;
+  const midC = 2 * Math.PI * midR;
+  const innerC = 2 * Math.PI * innerR;
+  const midOffset = midC * (1 - Math.max(8, Math.min(100, dualPct)) / 100);
+  const innerOffset = innerC * (1 - Math.max(8, Math.min(100, fastPrPct)) / 100);
+
+  // 21 radial translucent spokes — one per verified country guide, scaled by official route count
+  const spokes = entries
+    .map((e, i) => {
+      const deg = (i / Math.max(1, entries.length)) * 360 - 90;
+      const rad = (deg * Math.PI) / 180;
+      const len = 14 + (e.routes / maxRoutes) * 26;
+      const r1 = outerR;
+      const r2 = outerR + len;
+      const x1 = cx + Math.cos(rad) * r1;
+      const y1 = cy + Math.sin(rad) * r1;
+      const x2 = cx + Math.cos(rad) * r2;
+      const y2 = cy + Math.sin(rad) * r2;
+      const dotX = cx + Math.cos(rad) * (r2 + 4.5);
+      const dotY = cy + Math.sin(rad) * (r2 + 4.5);
+      const strokeId = e.fastPr ? 'url(#wv-spoke-mint)' : e.dual ? 'url(#wv-spoke-cyan)' : 'url(#wv-spoke-violet)';
+      const dotCls = e.fastPr ? 'wv-dot-mint' : e.dual ? 'wv-dot-cyan' : 'wv-dot-violet';
+      return `<g class="wv-orb-spoke" data-mob-spoke data-country="${esc(e.name)}" data-routes="${e.routes}" data-pr="${esc(e.prLabel)}" data-href="/destinations/${esc(e.slug)}" tabindex="0" role="button" aria-label="${esc(e.name)}: ${e.routes} official routes, PR ${esc(e.prLabel)}">
+        <line class="wv-spoke-hit" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${dotX.toFixed(1)}" y2="${dotY.toFixed(1)}" stroke="transparent" stroke-width="11"/>
+        <line class="wv-spoke-beam" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${strokeId}" stroke-width="5" stroke-linecap="round"/>
+        <circle class="wv-spoke-tip ${dotCls}" cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="2.6"/>
+      </g>`;
+    })
+    .join('');
+
+  // Subtle decorative orbital tick ring (60 fine ticks)
+  const microTicks = Array.from({ length: 60 }, (_, i) => {
+    const rad = ((i * 6 - 90) * Math.PI) / 180;
+    const x1 = cx + Math.cos(rad) * 95;
+    const y1 = cy + Math.sin(rad) * 95;
+    const x2 = cx + Math.cos(rad) * (i % 5 === 0 ? 100 : 97.8);
+    const y2 = cy + Math.sin(rad) * (i % 5 === 0 ? 100 : 97.8);
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+  }).join('');
+
+  return `<div class="wv-orb-wrap" data-mob-orbital>
+    <svg class="wv-orb-svg" viewBox="0 0 296 296" role="img" aria-label="${entries.length} verified country guides and ${totalRoutes} official routes">
+      <defs>
+        <radialGradient id="wv-orb-halo" cx="50%" cy="46%" r="54%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+          <stop offset="52%" stop-color="#8b5cf6" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="wv-arc-dual" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#06b6d4"/>
+          <stop offset="48%" stop-color="#3b82f6"/>
+          <stop offset="100%" stop-color="#8b5cf6"/>
+        </linearGradient>
+        <linearGradient id="wv-arc-fast" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#10b981"/>
+          <stop offset="55%" stop-color="#2dd4bf"/>
+          <stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+        <linearGradient id="wv-spoke-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#2563eb" stop-opacity="0.92"/>
+        </linearGradient>
+        <linearGradient id="wv-spoke-mint" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#34d399" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.94"/>
+        </linearGradient>
+        <linearGradient id="wv-spoke-violet" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#c084fc" stop-opacity="0.30"/>
+          <stop offset="100%" stop-color="#6366f1" stop-opacity="0.90"/>
+        </linearGradient>
+      </defs>
+
+      <circle cx="${cx}" cy="${cy}" r="140" fill="url(#wv-orb-halo)"/>
+      <g class="wv-orb-ticks" aria-hidden="true">${microTicks}</g>
+      <g class="wv-orb-spokes">${spokes}</g>
+
+      <circle class="wv-orb-track" cx="${cx}" cy="${cy}" r="${midR}" fill="none" stroke-width="11"/>
+      <circle class="wv-orb-arc wv-orb-arc-dual" data-orb-ring="dual" cx="${cx}" cy="${cy}" r="${midR}" fill="none" stroke="url(#wv-arc-dual)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${midC.toFixed(1)}" stroke-dashoffset="${midOffset.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>
+
+      <circle class="wv-orb-track-inner" cx="${cx}" cy="${cy}" r="${innerR}" fill="none" stroke-width="8"/>
+      <circle class="wv-orb-arc wv-orb-arc-fast" data-orb-ring="fast" cx="${cx}" cy="${cy}" r="${innerR}" fill="none" stroke="url(#wv-arc-fast)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${innerC.toFixed(1)}" stroke-dashoffset="${innerOffset.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>
+
+      <circle class="wv-orb-core" cx="${cx}" cy="${cy}" r="53"/>
+    </svg>
+    <div class="wv-orb-center">
+      <strong class="wv-orb-num" data-orb-num>${entries.length}</strong>
+      <span class="wv-orb-lbl" data-orb-lbl>country guides</span>
+      <span class="wv-orb-pill" data-orb-pill>${totalRoutes} official routes</span>
+    </div>
+  </div>`;
 }
 
 export async function destinations(env: Env): Promise<Response> {
@@ -50,6 +157,16 @@ export async function destinations(env: Env): Promise<Response> {
   const dualPct = Math.round((dualCount / Math.max(1, visaGuides.length)) * 100);
   const fastPrPct = Math.round((fastPrCount / Math.max(1, visaGuides.length)) * 100);
 
+  const radialEntries: RadialEntry[] = enriched.map((x) => ({
+    code: x.g.code,
+    name: x.g.name,
+    slug: x.g.slug,
+    routes: x.g.routes.length,
+    prLabel: x.prLabel,
+    dual: x.g.dualCitizenship === 'yes',
+    fastPr: x.prYearsNum <= 3,
+  }));
+
   const header = `<header class="wv-head">
   <div class="wv-head-copy">
     <h1 class="mkt-h1">Work visas &amp; relocation routes</h1>
@@ -60,84 +177,119 @@ export async function destinations(env: Env): Promise<Response> {
   </div>
 </header>`;
 
-  // Single cohesive luminous bento: Midnight Navy Timeline Comparator (left) + Cyan-Cobalt Mobility Snapshot (right)
+  // Redesigned Luminous Pastel-Glass Bento: Out-of-box soft-gradient icon tabs + translucent gradient PR/Citizenship comparator + complex 21-country radial orbital graph
   const heroViz = `<section class="wv-viz-bento">
-  <section class="viz-card viz-navy wv-timeline-panel" data-wv-timeline>
-    <div class="wv-tl-top">
-      <div>
-        <span class="viz-eyebrow-dark">Residency comparator · 0 to 10+ years</span>
-        <h2 class="viz-navy-title">Time to permanent residence &amp; citizenship</h2>
+  <div class="wv-tl-deck" data-wv-timeline data-tl-mode="pr">
+    <div class="wv-tl-outbar">
+      <div class="wv-tl-heading">
+        <span class="wv-tl-eyebrow">Residency &amp; naturalization timeline · 0 to 10+ years</span>
+        <h2 class="wv-tl-h2">Time to permanent residence &amp; citizenship</h2>
       </div>
-      <div class="wv-tl-controls">
-        <div class="viz-mini-leg">
-          <span><i class="vl-dot vl-aqua"></i>PR</span>
-          <span><i class="vl-dot vl-cobalt"></i>Citizenship</span>
-        </div>
-        <div class="mkt-seg mkt-seg-dark" role="group" aria-label="Sort timeline">
-          <button type="button" class="mkt-seg-btn active" data-tl-sort="pr">Fastest PR</button>
-          <button type="button" class="mkt-seg-btn" data-tl-sort="cit">Citizenship</button>
-          <button type="button" class="mkt-seg-btn" data-tl-sort="jobs">Most jobs</button>
-        </div>
+      <div class="wv-soft-tabs" role="group" aria-label="Sort residency timeline">
+        <button type="button" class="wv-soft-tab active" data-tl-sort="pr" aria-pressed="true">
+          <span class="wv-st-ico">${WV_ICONS.pr}</span>
+          <span>Fastest PR</span>
+        </button>
+        <button type="button" class="wv-soft-tab" data-tl-sort="cit" aria-pressed="false">
+          <span class="wv-st-ico">${WV_ICONS.cit}</span>
+          <span>Citizenship</span>
+        </button>
+        <button type="button" class="wv-soft-tab" data-tl-sort="jobs" aria-pressed="false">
+          <span class="wv-st-ico">${WV_ICONS.jobs}</span>
+          <span>Most jobs</span>
+        </button>
       </div>
     </div>
-    <div class="wv-tl-axis" aria-hidden="true">
-      <span>Destination</span>
-      <div class="wv-tl-ticks"><span>0y</span><span>2y</span><span>4y</span><span>6y</span><span>8y</span><span>10y+</span></div>
-      <span class="wv-tl-rhead">Milestones</span>
-    </div>
-    <ul class="wv-tl-list" data-tl-list>
-      ${timelineRows
-        .map((x) => {
-          const hasPr = x.g.prYears !== null;
-          const hasCit = x.g.citizenshipYears !== null;
-          const prP = hasPr ? pctPos(x.g.prYears!) : 0;
-          const citP = hasCit ? pctPos(x.g.citizenshipYears!) : prP;
-          const barLeft = hasPr && hasCit ? Math.min(prP, citP) : 0;
-          const barWidth = hasPr && hasCit ? Math.max(2, Math.abs(citP - prP)) : hasPr ? prP : citP;
-          return `<li class="wv-tl-row" data-pr="${x.prYearsNum}" data-cit="${x.citYearsNum}" data-jobs="${x.jobs}">
-            <a class="wv-tl-link" href="/destinations/${x.g.slug}">
-              <span class="wv-tl-country">${circleFlag(x.g.code, 24, x.g.name)}<strong>${esc(x.g.name)}</strong></span>
-              <span class="wv-tl-track" aria-hidden="true">
-                <span class="wv-tl-grid"><i></i><i></i><i></i><i></i><i></i></span>
-                <span class="wv-tl-span" style="left:${barLeft.toFixed(1)}%;width:${barWidth.toFixed(1)}%"></span>
-                ${hasPr ? `<span class="wv-tl-node wv-tl-node-pr" style="left:${prP.toFixed(1)}%"></span>` : ''}
-                ${hasCit ? `<span class="wv-tl-node wv-tl-node-cit" style="left:${citP.toFixed(1)}%"></span>` : ''}
-              </span>
-              <span class="wv-tl-meta">
-                <b class="wv-tl-pr-t">${esc(x.prLabel)}</b>
-                <span class="wv-tl-cit-t">Cit ${esc(x.citLabel)}</span>
-              </span>
-            </a>
-          </li>`;
-        })
-        .join('')}
-    </ul>
-  </section>
 
-  <aside class="viz-card viz-surface wv-mob-card">
-    <span class="viz-eyebrow-calm">Global mobility index</span>
-    <div class="wv-mob-ring-row">
-      ${mobilityDualRing(dualPct, fastPrPct)}
-      <div>
-        <div class="wv-mob-big">${visaGuides.length}</div>
-        <div class="wv-mob-sub">verified country guides · ${totalRoutes} official routes</div>
+    <section class="wv-tl-card">
+      <div class="jc-notch wv-tl-notch" aria-hidden="true">
+        <span class="jc-time-circle wv-tl-badge"><b>0–10y</b><small>scale</small></span>
       </div>
+
+      <div class="wv-tl-legend-bar">
+        <span class="wv-leg-chip wv-leg-pr">${WV_ICONS.pr}<span>Permanent residence (PR)</span></span>
+        <span class="wv-leg-chip wv-leg-cit">${WV_ICONS.cit}<span>Citizenship eligibility</span></span>
+        <span class="wv-leg-chip wv-leg-jobs">${WV_ICONS.jobs}<span>Live open roles</span></span>
+      </div>
+
+      <div class="wv-tl-axis" aria-hidden="true">
+        <span>Destination</span>
+        <div class="wv-tl-ticks"><span>0y</span><span>2y</span><span>4y</span><span>6y</span><span>8y</span><span>10y+</span></div>
+        <span class="wv-tl-rhead">Milestones</span>
+      </div>
+
+      <ul class="wv-tl-list" data-tl-list>
+        ${timelineRows
+          .map((x) => {
+            const hasPr = x.g.prYears !== null;
+            const hasCit = x.g.citizenshipYears !== null;
+            const prP = hasPr ? pctPos(x.g.prYears!) : 0;
+            const citP = hasCit ? pctPos(x.g.citizenshipYears!) : prP;
+            const tailW = Math.max(prP, citP);
+            const bridgeLeft = hasPr && hasCit ? Math.min(prP, citP) : 0;
+            const bridgeWidth = hasPr && hasCit ? Math.max(2, Math.abs(citP - prP)) : tailW;
+            return `<li class="wv-tl-row" data-pr="${x.prYearsNum}" data-cit="${x.citYearsNum}" data-jobs="${x.jobs}">
+              <a class="wv-tl-link" href="/destinations/${x.g.slug}">
+                <span class="wv-tl-country">
+                  ${circleFlag(x.g.code, 26, x.g.name)}
+                  <span class="wv-tl-cname">
+                    <strong>${esc(x.g.name)}</strong>
+                    <small class="wv-tl-jobpill">${WV_ICONS.jobs}${fmt(x.jobs)} roles</small>
+                  </span>
+                </span>
+                <span class="wv-tl-track" aria-hidden="true">
+                  <span class="wv-tl-grid"><i></i><i></i><i></i><i></i><i></i></span>
+                  <span class="wv-tl-fade" style="width:${tailW.toFixed(1)}%"></span>
+                  <span class="wv-tl-span" style="left:${bridgeLeft.toFixed(1)}%;width:${bridgeWidth.toFixed(1)}%"></span>
+                  ${hasPr ? `<span class="wv-tl-node wv-tl-node-pr" style="left:${prP.toFixed(1)}%" title="PR: ${esc(x.prLabel)}">${WV_ICONS.pr}</span>` : ''}
+                  ${hasCit ? `<span class="wv-tl-node wv-tl-node-cit" style="left:${citP.toFixed(1)}%" title="Citizenship: ${esc(x.citLabel)}">${WV_ICONS.cit}</span>` : ''}
+                </span>
+                <span class="wv-tl-meta">
+                  <b class="wv-tl-pr-t">${esc(x.prLabel)}</b>
+                  <span class="wv-tl-cit-t">${esc(x.citLabel)}</span>
+                </span>
+              </a>
+            </li>`;
+          })
+          .join('')}
+      </ul>
+    </section>
+  </div>
+
+  <aside class="wv-mob-card" data-mob-card>
+    <div class="jc-notch wv-mob-notch" aria-hidden="true">
+      <span class="jc-time-circle wv-mob-badge"><b>${totalRoutes}</b><small>routes</small></span>
     </div>
+
+    <div class="wv-mob-head">
+      <span class="wv-tl-eyebrow">Global mobility index</span>
+      <h3 class="wv-mob-title">${visaGuides.length} verified guides · ${totalRoutes} routes</h3>
+      <p class="wv-mob-hint" data-orb-hint>Each ray maps a country’s official routes — hover or tap a ray to inspect.</p>
+    </div>
+
+    ${mobilityOrbitalGraph(radialEntries, totalRoutes, dualPct, fastPrPct)}
+
+    <div class="wv-mob-legend" aria-hidden="true">
+      <span><i class="wv-ml-dot is-cyan"></i>Dual citizenship (${dualPct}%)</span>
+      <span><i class="wv-ml-dot is-mint"></i>Fast PR ≤ 3y (${fastPrPct}%)</span>
+      <span><i class="wv-ml-dot is-violet"></i>Standard track</span>
+    </div>
+
     <div class="wv-mob-stats">
-      <div class="wv-mob-stat">
-        <span>Dual citizenship allowed</span>
-        <strong>${dualCount} of ${visaGuides.length} <em>${dualPct}%</em></strong>
+      <div class="wv-mob-stat" data-orb-focus="dual">
+        <span class="wv-ms-k">${WV_ICONS.dual}<span>Dual citizenship allowed</span></span>
+        <strong>${dualCount} / ${visaGuides.length} <em>${dualPct}%</em></strong>
       </div>
-      <div class="wv-mob-stat">
-        <span>Fast PR (≤ 3 years)</span>
+      <div class="wv-mob-stat" data-orb-focus="fast">
+        <span class="wv-ms-k">${WV_ICONS.bolt}<span>Fast PR (≤ 3 years)</span></span>
         <strong>${fastPrCount} countries <em>${fastPrPct}%</em></strong>
       </div>
       ${
         fastestPr
-          ? `<div class="wv-mob-stat">
-        <span>Fastest PR route</span>
+          ? `<a class="wv-mob-stat wv-mob-stat-link" href="/destinations/${esc(fastestPr.g.slug)}">
+        <span class="wv-ms-k">${WV_ICONS.compass}<span>Fastest PR route</span></span>
         <strong>${esc(fastestPr.g.name)} · ${esc(fastestPr.prLabel)}</strong>
-      </div>`
+      </a>`
           : ''
       }
     </div>

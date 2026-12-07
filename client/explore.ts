@@ -211,7 +211,7 @@ document.querySelectorAll<HTMLElement>('[data-co-panel]').forEach((panel) => {
 });
 
 // ---------------------------------------------------------------------------
-// 4. Work Visas: Interactive Residency & Citizenship Timeline Sort
+// 4. Work Visas: Interactive Residency & Citizenship Timeline Sort + Orbital Inspector
 // ---------------------------------------------------------------------------
 const tlPanel = document.querySelector<HTMLElement>('[data-wv-timeline]');
 if (tlPanel) {
@@ -223,7 +223,12 @@ if (tlPanel) {
     btn.addEventListener('click', () => {
       if (!tlList) return;
       const mode = btn.dataset.tlSort || 'pr';
-      tlBtns.forEach((b) => b.classList.toggle('active', b === btn));
+      tlPanel.dataset.tlMode = mode;
+      tlBtns.forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
       const sorted = [...tlRows].sort((a, b) => {
         if (mode === 'jobs') return Number(b.dataset.jobs || 0) - Number(a.dataset.jobs || 0);
         if (mode === 'cit') return Number(a.dataset.cit || 99) - Number(b.dataset.cit || 99);
@@ -233,6 +238,64 @@ if (tlPanel) {
       sorted.forEach((r) => frag.appendChild(r));
       tlList.appendChild(frag);
     });
+  });
+}
+
+const mobCard = document.querySelector<HTMLElement>('[data-mob-card]');
+if (mobCard) {
+  const spokes = Array.from(mobCard.querySelectorAll<SVGGElement>('[data-mob-spoke]'));
+  const numEl = mobCard.querySelector<HTMLElement>('[data-orb-num]');
+  const lblEl = mobCard.querySelector<HTMLElement>('[data-orb-lbl]');
+  const pillEl = mobCard.querySelector<HTMLElement>('[data-orb-pill]');
+  const hintEl = mobCard.querySelector<HTMLElement>('[data-orb-hint]');
+  const focusRows = Array.from(mobCard.querySelectorAll<HTMLElement>('[data-orb-focus]'));
+
+  const baseNum = numEl?.textContent ?? '';
+  const baseLbl = lblEl?.textContent ?? '';
+  const basePill = pillEl?.textContent ?? '';
+  const baseHint = hintEl?.textContent ?? '';
+
+  const resetOrb = () => {
+    spokes.forEach((s) => s.classList.remove('is-active'));
+    if (numEl) numEl.textContent = baseNum;
+    if (lblEl) lblEl.textContent = baseLbl;
+    if (pillEl) pillEl.textContent = basePill;
+    if (hintEl) hintEl.textContent = baseHint;
+  };
+
+  spokes.forEach((spoke) => {
+    const activate = () => {
+      spokes.forEach((s) => s.classList.toggle('is-active', s === spoke));
+      const routes = spoke.dataset.routes || '';
+      const country = spoke.dataset.country || '';
+      const pr = spoke.dataset.pr || '';
+      if (numEl) numEl.textContent = routes;
+      if (lblEl) lblEl.textContent = country;
+      if (pillEl) pillEl.textContent = `PR ${pr}`;
+      if (hintEl) hintEl.textContent = `${country} · ${routes} official routes · PR ${pr} — click ray to open guide`;
+    };
+    spoke.addEventListener('mouseenter', activate);
+    spoke.addEventListener('focus', activate);
+    spoke.addEventListener('click', () => {
+      const href = spoke.dataset.href;
+      if (href) location.href = href;
+    });
+    spoke.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const href = spoke.dataset.href;
+        if (href) location.href = href;
+      }
+    });
+  });
+
+  mobCard.querySelector('[data-mob-orbital]')?.addEventListener('mouseleave', resetOrb);
+
+  focusRows.forEach((row) => {
+    const key = row.dataset.orbFocus;
+    if (!key) return;
+    row.addEventListener('mouseenter', () => mobCard.setAttribute('data-orb-hi', key));
+    row.addEventListener('mouseleave', () => mobCard.removeAttribute('data-orb-hi'));
   });
 }
 
