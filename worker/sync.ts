@@ -15,14 +15,26 @@ const ISSUER = 'https://token.actions.githubusercontent.com';
 const AUDIENCE = 'madevisa';
 const MAX_STATEMENTS = 45;
 
+const verifiedTokens = new Map<string, number>();
+
 /** Returns null when the token is valid for this site, otherwise the reason it isn't. */
 export async function checkGithubToken(token: string, env: Env): Promise<string | null> {
+  const nowMs = Date.now();
+  const cachedExp = verifiedTokens.get(token);
+  if (cachedExp && nowMs < cachedExp) return null;
+  if (cachedExp) verifiedTokens.delete(token);
+
   const c = await verifyRs256(token, `${ISSUER}/.well-known/jwks`);
   if (typeof c === 'string') return c;
   if (c.iss !== ISSUER) return 'wrong issuer';
   if (!audIncludes(c, AUDIENCE)) return 'wrong audience';
   if (!env.GITHUB_REPO || String(c.repository ?? '').toLowerCase() !== env.GITHUB_REPO.toLowerCase()) return 'wrong repository';
   if (c.ref !== 'refs/heads/main') return 'only the main branch may sync';
+
+  if (c.exp) {
+    if (verifiedTokens.size >= 8) verifiedTokens.clear();
+    verifiedTokens.set(token, Math.min(c.exp * 1000 - 5_000, nowMs + 240_000));
+  }
   return null;
 }
 

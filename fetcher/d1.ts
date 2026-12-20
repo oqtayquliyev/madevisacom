@@ -10,8 +10,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DB = 'madevisa';
-const MAX_PER_REQUEST = 40; // the free plan allows 50 queries per Worker request
-const MAX_BYTES_PER_REQUEST = 300_000; // keeps each request quick for the Worker
+const MAX_PER_REQUEST = 25; // keeps each /api/sync POST comfortably inside the Worker CPU budget
+const MAX_BYTES_PER_REQUEST = 150_000; // keeps JSON parsing quick on the free Workers plan
 const PAGE = 2000; // rows per read
 
 export interface Database {

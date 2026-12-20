@@ -54,7 +54,7 @@ export default {
     }
 
     // Short-lived edge cache for pages and data: most visitors never touch the database.
-    const cacheable = path !== '/status' && path !== '/ux-case-study' && path !== '/ux-case-study/export/indeed-pdf';
+    const cacheable = path !== '/status';
     const cache = (caches as unknown as { default: Cache }).default;
     const key = new Request(`${url.toString()}${url.search ? '&' : '?'}__b=${BUILD}`, { method: 'GET' });
     if (cacheable) {
