@@ -77,7 +77,7 @@ export default async function AdminPayments() {
       {refunds.length ? (
         <section className="stack">
           <h1 className="h2">Credit refund requests</h1>
-          <p className="small muted">Send the money back from Gumroad (or your provider) first, then mark it refunded here. That removes the amount from the creator’s credit.</p>
+          <p className="small muted">Send the money back from Whop (or your provider) first, then mark it refunded here. That removes the amount from the creator’s credit.</p>
           {refunds.map((r) => (
             <div key={r.id} className="card stack" style={{ ['--gap' as string]: '10px' }}>
               <p className="strong">
@@ -136,17 +136,17 @@ export default async function AdminPayments() {
       </section>
       <section className="card stack">
         <h2 className="h3">Confirm a sale by hand</h2>
-        <p className="small muted">If a creator paid but the ping never arrived, paste the order ref and the Gumroad sale id. The sale is re-checked with Gumroad before anything opens.</p>
+        <p className="small muted">If a client paid but the webhook never arrived, paste the order ref and the Whop payment id (<code>pay_...</code>). The payment is re-checked with Whop before anything opens.</p>
         <ActionForm action={confirmSaleAction} className="row row-wrap">
           <input className="input" name="ref" placeholder="Order ref" aria-label="Order ref" style={{ width: 240, height: 38 }} />
-          <input className="input" name="saleId" placeholder="Gumroad sale id" aria-label="Gumroad sale id" style={{ width: 240, height: 38 }} />
+          <input className="input" name="saleId" placeholder="Whop payment id (pay_...)" aria-label="Whop payment id" style={{ width: 240, height: 38 }} />
           <SubmitButton className="btn btn-sm btn-ink" pendingText="Checking…">
             Verify and fund
           </SubmitButton>
         </ActionForm>
       </section>
       <section className="stack">
-        <h2 className="h3">Gumroad pings</h2>
+        <h2 className="h3">Payment webhooks</h2>
         <div className="dt-wrap">
           <table className="dt">
             <thead>

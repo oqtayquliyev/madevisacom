@@ -143,16 +143,31 @@ export async function auditLog() {
   return db.all<{ id: string; actor_id: string | null; action: string; metadata_json: string; created_at: string }>('SELECT * FROM audit_events ORDER BY created_at DESC LIMIT 300');
 }
 
-/** For a ping that never arrived: confirm a sale id with Gumroad and attach it to an order ref. */
+/** For a webhook that never arrived: confirm a Whop payment ID (pay_...) or legacy Gumroad sale id and attach it to an order ref. */
 export async function confirmSaleManually(adminId: string, ref: string, saleId: string, e: AppEnv, fetchImpl: typeof fetch = fetch): Promise<{ ok: boolean; message: string }> {
-  if (!/^[A-Za-z0-9_=-]{4,80}$/.test(saleId)) return { ok: false, message: 'That does not look like a Gumroad sale id.' };
+  const cleanId = saleId.trim();
+  if (!/^[A-Za-z0-9_=-]{4,80}$/.test(cleanId)) return { ok: false, message: 'That does not look like a Whop payment id (pay_...) or sale id.' };
   const db = await getDb();
   const order = await db.get<{ allow_test: number }>('SELECT allow_test FROM orders WHERE ref = ?', [ref]);
-  const v = await verifySale(saleId, e, fetchImpl, { productIds: allowedProductIds(await getPricing(e)), allowTest: Boolean(order?.allow_test) });
-  if (!v.ok) return { ok: false, message: `Gumroad did not confirm this sale (${v.error}).` };
+  if (cleanId.startsWith('pay_') || (e.whop.apiKey && !e.gumroad.accessToken)) {
+    const { verifyWhopPayment } = await import('./whop.ts');
+    const w = await verifyWhopPayment(cleanId, e, fetchImpl);
+    if (!w.ok) return { ok: false, message: `Whop did not confirm this payment (${w.error}).` };
+    if (w.payment.refunded || w.payment.disputed) return { ok: false, message: 'That payment was refunded or disputed.' };
+    const outcome = await fulfilOrder(
+      ref,
+      { saleId: w.payment.id, productId: w.payment.planId || 'whop', priceCents: w.payment.amountCents, refunded: false, disputed: false, test: w.payment.test },
+      new Date(),
+      'whop_manual',
+    );
+    await audit('payment.manual_confirm', adminId, { ref, provider: 'whop', outcome });
+    return { ok: outcome === 'funded' || outcome === 'already_funded', message: outcome.replace(/_/g, ' ') };
+  }
+  const v = await verifySale(cleanId, e, fetchImpl, { productIds: allowedProductIds(await getPricing(e)), allowTest: Boolean(order?.allow_test) });
+  if (!v.ok) return { ok: false, message: `Provider did not confirm this sale (${v.error}).` };
   if (v.sale.refunded || v.sale.disputed) return { ok: false, message: 'That sale was refunded or disputed.' };
   const outcome = await fulfilOrder(ref, v.sale);
-  await audit('payment.manual_confirm', adminId, { ref, outcome });
+  await audit('payment.manual_confirm', adminId, { ref, provider: 'gumroad', outcome });
   return { ok: outcome === 'funded' || outcome === 'already_funded', message: outcome.replace(/_/g, ' ') };
 }
 

@@ -1,40 +1,19 @@
 'use client';
-// Trust row under every payment button: accepted cards, "Secure payment · Pay once · No subscription", the refund
-// promise. CheckoutOverlay shows the same row in a popup while the browser is sent to the secure checkout.
-import { useEffect, useState } from 'react';
+// Trust row under every payment button: accepted cards/wallets (rendered cleanly without probing missing /pay/*.svg files),
+// "Secure payment · Pay once · No subscription", and the refund promise.
 import { useFormStatus } from 'react-dom';
 
-// What Gumroad's checkout accepts. Each badge shows the official acceptance mark from /public/pay/<id>.svg when that
-// file is present (download them from each brand's media kit), otherwise a neutral text badge.
+// Accepted payment methods on Whop Checkout.
 const CARDS: [string, string][] = [
   ['visa', 'VISA'],
   ['mastercard', 'Mastercard'],
   ['amex', 'AMEX'],
   ['discover', 'Discover'],
-  ['jcb', 'JCB'],
-  ['paypal', 'PayPal'],
   ['applepay', 'Apple Pay'],
   ['googlepay', 'Google Pay'],
+  ['paypal', 'PayPal'],
+  ['cashapp', 'Cash App'],
 ];
-
-function Mark({ id, label }: { id: string; label: string }) {
-  const [img, setImg] = useState(false);
-  useEffect(() => {
-    const probe = new Image();
-    probe.onload = () => setImg(true);
-    probe.src = `/pay/${id}.svg`;
-  }, [id]);
-  return (
-    <li className={`pt-card pt-${id}${img ? ' pt-img' : ''}`} title={label}>
-      {img ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/pay/${id}.svg`} alt={label} height={22} />
-      ) : (
-        label
-      )}
-    </li>
-  );
-}
 
 function Lock() {
   return (
@@ -58,11 +37,13 @@ export function PayTrust({ compact = false }: { compact?: boolean }) {
     <div className={`pt${compact ? ' pt-compact' : ''}`}>
       <ul className="pt-cards" aria-label="Accepted payment methods">
         {CARDS.map(([id, label]) => (
-          <Mark key={id} id={id} label={label} />
+          <li key={id} className={`pt-card pt-${id}`} title={label}>
+            {label}
+          </li>
         ))}
       </ul>
       <p className="pt-line">
-        <Lock /> Secure payment <span aria-hidden="true">·</span> Pay once <span aria-hidden="true">·</span> No subscription
+        <Lock /> Secure checkout <span aria-hidden="true">·</span> Pay once <span aria-hidden="true">·</span> No subscription
       </p>
       <p className="pt-refund">
         <Shield /> Held until you approve the work. Unfilled roles are refunded in full.
@@ -74,7 +55,7 @@ export function PayTrust({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** A popup while a payment form submits and the browser goes to the checkout. Put it inside the <form>. */
+/** A popup while a payment form submits and the browser goes to Whop checkout. Put it inside the <form>. */
 export function CheckoutOverlay({ amount }: { amount?: string }) {
   const { pending } = useFormStatus();
   if (!pending) return null;
@@ -87,7 +68,7 @@ export function CheckoutPopup({ amount }: { amount?: string }) {
       <div className="pt-pop">
         <span className="pt-spin" aria-hidden="true" />
         <b>Redirecting to secure checkout{amount ? ` · ${amount}` : ''}</b>
-        <span className="pt-sub">You pay on Gumroad. You come back here as soon as the payment is confirmed.</span>
+        <span className="pt-sub">You pay safely on Whop. You come back here as soon as the payment is confirmed.</span>
         <PayTrust />
       </div>
     </div>

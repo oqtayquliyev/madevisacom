@@ -34,21 +34,27 @@ export interface FeeTier {
  * Admins can still set tiers in Admin → Pricing; that page shows what each tier leaves after Gumroad. */
 export const DEFAULT_FEE_TIERS: FeeTier[] = [{ fromCents: 0, clientPct: 10, proPct: 10 }];
 
-/** What Gumroad keeps from one sale: 10% + $0.50, plus card processing (about 2.9% + $0.30; +1.5% on international cards). */
+/** What Whop keeps from one card sale: 2.7% + $0.30 domestic (+1.5% international). No monthly fee, no 10% platform fee. */
+export const WHOP = { pct: 2.7, fixedCents: 30, internationalPct: 1.5 };
+/** Legacy Gumroad fee reference retained for comparison. */
 export const GUMROAD = { pct: 10, fixedCents: 50, processingPct: 2.9, processingFixedCents: 30, internationalPct: 1.5 };
 
-export function gumroadCost(saleCents: number, international = false): number {
-  const pct = GUMROAD.pct + GUMROAD.processingPct + (international ? GUMROAD.internationalPct : 0);
-  return Math.round((saleCents * pct) / 100) + GUMROAD.fixedCents + GUMROAD.processingFixedCents;
+export function whopFeeCost(saleCents: number, international = false): number {
+  const pct = WHOP.pct + (international ? WHOP.internationalPct : 0);
+  return Math.round((saleCents * pct) / 100) + WHOP.fixedCents;
 }
 
-/** What WhoIsMoth keeps on one fully paid table after Gumroad, before payout costs. */
-export function platformNet(budgetCents: number, tiers: FeeTier[], international = false): { clientFeeCents: number; proFeeCents: number; gumroadCents: number; netCents: number } {
+export function gumroadCost(saleCents: number, international = false): number {
+  return whopFeeCost(saleCents, international);
+}
+
+/** What MadeVisa keeps on one fully paid table after Whop processing fees, before payout costs. */
+export function platformNet(budgetCents: number, tiers: FeeTier[], international = false): { clientFeeCents: number; proFeeCents: number; gumroadCents: number; whopCents: number; netCents: number } {
   const f = feesFor(budgetCents, tiers);
   const clientFeeCents = Math.round((budgetCents * f.clientPct) / 100);
   const proFeeCents = Math.round((budgetCents * f.proPct) / 100);
-  const gumroadCents = gumroadCost(budgetCents + clientFeeCents, international);
-  return { clientFeeCents, proFeeCents, gumroadCents, netCents: clientFeeCents + proFeeCents - gumroadCents };
+  const whopCents = whopFeeCost(budgetCents + clientFeeCents, international);
+  return { clientFeeCents, proFeeCents, gumroadCents: whopCents, whopCents, netCents: clientFeeCents + proFeeCents - whopCents };
 }
 
 /** The fees for a team budget. */

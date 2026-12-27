@@ -11,7 +11,7 @@ export default async function AdminHome() {
   const checks: [string, boolean, string][] = [
     ['Google sign-in', Boolean(e.google), 'GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET'],
     ['Email (verification, resets)', emailConfigured(e), 'RESEND_API_KEY / EMAIL_FROM'],
-    ['Gumroad payments', paymentsReady(rules, e), `GUMROAD_WEBHOOK_SECRET / GUMROAD_ACCESS_TOKEN, plus ${rules.tiers.length} price tier(s)${rules.custom ? ' and a custom-amount product' : ''} (Admin → Pricing)`],
+    ['Whop payments', paymentsReady(rules, e), 'WHOP_API_KEY / WHOP_COMPANY_ID / WHOP_WEBHOOK_SECRET (see Admin → Whop setup)'],
     ['Daily housekeeping cron', Boolean(process.env.CRON_SECRET), 'CRON_SECRET'],
   ];
   return (
@@ -29,7 +29,7 @@ export default async function AdminHome() {
         <Stat n={s.takesToDecide} label="Takes awaiting creators" />
         <Stat n={s.openDisputes} label="Open disputes" href="/admin/disputes" />
         <Stat n={s.flagged} label="Flagged takes" href="/admin/disputes" />
-        <Stat n={money(s.fundedCents)} label="Funded via Gumroad" />
+        <Stat n={money(s.fundedCents)} label="Funded via Whop" />
         <Stat n={money(s.owedCents)} label="Owed to reviewers" href="/admin/payouts" />
       </div>
       <section>

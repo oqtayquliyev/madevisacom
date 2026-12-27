@@ -163,7 +163,7 @@ export async function fundAction(_: FormState, fd: FormData): Promise<FormState>
       not_configured: 'Payments are not set up on this server yet.',
       already_funded: 'This table is already funded.',
       nothing_due: 'Nothing is due on this table.',
-      no_product_for_amount: 'There is no Gumroad product for this amount yet. The admin needs to add a custom-amount product (Admin → Pricing).',
+      no_product_for_amount: 'Payments are not configured for this amount yet. Connect Whop in Admin → Whop setup.',
       not_found: 'Table not found.',
       not_owner: 'Only the client can pay for this table.',
     };

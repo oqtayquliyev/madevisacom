@@ -9,6 +9,13 @@ export interface AppEnv {
   email: { apiKey: string; from: string } | null;
   devPrintEmails: boolean;
   google: { clientId: string; clientSecret: string } | null;
+  whop: {
+    apiKey: string | null;
+    companyId: string | null;
+    webhookSecret: string | null;
+    defaultPlanId: string | null;
+    allowTestPurchases: boolean;
+  };
   gumroad: {
     productUrl: string | null;
     productId: string | null;
@@ -83,6 +90,9 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
       ? { clientId: source.GOOGLE_CLIENT_ID, clientSecret: source.GOOGLE_CLIENT_SECRET }
       : null;
 
+  const whopWebhookSecret = source.WHOP_WEBHOOK_SECRET || null;
+  if (whopWebhookSecret && whopWebhookSecret.length < 16) problems.push('WHOP_WEBHOOK_SECRET must be at least 16 characters');
+
   const webhookToken = source.GUMROAD_WEBHOOK_SECRET || null;
   if (webhookToken && webhookToken.length < 24) problems.push('GUMROAD_WEBHOOK_SECRET must be at least 24 characters');
   const productUrl = source.GUMROAD_PRODUCT_URL || null;
@@ -118,6 +128,13 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     email,
     devPrintEmails,
     google,
+    whop: {
+      apiKey: source.WHOP_API_KEY || null,
+      companyId: source.WHOP_COMPANY_ID || null,
+      webhookSecret: whopWebhookSecret,
+      defaultPlanId: source.WHOP_DEFAULT_PLAN_ID || null,
+      allowTestPurchases: bool(source.WHOP_ALLOW_TEST_PURCHASES),
+    },
     gumroad: {
       productUrl,
       productId: source.GUMROAD_PRODUCT_ID || null,
@@ -145,9 +162,13 @@ export function setEnvForTests(e: AppEnv | null): void {
   cached = e;
 }
 
-/** Paid tables need a Gumroad product, its ID, the ping token and an API token to confirm each sale. */
+/** Whop is the primary checkout provider; Gumroad stays supported only if its legacy env vars are configured. */
+export function whopConfigured(e: AppEnv = env()): boolean {
+  return Boolean(e.whop.apiKey && e.whop.companyId && e.whop.webhookSecret);
+}
+
 export function paymentsConfigured(e: AppEnv = env()): boolean {
-  return Boolean(e.gumroad.productUrl && e.gumroad.productId && e.gumroad.webhookToken && e.gumroad.accessToken);
+  return whopConfigured(e) || Boolean(e.gumroad.productUrl && e.gumroad.productId && e.gumroad.webhookToken && e.gumroad.accessToken);
 }
 
 export function emailConfigured(e: AppEnv = env()): boolean {

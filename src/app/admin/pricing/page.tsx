@@ -15,32 +15,31 @@ export default async function AdminPricing() {
   // Offer the default amounts as empty rows to fill in.
   for (const c of DEFAULT_PRESETS) if (!rows.some((x) => Number(x.dollars) * 100 === c)) rows.push({ dollars: String(c / 100), url: '', productId: '' });
   while (rows.length < 8) rows.push({ dollars: '', url: '', productId: '' });
-  const ping = `${e.appUrl}/api/webhooks/gumroad?token=${e.gumroad.webhookToken ? '•••• (GUMROAD_WEBHOOK_SECRET)' : '<GUMROAD_WEBHOOK_SECRET>'}`;
+  const ping = `${e.appUrl}/api/webhooks/whop`;
   return (
     <div className="stack" style={{ ['--gap' as string]: '24px' }}>
       <div>
-        <h1 className="h2">Pricing and Gumroad</h1>
+        <h1 className="h2">Pricing and Whop</h1>
         <p className="muted" style={{ marginTop: 6 }}>
-          Clients pick one budget: a fixed amount (a button, each linked to its own Gumroad product), or any other amount from ${MIN_BUDGET_CENTS / 100} through one pay-what-you-want product.
+          Whop creates dynamic one-time checkouts automatically for any budget from ${MIN_BUDGET_CENTS / 100} up. Optional tier rows below let you attach fixed Whop plans (<code>plan_...</code>) or checkout links.
         </p>
       </div>
       <div className="card card-mist small stack" style={{ ['--gap' as string]: '6px' }}>
         <p className="strong">Status: {paymentsReady(r, e) ? <span className="pill pill-ok">Taking payments</span> : <span className="pill pill-warn">Not taking payments yet</span>}</p>
         <p>
-          Ping URL (Gumroad → Settings → Advanced → Ping): <code>{ping}</code>
+          Webhook URL (Whop → Developer → Webhooks): <code>{ping}</code>
         </p>
         <p>
-          API token: {e.gumroad.accessToken ? 'set' : <b>missing (GUMROAD_ACCESS_TOKEN)</b>} · Ping secret: {e.gumroad.webhookToken ? 'set' : <b>missing (GUMROAD_WEBHOOK_SECRET)</b>}
+          API key: {e.whop.apiKey ? 'set' : <b>missing (WHOP_API_KEY)</b>} · Company ID: {e.whop.companyId ? 'set' : <b>missing (WHOP_COMPANY_ID)</b>} · Webhook secret: {e.whop.webhookSecret ? 'set' : <b>missing (WHOP_WEBHOOK_SECRET)</b>}
         </p>
         <details>
           <summary className="strong" style={{ cursor: 'pointer' }}>
-            How to set up each Gumroad product
+            How to connect Whop checkout
           </summary>
           <ol style={{ margin: '8px 0 0', paddingLeft: 18 }}>
-            <li>In Gumroad, create a digital product per amount, for example “MadeVisa table · $50”, priced exactly $50. Turn off “Pay what you want”.</li>
-            <li>For other amounts create one more product, “MadeVisa table · custom”, price $25, with “Pay what you want” on (so $25 is the minimum and there is no maximum).</li>
-            <li>Copy each product’s link (gumroad.com/l/…) and its product ID (Product → Advanced) into the rows below.</li>
-            <li>Test it: as an admin, open one of your own tables and pay. Buying your own product on Gumroad is a test purchase; it is accepted for orders an admin starts. Or use “Admin test: mark as paid”, or the Test lab.</li>
+            <li>Set <code>WHOP_API_KEY</code>, <code>WHOP_COMPANY_ID</code>, and <code>WHOP_WEBHOOK_SECRET</code> — dynamic checkout links are created automatically with no extra products needed.</li>
+            <li>Optional: create fixed Whop plans or checkout links and paste their URL and <code>plan_...</code> ID below to pin specific tiers.</li>
+            <li>See <b>Admin → Whop setup</b> for webhook events and reusable catalog keys for future paid products.</li>
           </ol>
         </details>
       </div>
@@ -50,24 +49,24 @@ export default async function AdminPricing() {
         <p className="small muted">Leave a row empty to drop it. Amounts in whole dollars, ${MIN_BUDGET_CENTS / 100} or more. These are the buttons clients see.</p>
         <div className="tier-table">
           <span className="tiny muted">Amount ($)</span>
-          <span className="tiny muted">Gumroad product link</span>
-          <span className="tiny muted">Product ID</span>
+          <span className="tiny muted">Whop checkout link (optional)</span>
+          <span className="tiny muted">Plan ID (plan_...)</span>
           {rows.map((t, i) => (
             <div key={i} className="tier-row">
               <input className="input" name="tierDollars" defaultValue={t.dollars} inputMode="numeric" placeholder="55" aria-label={`Tier ${i + 1} amount`} />
-              <input className="input" name="tierUrl" defaultValue={t.url} placeholder="https://you.gumroad.com/l/table-50" aria-label={`Tier ${i + 1} link`} />
-              <input className="input" name="tierProductId" defaultValue={t.productId} placeholder="AbC123==" aria-label={`Tier ${i + 1} product id`} />
+              <input className="input" name="tierUrl" defaultValue={t.url} placeholder="https://whop.com/checkout/plan_..." aria-label={`Tier ${i + 1} link`} />
+              <input className="input" name="tierProductId" defaultValue={t.productId} placeholder="plan_abc123" aria-label={`Tier ${i + 1} plan id`} />
             </div>
           ))}
         </div>
         <h2 className="h3" style={{ marginTop: 18 }}>
-          Custom amount (pay what you want, minimum ${MIN_BUDGET_CENTS / 100})
+          Fallback custom checkout link (optional)
         </h2>
-        <p className="small muted">Used for amounts that have no tier, deposits and balances. Defaults to GUMROAD_PRODUCT_URL / GUMROAD_PRODUCT_ID.</p>
+        <p className="small muted">Only needed if you are not using the Whop API key for automatic dynamic checkout links.</p>
         <div className="tier-row">
           <input className="input" defaultValue="any" disabled aria-label="Any amount" />
-          <input className="input" name="customUrl" defaultValue={r.custom?.url ?? ''} placeholder="https://you.gumroad.com/l/table-custom" aria-label="Custom product link" />
-          <input className="input" name="customProductId" defaultValue={r.custom?.productId ?? ''} placeholder="XyZ789==" aria-label="Custom product id" />
+          <input className="input" name="customUrl" defaultValue={r.custom?.url ?? ''} placeholder="https://whop.com/checkout/plan_..." aria-label="Custom product link" />
+          <input className="input" name="customProductId" defaultValue={r.custom?.productId ?? ''} placeholder="plan_xyz789" aria-label="Custom plan id" />
         </div>
         <h2 className="h3" style={{ marginTop: 18 }}>
           Payoneer (confirmed by hand)
@@ -135,7 +134,7 @@ export default async function AdminPricing() {
                 <th className="r">Client pays</th>
                 <th className="r">Professionals get</th>
                 <th className="r">MadeVisa (before payment fees)</th>
-                <th className="r">Gumroad keeps (intl card)</th>
+                <th className="r">Whop keeps (intl card)</th>
                 <th className="r">MadeVisa net</th>
               </tr>
             </thead>
@@ -154,7 +153,7 @@ export default async function AdminPricing() {
                       {usdc(b - pro)} <span className="tiny muted">(−{f.proPct}%)</span>
                     </td>
                     <td className="r num">{usdc(fee + pro)}</td>
-                    <td className="r num">{usdc(platformNet(b, r.feeTiers, true).gumroadCents)}</td>
+                    <td className="r num">{usdc(platformNet(b, r.feeTiers, true).whopCents)}</td>
                     <td className="r num" style={{ color: platformNet(b, r.feeTiers, true).netCents <= 0 ? 'var(--bad)' : 'var(--ok)', fontWeight: 600 }}>
                       {usdc(platformNet(b, r.feeTiers, true).netCents)}
                     </td>
@@ -164,9 +163,9 @@ export default async function AdminPricing() {
             </tbody>
           </table>
         </div>
-        <p className="small muted">Gumroad estimate: 10% + $0.50 per sale plus card processing (2.9% + $0.30, +1.5% international). A red net means that tier loses money.</p>
+        <p className="small muted">Whop estimate: 2.7% + $0.30 domestic (+1.5% international cards), with no 10% platform fee. A red net means that tier loses money.</p>
         <p className="small muted">
-          Gumroad tier prices are what the client pays, so for budgets $25 / $50 / $100 / $150 / $250 / $500 make products at{' '}
+          Dynamic Whop checkouts charge the exact total automatically: for budgets $25 / $50 / $100 / $150 / $250 / $500, clients pay{' '}
           {[2500, 5000, 10000, 15000, 25000, 50000].map((b) => usdc(b + Math.round((b * feesFor(b, r.feeTiers).clientPct) / 100))).join(' / ')}.
         </p>
         <h2 className="h3" style={{ marginTop: 18 }}>
@@ -181,7 +180,7 @@ export default async function AdminPricing() {
         </label>
         <label className="check" style={{ marginTop: 12 }}>
           <input type="checkbox" name="adminTestPurchases" defaultChecked={r.adminTestPurchases} />
-          <span>Accept Gumroad test purchases on orders an admin starts (for testing with your own account)</span>
+          <span>Accept Whop test purchases on orders an admin starts (for testing with your own account)</span>
         </label>
         <div style={{ marginTop: 18 }}>
           <SubmitButton pendingText="Saving…">Save pricing</SubmitButton>

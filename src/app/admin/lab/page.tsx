@@ -50,7 +50,7 @@ export default async function AdminLab({ searchParams }: { searchParams: Promise
               <input type="radio" name="owner" value="sandbox" defaultChecked /> <span>Sandbox client (Lab Client)</span>
             </label>
             <label className="check small">
-              <input type="radio" name="owner" value="me" /> <span>Me (my admin account, so I can also pay through real Gumroad as a test purchase)</span>
+              <input type="radio" name="owner" value="me" /> <span>Me (my admin account, so I can also test through real Whop checkout)</span>
             </label>
           </fieldset>
           <label className="field" style={{ width: 200, margin: 0 }}>

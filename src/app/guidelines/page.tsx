@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Reviewer rules' };
 export default function Guidelines() {
   return (
     <LegalPage title="Reviewer rules">
-      <p>WHOISMOTH works when takes are honest and specific. These rules apply to every seat and every table.</p>
+      <p>MadeVisa works when takes are honest and specific. These rules apply to every seat and every table.</p>
       <h2>Contribution modes</h2>
       <p>Every seat declares one mode before you accept it. The rules cannot change after you accept.</p>
       <ul>
@@ -19,7 +19,7 @@ export default function Guidelines() {
         ))}
       </ul>
       <h2>The Human Contribution Protocol</h2>
-      <p>WHOISMOTH rewards what you genuinely contribute, not how polished your words are. A short, honest take beats a long, polished one. We do not use AI-text detectors, and we do not penalize non-native English, an unusual writing style, or AI help that your seat’s mode allows.</p>
+      <p>MadeVisa rewards what you genuinely contribute, not how polished your words are. A short, honest take beats a long, polished one. We do not use AI-text detectors, and we do not penalize non-native English, an unusual writing style, or AI help that your seat’s mode allows.</p>
       <ul>
         <li>You accept the seat’s terms (mode, evidence, criteria, reward, deadline) before you start.</li>
         <li>Where the seat needs it, you write your first observations before your assessment: what you did, what you expected, what happened.</li>
@@ -50,7 +50,7 @@ export default function Guidelines() {
       <h2>Working in order, holds and badges</h2>
       <p>Tables can run all at once or in order. In an ordered table each role starts after the one before it is approved and reads their summary first. You hold a seat for up to 48 hours (shorter if you let holds lapse); asking the client a question pauses the clock for up to 5 days. How many seats you can hold depends on your level: New 2, Established 3, Trusted 5, Pro 8. Seats priced above $50 need a role badge, earned with 3 approved takes in that role. Security tester seats only open once the client has proved they own the domain, and you may only test what the client authorized.</p>
       <h2>Messages</h2>
-      <p>Talk to the client on the seat’s message thread or in the table chat. Emails, phone numbers and chat handles are hidden automatically so both sides stay protected. <b>Paying or being paid outside WHOISMOTH is a permanent ban for everyone involved</b> (see the <a href="/terms#off-platform">terms</a>).</p>
+      <p>Talk to the client on the seat’s message thread or in the table chat. Emails, phone numbers and chat handles are hidden automatically so both sides stay protected. <b>Paying or being paid outside MadeVisa is a permanent ban for everyone involved</b> (see the <a href="/terms#off-platform">terms</a>).</p>
       <h2>Free seats and the leaderboard</h2>
       <p>Free practice seats earn half the XP of paid ones, and at most three XP-earning approvals count per client per week, so the leaderboard rewards variety and quality, not volume.</p>
       <h2>Rewards and reputation</h2>

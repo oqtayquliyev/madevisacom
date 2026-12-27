@@ -1,5 +1,5 @@
 export function LegalPage({ title, children }: { title: string; children: React.ReactNode }) {
-  const operator = process.env.OPERATOR_NAME || 'the operator of WHOISMOTH';
+  const operator = process.env.OPERATOR_NAME || 'the operator of MadeVisa';
   return (
     <div className="wrap wrap-narrow section prose">
       <h1 className="h2" style={{ marginBottom: 8 }}>

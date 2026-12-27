@@ -85,21 +85,21 @@ export function FundingPanel({ f }: { f: FundingInfo }) {
           {f.paymentsReady ? (
             <ActionForm action={fundAction}>
               <input type="hidden" name="productId" value={f.productId} />
-              <SubmitButton className="btn btn-ember btn-block" pendingText="Opening Gumroad…">
+              <SubmitButton className="btn btn-ember btn-block" pendingText="Opening Whop…">
                 {label}: {usd(f.next.amountCents)}
               </SubmitButton>
               <p className="tiny muted" style={{ marginTop: 6 }}>
                 {f.checkout?.fixed
-                  ? `Secure checkout on Gumroad at a fixed ${usd(f.next.amountCents)}.`
-                  : `Secure checkout on Gumroad. If it asks for an amount, enter exactly ${usd(f.next.amountCents)}.`}{' '}
+                  ? `Secure checkout on Whop for exactly ${usd(f.next.amountCents)}.`
+                  : `Secure checkout on Whop for ${usd(f.next.amountCents)}.`}{' '}
                 Confirmed within a minute.
-                {f.isAdmin ? ' Admin: buying with your own Gumroad account makes a test purchase, and it is accepted for this order.' : ''}
+                {f.isAdmin ? ' Admin: test orders started from your admin account are supported.' : ''}
               </p>
               <PayTrust compact />
               <CheckoutOverlay amount={usd(f.next.amountCents)} />
             </ActionForm>
           ) : f.payoneerEnabled ? null : (
-            <p className="notice notice-warn small">Payments are not set up on this server yet.{f.isAdmin ? ' Add Gumroad products in Admin → Pricing.' : ''}</p>
+            <p className="notice notice-warn small">Payments are not set up on this server yet.{f.isAdmin ? ' Connect Whop in Admin → Whop setup.' : ''}</p>
           )}
           {f.canSimulate ? (
             <ActionForm action={simulatePaymentAction}>

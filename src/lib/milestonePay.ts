@@ -8,6 +8,8 @@ import type { AppEnv } from './env.ts';
 import { audit } from './audit.ts';
 import { notify } from './notify.ts';
 import { getPricing, paymentsReady } from './settings.ts';
+import { whopConfigured } from './env.ts';
+import { createWhopCheckout } from './whop.ts';
 import { checkoutFor, feesFor, MIN_BUDGET_CENTS } from './budget.ts';
 
 export const MILESTONE_PRESETS = [2500, 5000, 10000, 25000, 50000];
@@ -41,12 +43,39 @@ export async function startMilestoneFunding(milestoneId: string, userId: string,
   if (m.status !== 'proposed' || !m.amount_cents) return { ok: false, error: 'This milestone has nothing to pay.' };
   if (m.pstatus !== 'open') return { ok: false, error: 'Fund the project first. Milestones are paid on running projects.' };
   const charge = milestoneCharge(Number(m.amount_cents), Number(m.pool), rules.feeTiers);
-  const checkout = checkoutFor(charge.total, rules);
-  if (!checkout) return { ok: false, error: 'There is no Gumroad product for this amount yet. The admin needs to add a custom-amount product.' };
   const ref = randomId(18);
+  const allowTest = opts.isAdmin && rules.adminTestPurchases ? 1 : 0;
+
+  if (whopConfigured(e)) {
+    const p = await db.get<{ slug: string }>('SELECT slug FROM products WHERE id = ?', [m.product_id]);
+    const whopRes = await createWhopCheckout(
+      {
+        amountCents: charge.total,
+        title: `MadeVisa milestone · ${m.title}`,
+        redirectUrl: `${e.appUrl}${p ? `/p/${p.slug}/workspace#milestones` : '/dashboard'}`,
+        metadata: {
+          madevisa_ref: ref,
+          whoismoth_ref: ref,
+          order_kind: `${MS_KIND}${m.id}`,
+          product_id: m.product_id,
+          user_id: userId,
+        },
+      },
+      e,
+    );
+    if (!whopRes.ok) return { ok: false, error: `Could not create Whop checkout (${whopRes.error}).` };
+    await db.run(
+      "INSERT INTO orders (id, product_id, ref, amount_cents, status, created_at, kind, gumroad_product_id, verification_method, allow_test, created_by) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, 'whop_pending', ?, ?)",
+      [randomId(), m.product_id, ref, charge.total, nowIso(now), `${MS_KIND}${m.id}`, whopRes.configId || 'whop', allowTest, userId],
+    );
+    return { ok: true, url: whopRes.purchaseUrl, amountCents: charge.total };
+  }
+
+  const checkout = checkoutFor(charge.total, rules);
+  if (!checkout) return { ok: false, error: 'Configure Whop in Admin → Whop setup (or add a checkout link in Admin → Pricing).' };
   await db.run(
     "INSERT INTO orders (id, product_id, ref, amount_cents, status, created_at, kind, gumroad_product_id, allow_test, created_by) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)",
-    [randomId(), m.product_id, ref, charge.total, nowIso(now), `${MS_KIND}${m.id}`, checkout.productId, opts.isAdmin && rules.adminTestPurchases ? 1 : 0, userId],
+    [randomId(), m.product_id, ref, charge.total, nowIso(now), `${MS_KIND}${m.id}`, checkout.productId, allowTest, userId],
   );
   const url = new URL(checkout.url);
   url.searchParams.set('whoismoth_ref', ref);

@@ -57,6 +57,10 @@ jobs:
             [ "$next" -ge "$end" ] && break
             sleep $(( next - $(date +%s) > 0 ? next - $(date +%s) : 0 ))
           done
+      - name: Notify IndexNow of fresh URLs
+        if: ${{ success() }}
+        continue-on-error: true
+        run: npx tsx scripts/ping-indexnow.ts
       - name: Start the next run
         if: ${{ success() }}
         env:

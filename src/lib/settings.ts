@@ -2,7 +2,7 @@
 // Pricing: Gumroad price tiers (one product per fixed amount), the custom pay-what-you-want product,
 // the deposit rule for big budgets and the per-table seat limit.
 import { getDb, nowIso, type Db } from './db.ts';
-import { env, type AppEnv } from './env.ts';
+import { env, whopConfigured, type AppEnv } from './env.ts';
 import { DEFAULT_FEE_TIERS, DEFAULT_RULES, HARD_MAX_SEATS, MIN_BUDGET_CENTS, MIN_SEATS, type FeeTier, type PricingRules, type Tier } from './budget.ts';
 import { audit } from './audit.ts';
 
@@ -60,17 +60,24 @@ export function allowedProductIds(rules: PricingRules, e: AppEnv = env()): strin
   return [...new Set([e.gumroad.productId, rules.custom?.productId, ...rules.tiers.map((t) => t.productId)].filter((x): x is string => Boolean(x)))];
 }
 
-/** Gumroad can take money: the ping token, an API token to confirm sales, and at least one product. */
+/** Payments are ready when Whop is configured (preferred dynamic checkout), or legacy Gumroad fallback. */
 export function paymentsReady(rules: PricingRules, e: AppEnv = env()): boolean {
+  if (whopConfigured(e)) return true;
   return Boolean(e.gumroad.webhookToken && e.gumroad.accessToken && (rules.custom || rules.tiers.some((t) => t.url && t.productId)));
 }
 
-function cleanGumroadUrl(v: unknown): string | null {
+function cleanCheckoutUrl(v: unknown): string | null {
   if (typeof v !== 'string' || !v.trim()) return null;
   try {
     const u = new URL(v.trim());
     if (u.protocol !== 'https:') return null;
-    if (!/(^|\.)gumroad\.com$/i.test(u.hostname) && !/^gum\.co$/i.test(u.hostname)) return null;
+    if (
+      !/(^|\.)whop\.com$/i.test(u.hostname) &&
+      !/(^|\.)gumroad\.com$/i.test(u.hostname) &&
+      !/^gum\.co$/i.test(u.hostname)
+    ) {
+      return null;
+    }
     return u.toString();
   } catch {
     return null;
@@ -103,9 +110,9 @@ export async function savePricing(adminId: string, input: PricingInput): Promise
     if (!raw && !url && !pid) continue;
     const cents = Math.round(Number(raw) * 100);
     if (!Number.isFinite(cents) || cents < MIN_BUDGET_CENTS) return { ok: false, error: `Every price tier must be at least $${MIN_BUDGET_CENTS / 100}.` };
-    const clean = cleanGumroadUrl(url);
-    if (!clean) return { ok: false, error: `The link for the $${cents / 100} tier must be an https Gumroad product link.` };
-    if (!/^[A-Za-z0-9_=-]{4,80}$/.test(pid)) return { ok: false, error: `Add the Gumroad product id for the $${cents / 100} tier.` };
+    const clean = cleanCheckoutUrl(url);
+    if (!clean) return { ok: false, error: `The link for the $${cents / 100} tier must be an https Whop checkout link.` };
+    if (!/^[A-Za-z0-9_=-]{4,80}$/.test(pid)) return { ok: false, error: `Add the Whop plan ID for the $${cents / 100} tier.` };
     if (tiers.some((x) => x.cents === cents)) return { ok: false, error: `There are two tiers for $${cents / 100}.` };
     tiers.push({ cents, url: clean, productId: pid });
   }
@@ -114,9 +121,9 @@ export async function savePricing(adminId: string, input: PricingInput): Promise
   const cp = String(input.customProductId ?? '').trim();
   let custom: PricingRules['custom'] = null;
   if (cu || cp) {
-    const clean = cleanGumroadUrl(cu);
-    if (!clean) return { ok: false, error: 'The custom amount link must be an https Gumroad product link.' };
-    if (!/^[A-Za-z0-9_=-]{4,80}$/.test(cp)) return { ok: false, error: 'Add the Gumroad product id of the custom amount product.' };
+    const clean = cleanCheckoutUrl(cu);
+    if (!clean) return { ok: false, error: 'The custom amount link must be an https Whop checkout link.' };
+    if (!/^[A-Za-z0-9_=-]{4,80}$/.test(cp)) return { ok: false, error: 'Add the Whop plan/product ID of the custom amount product.' };
     custom = { url: clean, productId: cp };
   }
   const above = Math.round(Number(input.depositAboveDollars ?? 0) * 100);

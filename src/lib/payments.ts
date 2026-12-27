@@ -20,6 +20,9 @@ import { voidTableRewards } from './settlement.ts';
 import { sendMatchAlerts } from './alerts.ts';
 import { notify } from './notify.ts';
 import { getPricing, allowedProductIds, paymentsReady } from './settings.ts';
+import { whopConfigured } from './env.ts';
+import { createWhopCheckout, extractWhopPayment, verifyWhopPayment, verifyWhopWebhookSignature } from './whop.ts';
+import { fulfilCatalogPayment } from './checkout.ts';
 import { balanceDue, checkoutFor, coveredRewards } from './budget.ts';
 import { committedRewards, creditPendingReward } from './takes.ts';
 import { activatePaidMilestone } from './milestonePay.ts';
@@ -93,8 +96,8 @@ export async function startFunding(productId: string, userId: string, e: AppEnv,
   const rules = await getPricing(e);
   if (!paymentsReady(rules, e)) return { ok: false, error: 'not_configured' };
   const db = await getDb();
-  const p = await db.get<{ owner_id: string; status: string; reward_pool_cents: number; fee_cents: number; budget_cents: number; paid_cents: number; deposit_cents: number }>(
-    'SELECT owner_id, status, reward_pool_cents, fee_cents, budget_cents, paid_cents, deposit_cents FROM products WHERE id = ?',
+  const p = await db.get<{ owner_id: string; slug: string; name: string; status: string; reward_pool_cents: number; fee_cents: number; budget_cents: number; paid_cents: number; deposit_cents: number }>(
+    'SELECT owner_id, slug, name, status, reward_pool_cents, fee_cents, budget_cents, paid_cents, deposit_cents FROM products WHERE id = ?',
     [productId],
   );
   if (!p) return { ok: false, error: 'not_found' };
@@ -102,10 +105,39 @@ export async function startFunding(productId: string, userId: string, e: AppEnv,
   if (p.status !== 'awaiting_funding' && p.status !== 'open' && p.status !== 'closed') return { ok: false, error: 'already_funded' };
   const next = nextPayment(p);
   if (!next) return { ok: false, error: p.status === 'awaiting_funding' ? 'already_funded' : 'nothing_due' };
-  const checkout = checkoutFor(next.amountCents, rules);
-  if (!checkout) return { ok: false, error: 'no_product_for_amount' };
   const ref = randomId(18);
   const allowTest = Boolean(opts.isAdmin && rules.adminTestPurchases);
+
+  // Primary path: dynamic Whop Checkout Configuration (works for ANY exact amount — no manual links required).
+  if (whopConfigured(e)) {
+    const tierMatch = rules.tiers.find((t) => t.cents === next.amountCents && /^plan_/i.test(t.productId));
+    const whopRes = await createWhopCheckout(
+      {
+        amountCents: next.amountCents,
+        planId: tierMatch?.productId ?? null,
+        title: `MadeVisa · ${p.name} (${next.kind})`,
+        redirectUrl: `${e.appUrl}/p/${p.slug}?checkout=confirming#pay`,
+        metadata: {
+          madevisa_ref: ref,
+          whoismoth_ref: ref,
+          order_kind: next.kind,
+          product_id: productId,
+          user_id: userId,
+        },
+      },
+      e,
+    );
+    if (!whopRes.ok) return { ok: false, error: 'not_configured' };
+    await db.run(
+      "INSERT INTO orders (id, product_id, ref, amount_cents, status, created_at, kind, gumroad_product_id, verification_method, allow_test, created_by) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, 'whop_pending', ?, ?)",
+      [randomId(), productId, ref, next.amountCents, nowIso(now), next.kind, whopRes.configId || tierMatch?.productId || 'whop', allowTest ? 1 : 0, userId],
+    );
+    return { ok: true, url: whopRes.purchaseUrl, amountCents: next.amountCents, kind: next.kind, fixed: true };
+  }
+
+  // Fallback path: static checkout link (Whop link or legacy Gumroad).
+  const checkout = checkoutFor(next.amountCents, rules);
+  if (!checkout) return { ok: false, error: 'no_product_for_amount' };
   await db.run(
     "INSERT INTO orders (id, product_id, ref, amount_cents, status, created_at, kind, gumroad_product_id, allow_test, created_by) VALUES (?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)",
     [randomId(), productId, ref, next.amountCents, nowIso(now), next.kind, checkout.productId, allowTest ? 1 : 0, userId],
@@ -113,8 +145,6 @@ export async function startFunding(productId: string, userId: string, e: AppEnv,
   const url = new URL(checkout.url);
   url.searchParams.set(REF_PARAM, ref);
   url.searchParams.set('wanted', 'true');
-  // A fixed tier already has the right price. For the custom product, prefill the amount where Gumroad supports it;
-  // the amount is also shown on our page, and the server checks the paid price either way.
   if (!checkout.fixed) url.searchParams.set('price', (next.amountCents / 100).toFixed(2));
   return { ok: true, url: url.toString(), amountCents: next.amountCents, kind: next.kind, fixed: checkout.fixed };
 }
@@ -273,6 +303,132 @@ export async function handleGumroadPing(rawBody: string, providedToken: string |
   const outcome = await fulfilOrder(ref, v.sale);
   if (outcome === 'funded') {
     // The table just opened: tell reviewers whose skills match. A failure here must never undo a payment.
+    try {
+      const o = await db.get<{ product_id: string }>('SELECT product_id FROM orders WHERE ref = ?', [ref]);
+      if (o) await sendMatchAlerts(o.product_id);
+    } catch {
+      /* alerts are best effort */
+    }
+  }
+  const good = outcome === 'funded' || outcome === 'already_funded';
+  await finish(good ? outcome : 'rejected', good ? null : outcome);
+  return { httpStatus: 200, outcome };
+}
+
+// ---------- inbound Whop webhook (Standard Webhooks HMAC-SHA256) ----------
+
+export async function handleWhopWebhook(
+  rawBody: string,
+  headers: Headers,
+  e: AppEnv,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ httpStatus: number; outcome: string }> {
+  const sig = verifyWhopWebhookSignature(rawBody, headers, e.whop.webhookSecret);
+  if (!sig.ok) return { httpStatus: 401, outcome: 'bad_signature' };
+  if (rawBody.length > 256_000) return { httpStatus: 413, outcome: 'too_large' };
+
+  let event: { id?: string; type?: string; data?: Record<string, unknown> } | null = null;
+  try {
+    event = JSON.parse(rawBody) as { id?: string; type?: string; data?: Record<string, unknown> };
+  } catch {
+    return { httpStatus: 400, outcome: 'invalid_json' };
+  }
+  const eventType = String(event?.type ?? '');
+  const data = event?.data && typeof event.data === 'object' ? event.data : {};
+  const parsed = extractWhopPayment(data);
+  const eventKey = sha256(`whop:${event?.id || sig.webhookId}`);
+  const db = await getDb();
+
+  const fresh = await db.run(
+    `INSERT INTO payment_events (id, event_key, external_sale_id, outcome, error_code, received_at)
+     VALUES (?, ?, ?, 'processing', NULL, ?) ON CONFLICT (event_key) DO NOTHING`,
+    [randomId(), eventKey, parsed.id || null, nowIso()],
+  );
+  if (!fresh) return { httpStatus: 200, outcome: 'duplicate_event' };
+  const finish = (outcome: string, code: string | null) =>
+    db.run('UPDATE payment_events SET outcome = ?, error_code = ? WHERE event_key = ?', [outcome, code, eventKey]);
+
+  // Handle refunds & disputes cleanly.
+  if (
+    eventType === 'payment.refunded' ||
+    eventType === 'refund.created' ||
+    eventType === 'dispute.created' ||
+    eventType === 'chargeback.created' ||
+    parsed.refunded ||
+    parsed.disputed
+  ) {
+    const saleId = String(parsed.id || (data.payment_id ?? ''));
+    const found = saleId ? await markOrderRefunded(saleId) : false;
+    await finish('refunded', found ? null : 'unknown_sale');
+    return { httpStatus: 200, outcome: 'refunded' };
+  }
+
+  if (eventType !== 'payment.succeeded') {
+    await finish('ignored', eventType || 'unsupported_event');
+    return { httpStatus: 200, outcome: 'ignored' };
+  }
+
+  if (!parsed.id) {
+    await finish('rejected', 'missing_payment_id');
+    return { httpStatus: 200, outcome: 'rejected' };
+  }
+
+  // Re-verify directly with Whop API whenever WHOP_API_KEY is configured.
+  let payment = parsed;
+  if (e.whop.apiKey) {
+    const v = await verifyWhopPayment(parsed.id, e, fetchImpl);
+    if (!v.ok) {
+      if (v.transient) {
+        await db.run('DELETE FROM payment_events WHERE event_key = ?', [eventKey]);
+        return { httpStatus: 503, outcome: 'retry' };
+      }
+      await finish('rejected', v.error);
+      return { httpStatus: 200, outcome: 'rejected' };
+    }
+    payment = v.payment;
+    if (payment.refunded || payment.disputed) {
+      await markOrderRefunded(payment.id);
+      await finish('refunded', null);
+      return { httpStatus: 200, outcome: 'refunded' };
+    }
+  }
+
+  const ref = payment.metadata.madevisa_ref || payment.metadata.whoismoth_ref || parsed.metadata.madevisa_ref || parsed.metadata.whoismoth_ref || '';
+  const orderKind = payment.metadata.order_kind || parsed.metadata.order_kind || '';
+
+  // Extensible catalog products (featured jobs, certificates, memberships, CV reviews, future paid items).
+  if (orderKind.startsWith('catalog:')) {
+    const userId = payment.metadata.user_id || parsed.metadata.user_id;
+    const catOutcome = await fulfilCatalogPayment(orderKind, payment.id, userId, payment.amountCents, ref);
+    await finish(catOutcome, catOutcome === 'fulfilled' ? null : 'unknown_catalog_item');
+    return { httpStatus: 200, outcome: catOutcome };
+  }
+
+  if (!ref || !/^[A-Za-z0-9_-]{10,40}$/.test(ref)) {
+    await finish('rejected', 'unknown_reference');
+    return { httpStatus: 200, outcome: 'rejected' };
+  }
+
+  const orderRow = await db.get<{ allow_test: number }>('SELECT allow_test FROM orders WHERE ref = ?', [ref]);
+  if (payment.test && !e.whop.allowTestPurchases && !orderRow?.allow_test) {
+    await finish('rejected', 'test_purchase_rejected');
+    return { httpStatus: 200, outcome: 'rejected' };
+  }
+
+  const outcome = await fulfilOrder(
+    ref,
+    {
+      saleId: payment.id,
+      productId: payment.planId || 'whop',
+      priceCents: payment.amountCents,
+      refunded: payment.refunded,
+      disputed: payment.disputed,
+      test: payment.test,
+    },
+    new Date(),
+    'whop_webhook',
+  );
+  if (outcome === 'funded') {
     try {
       const o = await db.get<{ product_id: string }>('SELECT product_id FROM orders WHERE ref = ?', [ref]);
       if (o) await sendMatchAlerts(o.product_id);

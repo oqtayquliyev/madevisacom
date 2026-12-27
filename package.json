@@ -4,7 +4,7 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "build": "node scripts/photo-manifest.mjs && next build",
+    "build": "node scripts/photo-manifest.mjs && NODE_OPTIONS=--max-old-space-size=4096 next build",
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "start": "next start -p 3000 -H 0.0.0.0",
     "deploy": "npm run build && wrangler deploy",
