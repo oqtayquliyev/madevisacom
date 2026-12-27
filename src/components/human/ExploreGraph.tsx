@@ -54,12 +54,14 @@ export function ExploreGraph({
   sync = false,
   variant = 'default',
   liveStats,
+  showCharts = true,
 }: {
   initial: GView | null;
   start: { kind: GKind; id: string; branch?: string; page?: number };
   sync?: boolean;
   variant?: 'default' | 'landing';
   liveStats?: GlobalMarketOverview;
+  showCharts?: boolean;
 }) {
   const [view, setView] = useState<GView | null>(initial);
   const [trail, setTrail] = useState<Step[]>(() => [{ ...start, title: initial?.focus.title ?? 'Global Job Market', branch: initial?.branch, page: initial?.page }]);
@@ -458,7 +460,7 @@ export function ExploreGraph({
           </ul>
         </section>
 
-        {view.stats && view.stats.total ? (
+        {showCharts && view.stats && view.stats.total ? (
           <div className="mk-charts gx-charts" key={`s${f.kind}${f.id}`}>
             <ExposureBand total={view.stats.total} growing={view.stats.growing} exposure={view.stats.exposure} of={view.stats.expoOf} />
             <OutlookTrend trend={view.stats.trend} of={view.stats.trendOf} />
