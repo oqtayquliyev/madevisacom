@@ -16,8 +16,14 @@ export const runtime = 'nodejs';
 export async function POST(req: Request) {
   const rawBody = await req.text();
   const result = await handleWhopWebhook(rawBody, req.headers, env());
-  if (result.outcome === 'bad_signature' && (await hitRateLimit(await clientKey('webhook_bad_token'), 5, 3600)).allowed) {
-    await audit('security.webhook_bad_signature', null, { provider: 'whop' });
+  if (result.outcome === 'bad_signature') {
+    try {
+      if ((await hitRateLimit(await clientKey('webhook_bad_token'), 5, 3600)).allowed) {
+        await audit('security.webhook_bad_signature', null, { provider: 'whop' });
+      }
+    } catch {
+      /* never mask the 401 rejection */
+    }
   }
   return new Response(JSON.stringify({ ok: result.httpStatus < 400, outcome: result.outcome }), {
     status: result.httpStatus,

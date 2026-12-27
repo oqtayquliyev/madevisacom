@@ -10,7 +10,7 @@ const csp = [
   "connect-src 'self' https://challenges.cloudflare.com https://madevisa.com",
   "frame-src https://challenges.cloudflare.com",
   "base-uri 'self'",
-  "form-action 'self' https://gumroad.com https://*.gumroad.com https://accounts.google.com",
+  "form-action 'self' https://whop.com https://*.whop.com https://gumroad.com https://*.gumroad.com https://accounts.google.com",
   "object-src 'none'",
 ].join('; ');
 

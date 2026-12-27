@@ -9,13 +9,24 @@ export function sha256(value: string): string {
   return crypto.createHash('sha256').update(value).digest('hex');
 }
 
+function appSecret(): string {
+  const secret = process.env.APP_SECRET;
+  if (secret) {
+    if (secret.length < 32) {
+      throw new Error('APP_SECRET must be set to at least 32 characters');
+    }
+    return secret;
+  }
+  const g = globalThis as unknown as { __mvFallbackSecret?: string };
+  if (!g.__mvFallbackSecret) {
+    g.__mvFallbackSecret = crypto.randomBytes(32).toString('hex');
+  }
+  return g.__mvFallbackSecret;
+}
+
 /** Keyed hash for values we must correlate but never store raw (IP addresses, visitor cookies). */
 export function keyedHash(value: string): string {
-  const secret = process.env.APP_SECRET;
-  if (!secret || secret.length < 32) {
-    throw new Error('APP_SECRET must be set to at least 32 characters');
-  }
-  return crypto.createHmac('sha256', secret).update(value).digest('hex');
+  return crypto.createHmac('sha256', appSecret()).update(value).digest('hex');
 }
 
 export function safeEqual(a: string, b: string): boolean {
