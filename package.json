@@ -4,19 +4,29 @@
   "version": "2.0.0",
   "type": "module",
   "scripts": {
-    "build": "node build.mjs",
-    "dev": "wrangler dev --ip 0.0.0.0 --port 3000 --show-interactive-dev-session=false",
+    "build": "node scripts/photo-manifest.mjs && next build",
+    "dev": "next dev -p 3000 -H 0.0.0.0",
+    "start": "next start -p 3000 -H 0.0.0.0",
     "deploy": "npm run build && wrangler deploy",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
+    "db:migrate": "node --env-file-if-exists=.env.local --disable-warning=ExperimentalWarning scripts/migrate.ts",
+    "db:seed-human": "node --env-file-if-exists=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/seed-human.ts",
     "jobs:run": "tsx fetcher/run.ts",
     "jobs:local": "tsx fetcher/run.ts --local --force",
     "db:setup:local": "wrangler d1 execute madevisa --local --file=schema.sql"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
     "linkedom": "^0.18.9",
+    "next": "^15.5.0",
+    "postgres": "^3.4.5",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
     "sanitize-html": "^2.13.1",
+    "server-only": "^0.0.1",
     "tsx": "^4.19.0"
   },
   "devDependencies": {

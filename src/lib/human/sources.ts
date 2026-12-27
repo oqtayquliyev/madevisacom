@@ -1,0 +1,46 @@
+// Evidence sources referenced by capabilities, roles and future-profession forecasts (seed for hx_sources).
+// Only publications whose title, publisher and date are well established are listed. `url` is left empty where the
+// exact address was not confirmed for this release; search by title. Admins can add, edit and re-review sources.
+
+export type EvidenceType = 'Regulation' | 'Official statistics' | 'Official occupational data' | 'Employer survey' | 'Intergovernmental study' | 'Standard' | 'Incident investigation' | 'Industry report' | 'Academic study';
+
+export interface SourceSeed {
+  id: string;
+  title: string;
+  publisher: string;
+  published: string; // YYYY-MM or YYYY
+  geography: string;
+  type: EvidenceType;
+  url: string;
+  note: string;
+}
+
+export const SOURCE_REVIEWED = '2026-11-11';
+
+export const SOURCES: SourceSeed[] = [
+  { id: 'wef-foj-2025', title: 'The Future of Jobs Report 2025', publisher: 'World Economic Forum', published: '2025-01', geography: 'Global', type: 'Employer survey', url: 'https://www.weforum.org/publications/the-future-of-jobs-report-2025/', note: 'Employer expectations for 2025–2030, including fastest-growing skills such as analytical thinking, resilience, leadership and social influence.' },
+  { id: 'eu-ai-act', title: 'Regulation (EU) 2024/1689 (Artificial Intelligence Act)', publisher: 'European Union', published: '2024-07', geography: 'European Union', type: 'Regulation', url: 'https://eur-lex.europa.eu/eli/reg/2024/1689/oj', note: 'Article 14 requires high-risk AI systems to be designed for effective human oversight by natural persons; Article 26 sets deployer obligations.' },
+  { id: 'gdpr-art22', title: 'Regulation (EU) 2016/679 (GDPR), Article 22', publisher: 'European Union', published: '2016-04', geography: 'European Union', type: 'Regulation', url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', note: 'Right not to be subject to a decision based solely on automated processing with legal or similarly significant effects; right to obtain human intervention and contest the decision.' },
+  { id: 'colorado-sb24-205', title: 'Colorado SB24-205 (Consumer Protections for Artificial Intelligence)', publisher: 'State of Colorado', published: '2024-05', geography: 'United States (Colorado)', type: 'Regulation', url: '', note: 'Duties for developers and deployers of high-risk AI systems, including impact assessments and a route for consumers to appeal adverse consequential decisions.' },
+  { id: 'nyc-ll144', title: 'New York City Local Law 144 (Automated Employment Decision Tools)', publisher: 'City of New York', published: '2021-12', geography: 'United States (New York City)', type: 'Regulation', url: '', note: 'Bias audits and candidate notices for automated hiring tools; enforcement began in July 2023.' },
+  { id: 'eu-pld-2024', title: 'Directive (EU) 2024/2853 on liability for defective products', publisher: 'European Union', published: '2024-11', geography: 'European Union', type: 'Regulation', url: '', note: 'Updated product liability rules that explicitly cover software, including AI systems.' },
+  { id: 'eu-dsa', title: 'Regulation (EU) 2022/2065 (Digital Services Act)', publisher: 'European Union', published: '2022-10', geography: 'European Union', type: 'Regulation', url: '', note: 'Content moderation, notice-and-action and transparency duties for online platforms.' },
+  { id: 'eu-eudi', title: 'Regulation (EU) 2024/1183 (European Digital Identity Framework)', publisher: 'European Union', published: '2024-04', geography: 'European Union', type: 'Regulation', url: '', note: 'Amends eIDAS and introduces European Digital Identity Wallets.' },
+  { id: 'nist-ai-rmf', title: 'Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1', publisher: 'US National Institute of Standards and Technology', published: '2023-01', geography: 'United States', type: 'Standard', url: 'https://doi.org/10.6028/NIST.AI.100-1', note: 'Voluntary framework; GOVERN and MANAGE functions describe human roles, oversight and accountability.' },
+  { id: 'iso-42001', title: 'ISO/IEC 42001:2023 Artificial intelligence management system', publisher: 'ISO/IEC', published: '2023-12', geography: 'Global', type: 'Standard', url: '', note: 'Management-system standard for organisations that develop or use AI, with defined roles and responsibilities.' },
+  { id: 'c2pa', title: 'C2PA Content Credentials Technical Specification', publisher: 'Coalition for Content Provenance and Authenticity', published: '2024', geography: 'Global', type: 'Standard', url: 'https://c2pa.org/specifications/', note: 'Open standard for attaching verifiable provenance information to images, video, audio and documents.' },
+  { id: 'ilo-wp96', title: 'Generative AI and Jobs: A global analysis of potential effects on job quantity and quality (ILO Working Paper 96)', publisher: 'International Labour Organization', published: '2023-08', geography: 'Global', type: 'Intergovernmental study', url: '', note: 'Finds the larger effect of generative AI is likely to be augmentation rather than automation for most occupations; clerical work is most exposed.' },
+  { id: 'oecd-eo-2023', title: 'OECD Employment Outlook 2023: Artificial Intelligence and the Labour Market', publisher: 'OECD', published: '2023-07', geography: 'OECD countries', type: 'Intergovernmental study', url: 'https://doi.org/10.1787/08785bba-en', note: 'Employer and worker surveys on AI adoption, task change and skills.' },
+  { id: 'onet', title: 'O*NET OnLine occupational database', publisher: 'US Department of Labor, Employment and Training Administration', published: 'continuous', geography: 'United States', type: 'Official occupational data', url: 'https://www.onetonline.org/', note: 'Tasks, work activities, work context and skills for US occupations.' },
+  { id: 'bls-ep', title: 'Employment Projections 2023–2033', publisher: 'US Bureau of Labor Statistics', published: '2024-08', geography: 'United States', type: 'Official statistics', url: 'https://www.bls.gov/emp/', note: 'Ten-year occupational employment projections.' },
+  { id: 'ntsb-hwy18mh010', title: 'Collision Between Vehicle Controlled by Developmental Automated Driving System and Pedestrian, Tempe, Arizona (HWY18MH010)', publisher: 'US National Transportation Safety Board', published: '2019-11', geography: 'United States', type: 'Incident investigation', url: '', note: 'Investigation of a fatal crash involving an automated test vehicle; findings address safety culture and human supervision.' },
+  { id: 'unece-r157', title: 'UN Regulation No. 157 (Automated Lane Keeping Systems)', publisher: 'UNECE World Forum for Harmonization of Vehicle Regulations (WP.29)', published: '2021-01', geography: 'UNECE contracting parties', type: 'Regulation', url: '', note: 'First binding international regulation for a level-3 automated driving function.' },
+  { id: 'who-ai-health-2021', title: 'Ethics and governance of artificial intelligence for health', publisher: 'World Health Organization', published: '2021-06', geography: 'Global', type: 'Intergovernmental study', url: '', note: 'Principles including protecting human autonomy and ensuring accountability for AI in health.' },
+  { id: 'fda-ai-devices', title: 'Artificial Intelligence-Enabled Medical Devices (list)', publisher: 'US Food and Drug Administration', published: 'continuous', geography: 'United States', type: 'Official statistics', url: '', note: 'Public list of AI-enabled devices authorised for marketing in the US.' },
+  { id: 'un-wpp-2024', title: 'World Population Prospects 2024', publisher: 'UN Department of Economic and Social Affairs', published: '2024-07', geography: 'Global', type: 'Official statistics', url: 'https://population.un.org/wpp/', note: 'Population projections, including population ageing.' },
+  { id: 'ipcc-ar6-wg2', title: 'Climate Change 2022: Impacts, Adaptation and Vulnerability (AR6 WGII)', publisher: 'Intergovernmental Panel on Climate Change', published: '2022-02', geography: 'Global', type: 'Intergovernmental study', url: '', note: 'Assessment of climate impacts and adaptation needs.' },
+  { id: 'iea-weo-2024', title: 'World Energy Outlook 2024', publisher: 'International Energy Agency', published: '2024-10', geography: 'Global', type: 'Industry report', url: '', note: 'Energy system scenarios, including electrification and grid investment.' },
+  { id: 'ifr-world-robotics', title: 'World Robotics (annual report)', publisher: 'International Federation of Robotics', published: '2024-09', geography: 'Global', type: 'Industry report', url: '', note: 'Installed base and installations of industrial and service robots.' },
+  { id: 'esa-space-env', title: 'ESA Space Environment Report (annual)', publisher: 'European Space Agency', published: '2024', geography: 'Global', type: 'Official statistics', url: '', note: 'Annual assessment of the orbital debris environment and object counts.' },
+  { id: 'role-research', title: 'WhoIsMoth role research database (method v2)', publisher: 'WhoIsMoth', published: '2026-10', geography: 'Global, remote-first', type: 'Academic study', url: '/human-jobs?view=research', note: 'Internal synthesis of the sources above per role. Researcher interpretation, not an official statistic.' },
+];

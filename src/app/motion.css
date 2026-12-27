@@ -1,0 +1,686 @@
+/* WhoIsMoth Tactile Motion Design System
+   Applied intentionally where each interaction fits naturally.
+   Compositor-friendly properties, crisp spring curves, full reduced-motion support. */
+
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- 1. Toggle squash (knob stretches as it slides then lands round) ---------- */
+.m-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink);
+  font: inherit;
+}
+.m-toggle-track {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--mist-2);
+  border: 1px solid var(--line-2);
+  transition: background 0.22s var(--ease-out-expo), border-color 0.22s var(--ease-out-expo);
+  flex-shrink: 0;
+}
+.m-toggle[aria-checked='true'] .m-toggle-track {
+  background: var(--ember);
+  border-color: var(--ember-ink);
+}
+.m-toggle-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(18, 18, 16, 0.22);
+  transform-origin: center;
+  transition: transform 0.28s var(--ease-spring), width 0.14s var(--ease-out-expo);
+}
+.m-toggle:active .m-toggle-knob {
+  width: 27px;
+}
+.m-toggle[aria-checked='true'] .m-toggle-knob {
+  transform: translateX(22px);
+}
+.m-toggle[aria-checked='true']:active .m-toggle-knob {
+  transform: translateX(15px);
+  width: 27px;
+}
+@keyframes mToggleSquashOn {
+  0% { transform: translateX(0) scaleX(1) scaleY(1); }
+  45% { transform: translateX(11px) scaleX(1.36) scaleY(0.84); }
+  80% { transform: translateX(23px) scaleX(0.92) scaleY(1.06); }
+  100% { transform: translateX(22px) scaleX(1) scaleY(1); }
+}
+@keyframes mToggleSquashOff {
+  0% { transform: translateX(22px) scaleX(1) scaleY(1); }
+  45% { transform: translateX(11px) scaleX(1.36) scaleY(0.84); }
+  80% { transform: translateX(-1px) scaleX(0.92) scaleY(1.06); }
+  100% { transform: translateX(0) scaleX(1) scaleY(1); }
+}
+.m-toggle[data-anim='on'] .m-toggle-knob {
+  animation: mToggleSquashOn 0.32s var(--ease-out-expo) forwards;
+}
+.m-toggle[data-anim='off'] .m-toggle-knob {
+  animation: mToggleSquashOff 0.32s var(--ease-out-expo) forwards;
+}
+
+/* ---------- 2. Hold to confirm (drains back if released early) ---------- */
+.m-hold {
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.m-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(212, 52, 63, 0.16);
+  transform-origin: left center;
+  transform: scaleX(var(--hold-p, 0));
+  transition: transform 0.08s linear;
+  pointer-events: none;
+}
+.m-hold[data-draining='1'] .m-hold-fill {
+  transition: transform 0.32s var(--ease-out-expo);
+}
+.m-hold-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- 3. Magnetic button (button leans toward cursor, label leans further) ---------- */
+[data-magnetic] {
+  position: relative;
+  will-change: transform;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform 0.24s var(--ease-out-expo), box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+[data-magnetic] > .m-mag-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transform: translate3d(calc(var(--mag-x, 0px) * 0.45), calc(var(--mag-y, 0px) * 0.45), 0);
+  transition: transform 0.24s var(--ease-out-expo);
+}
+
+/* ---------- 4 & 17. Tab pill glide & Liquid navigation ---------- */
+.m-liquid-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--mist);
+  border: 1px solid var(--line);
+  gap: 2px;
+}
+.m-liquid-tabs--dark {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.m-liquid-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 9px;
+  background: var(--ink);
+  box-shadow: 0 4px 14px -4px rgba(18, 18, 16, 0.36);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, width;
+  transition:
+    transform 0.34s var(--ease-spring),
+    width 0.38s var(--ease-liquid);
+}
+.m-liquid-tabs--ember .m-liquid-pill {
+  background: var(--ember);
+  box-shadow: 0 6px 16px -4px rgba(255, 90, 31, 0.45);
+}
+.m-liquid-tabs--paper .m-liquid-pill {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 8px rgba(18, 18, 16, 0.08);
+}
+.m-liquid-tab {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 9px;
+  font-family: var(--text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.m-liquid-tab:hover {
+  color: var(--ink);
+}
+.m-liquid-tab[aria-selected='true'] {
+  color: #ffffff;
+}
+.m-liquid-tabs--paper .m-liquid-tab[aria-selected='true'] {
+  color: var(--ink);
+}
+.m-liquid-tabs--dark .m-liquid-tab {
+  color: rgba(255, 255, 255, 0.72);
+}
+.m-liquid-tabs--dark .m-liquid-tab[aria-selected='true'] {
+  color: #ffffff;
+}
+
+/* ---------- 5. Skeleton hand off ---------- */
+@keyframes mSkelShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.m-skel {
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--mist) 0%, var(--mist-2) 45%, #ffffff 50%, var(--mist-2) 55%, var(--mist) 100%);
+  background-size: 200% 100%;
+  animation: mSkelShimmer 1.35s ease-in-out infinite;
+}
+@keyframes mHandoffReveal {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+.m-skel-handoff {
+  animation: mHandoffReveal 0.36s var(--ease-out-expo) both;
+}
+
+/* ---------- 6 & 23. Button to progress & Liquid loading capsule ---------- */
+.m-btn-prog {
+  position: relative;
+  overflow: hidden;
+  transition: border-radius 0.26s var(--ease-out-expo), min-width 0.26s var(--ease-out-expo), transform 0.16s ease;
+}
+.m-btn-prog[data-loading='1'] {
+  border-radius: 999px;
+  pointer-events: none;
+}
+.m-btn-prog-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--ember) 0%, #ff7a45 50%, var(--ember) 100%);
+  background-size: 200% 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--prog, 0));
+  transition: transform 0.28s var(--ease-out-expo);
+  animation: mSkelShimmer 1.4s linear infinite;
+  opacity: 0;
+}
+.m-btn-prog[data-loading='1'] .m-btn-prog-fill {
+  opacity: 1;
+}
+.m-liquid-load {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--mist-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(18, 18, 16, 0.08);
+}
+.m-liquid-load-fluid {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ember-ink) 0%, var(--ember) 65%, #ff824f 100%);
+  transition: width 0.42s var(--ease-liquid);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+.m-liquid-load-fluid::after {
+  content: '';
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: radial-gradient(circle at 30% 50%, rgba(255, 255, 255, 0.55), transparent 70%);
+}
+
+/* ---------- 7 & 30. Origin aware menu & Gravity dropdown ---------- */
+.hdd-panel {
+  transform-origin: top left;
+  transition: opacity 0.18s var(--ease-out-expo), transform 0.22s var(--ease-spring);
+}
+.hdd:hover .hdd-panel,
+.hdd:focus-within .hdd-panel {
+  animation: mOriginPop 0.22s var(--ease-spring) both;
+}
+@keyframes mOriginPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes mGravityDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(1.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.hdd:hover .hdd-item,
+.hdd:focus-within .hdd-item,
+.menu[open] .mp-group > a,
+.menu[open] .mp-group > button {
+  animation: mGravityDrop 0.26s var(--ease-out-expo) both;
+}
+.hdd:hover .hdd-panel > div:nth-child(1) .hdd-item,
+.menu[open] .mp-group > :nth-child(1) { animation-delay: 0.02s; }
+.hdd:hover .hdd-panel > div:nth-child(2) .hdd-item,
+.menu[open] .mp-group > :nth-child(2) { animation-delay: 0.05s; }
+.hdd:hover .hdd-panel > div:nth-child(3) .hdd-item,
+.menu[open] .mp-group > :nth-child(3) { animation-delay: 0.08s; }
+.hdd:hover .hdd-panel > div:nth-child(4) .hdd-item,
+.menu[open] .mp-group > :nth-child(4) { animation-delay: 0.11s; }
+.hdd:hover .hdd-panel > div:nth-child(5) .hdd-item,
+.menu[open] .mp-group > :nth-child(5) { animation-delay: 0.14s; }
+.menu-panel {
+  transform-origin: top right;
+}
+.menu[open] .menu-panel {
+  animation: mOriginPop 0.22s var(--ease-spring) both;
+}
+
+/* ---------- 8. Search expand ---------- */
+.hsearch {
+  transition: width 0.28s var(--ease-out-expo), border-color 0.18s ease, box-shadow 0.22s ease, background 0.18s ease;
+}
+.hsearch .ico {
+  transition: transform 0.24s var(--ease-spring), color 0.18s ease;
+}
+.hsearch:focus-within {
+  border-color: var(--ember);
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.14);
+}
+.hsearch:focus-within .ico {
+  color: var(--ember);
+  transform: translateX(-2px) scale(1.06);
+}
+
+/* ---------- 10. Liquid heart ---------- */
+.m-heart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.18s ease, transform 0.16s var(--ease-spring), color 0.18s ease;
+  flex-shrink: 0;
+}
+.m-heart:hover {
+  border-color: var(--ember);
+  color: var(--ember);
+}
+.m-heart:active {
+  transform: scale(0.9);
+}
+.m-heart[aria-pressed='true'] {
+  border-color: rgba(255, 90, 31, 0.35);
+  background: var(--ember-soft);
+  color: var(--ember);
+}
+@keyframes mHeartSlosh {
+  0% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.22) rotate(-8deg); }
+  55% { transform: scale(0.94) rotate(6deg); }
+  80% { transform: scale(1.06) rotate(-2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.m-heart[aria-pressed='true'] svg {
+  animation: mHeartSlosh 0.48s var(--ease-out-expo);
+}
+.m-heart-fill {
+  transition: transform 0.42s var(--ease-spring);
+  transform-origin: center bottom;
+}
+
+/* ---------- 11 & 24. Elastic input & Focus spotlight ---------- */
+.m-elastic {
+  transition: transform 0.24s var(--ease-spring), box-shadow 0.22s ease, border-color 0.18s ease;
+}
+.m-elastic:focus {
+  transform: scaleX(1.012);
+  border-color: var(--ember) !important;
+  box-shadow: 0 0 0 4px rgba(255, 90, 31, 0.12);
+}
+.m-elastic[data-typing='1']:focus {
+  transform: scaleX(1);
+}
+.m-focus-stage:has(:focus-visible) > :not(:has(:focus-visible)):not(:focus-visible) {
+  opacity: 0.72;
+  transition: opacity 0.24s ease;
+}
+.m-focus-stage > * {
+  transition: opacity 0.24s ease;
+}
+
+/* ---------- 12 & 20. Cursor spotlight & Perspective hover ---------- */
+[data-spotlight] {
+  position: relative;
+  overflow: hidden;
+}
+[data-spotlight]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+  background: radial-gradient(
+    280px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(255, 90, 31, 0.085),
+    transparent 70%
+  );
+  z-index: 0;
+}
+[data-spotlight]:hover::before {
+  opacity: 1;
+}
+[data-spotlight] > * {
+  position: relative;
+  z-index: 1;
+}
+[data-tilt] {
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow;
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(var(--tilt-lift, 0px));
+  transition: transform 0.22s var(--ease-out-expo), box-shadow 0.22s var(--ease-out-expo), border-color 0.18s ease;
+}
+[data-tilt]:hover {
+  box-shadow:
+    calc(var(--tilt-sx, 0px)) calc(var(--tilt-sy, 12px)) 28px -12px rgba(18, 18, 16, 0.16),
+    0 2px 6px rgba(18, 18, 16, 0.05);
+}
+
+/* ---------- 14. Notification stack (realistic weight + older cards compress) ---------- */
+.m-toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: none;
+  max-width: 340px;
+  width: calc(100vw - 40px);
+}
+@keyframes mToastDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.m-toast {
+  pointer-events: auto;
+  background: #121210;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px 15px;
+  box-shadow: 0 14px 32px -10px rgba(18, 18, 16, 0.45);
+  animation: mToastDrop 0.32s var(--ease-spring) both;
+  transition: transform 0.26s var(--ease-out-expo), opacity 0.26s ease;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.m-toast[data-age='1'] {
+  transform: scale(0.96);
+  opacity: 0.9;
+}
+.m-toast[data-age='2'] {
+  transform: scale(0.92);
+  opacity: 0.76;
+}
+.m-toast-title {
+  font-weight: 600;
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+.m-toast-detail {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.35;
+}
+.m-toast-accent {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  margin-top: 6px;
+  flex-shrink: 0;
+  background: var(--ember);
+}
+.m-toast[data-tone='ok'] .m-toast-accent {
+  background: var(--ok);
+}
+
+/* ---------- 15. 3D card flip ---------- */
+.m-flip {
+  perspective: 1100px;
+  cursor: pointer;
+}
+.m-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 200px;
+  transform-style: preserve-3d;
+  transition: transform 0.56s var(--ease-out-expo);
+}
+.m-flip[data-flipped='1'] .m-flip-inner {
+  transform: rotateY(180deg);
+}
+.m-flip-face {
+  position: relative;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 20px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.m-flip-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  background: #121210;
+  color: #ffffff;
+  border-color: #262522;
+}
+
+/* ---------- 21. Morphing checkbox ---------- */
+.m-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.m-check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid var(--line-2);
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-spring);
+  flex-shrink: 0;
+}
+.m-check[data-checked='1'] .m-check-box {
+  background: var(--ember);
+  border-color: var(--ember);
+  transform: scale(1.04);
+}
+.m-check-tick {
+  stroke: #ffffff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 22;
+  stroke-dashoffset: 22;
+  transition: stroke-dashoffset 0.28s var(--ease-out-expo);
+}
+.m-check[data-checked='1'] .m-check-tick {
+  stroke-dashoffset: 0;
+}
+
+/* ---------- 25. Progressive blur modals ---------- */
+@keyframes mBlurIn {
+  0% {
+    background: rgba(18, 18, 16, 0);
+    backdrop-filter: blur(0px);
+  }
+  100% {
+    background: rgba(18, 18, 16, 0.52);
+    backdrop-filter: blur(8px);
+  }
+}
+@keyframes mModalApproach {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.itbl-backdrop,
+.m-modal-backdrop {
+  animation: mBlurIn 0.24s var(--ease-out-expo) both;
+}
+.itbl-modal,
+.m-modal-sheet {
+  animation: mModalApproach 0.28s var(--ease-out-expo) both;
+}
+
+/* ---------- 27. Accordion compression ---------- */
+.faq details {
+  transition: transform 0.22s var(--ease-out-expo), background 0.18s ease;
+}
+.faq:has(details[open]) details:not([open]) {
+  transform: scale(0.992);
+  opacity: 0.88;
+}
+
+/* ---------- 29. Counter roll (mechanical odometer wheels) ---------- */
+.m-counter {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  line-height: 1.1;
+}
+.m-digit-col {
+  display: inline-block;
+  height: 1.1em;
+  overflow: hidden;
+  position: relative;
+}
+.m-digit-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.72s var(--ease-out-expo);
+  will-change: transform;
+}
+.m-digit-strip span {
+  height: 1.1em;
+  line-height: 1.1em;
+  display: block;
+}
+
+/* ---------- Reduced motion compliance ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .m-toggle-knob,
+  .m-liquid-pill,
+  .m-skel,
+  .m-skel-handoff,
+  .m-btn-prog-fill,
+  .m-heart svg,
+  .m-toast,
+  .m-flip-inner,
+  .m-digit-strip,
+  [data-magnetic],
+  [data-tilt],
+  .hdd-panel,
+  .menu-panel,
+  .itbl-backdrop,
+  .itbl-modal {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

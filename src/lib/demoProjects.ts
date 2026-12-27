@@ -1,0 +1,68 @@
+// Temporary demonstration projects for the landing page and empty project lists, shown until real projects exist.
+// Each is clearly marked "Example". Roles come from the Role Market; one small, one medium and one large budget.
+import type { JobView } from './jobView.ts';
+
+export const DEMO_PROJECTS: JobView[] = [
+  {
+    id: 'demo-candles',
+    example: true,
+    href: '/tables',
+    title: 'Product photos and listing copy for a candle shop',
+    description: 'Twelve hand-poured candles need clean studio photos on white and on a styled table, plus short listing copy for Shopify and Etsy. Samples ship to the photographer.',
+    category: 'E-commerce',
+    tags: ['Shopify', 'Etsy', 'Product photography', 'Listing copy'],
+    posted: '2 hours ago',
+    sequential: false,
+    duration: 'About 1 week',
+    budgetCents: 32000,
+    roles: [
+      { name: 'Product Photographer', cents: 18000, open: true, hourly: false },
+      { name: 'Copywriter', cents: 9000, open: true, hourly: false },
+      { name: 'Proofreader', cents: 5000, open: false, hourly: false },
+    ],
+    client: { country: 'SE', paymentVerified: true, spentCents: 120000, rating: 4.8, projects: 3 },
+  },
+  {
+    id: 'demo-onboarding',
+    example: true,
+    href: '/tables',
+    title: 'Onboarding redesign for a team budgeting app',
+    description: 'Half of new teams stop before inviting a second member. We want the first five minutes rethought: research the drop-off, redesign the flow in Figma, rewrite the copy and test it on iOS and Android.',
+    category: 'Design and creative',
+    tags: ['Figma', 'Onboarding', 'Mobile app', 'UX writing', 'Usability testing'],
+    posted: '5 hours ago',
+    sequential: true,
+    duration: '3 weeks',
+    budgetCents: 240000,
+    roles: [
+      { name: 'Business Analyst', cents: 40000, open: false, hourly: false, working: true },
+      { name: 'UI Designer', cents: 90000, open: true, hourly: false },
+      { name: 'Content Writer', cents: 35000, open: true, hourly: false },
+      { name: 'Software QA Engineer', cents: 45000, open: true, hourly: true },
+      { name: 'Accessibility Specialist', cents: 30000, open: true, hourly: false },
+    ],
+    client: { country: 'DE', paymentVerified: true, spentCents: 840000, rating: 4.9, projects: 7 },
+  },
+  {
+    id: 'demo-telehealth',
+    example: true,
+    href: '/tables',
+    title: 'HIPAA-ready telehealth MVP for a therapy practice',
+    description: 'A small group practice needs secure video sessions, booking and intake forms. Product, engineering, cloud and privacy work in order; a clinical safety lead signs off before launch.',
+    category: 'Software development',
+    tags: ['React Native', 'HIPAA', 'AWS', 'Video calls', 'Healthcare'],
+    posted: '1 day ago',
+    sequential: true,
+    duration: '2 to 3 months',
+    budgetCents: 1450000,
+    roles: [
+      { name: 'Product Manager', cents: 200000, open: false, hourly: false },
+      { name: 'Software Engineer', cents: 600000, open: true, hourly: true },
+      { name: 'Cloud Architect', cents: 220000, open: true, hourly: false },
+      { name: 'Penetration Tester', cents: 180000, open: true, hourly: false },
+      { name: 'Privacy Officer / DPO', cents: 120000, open: true, hourly: false },
+      { name: 'Clinical Safety Lead (Digital Mental Health)', cents: 130000, open: true, hourly: false },
+    ],
+    client: { country: 'US', paymentVerified: true, spentCents: 4620000, rating: 5, projects: 12 },
+  },
+];
